@@ -1,5 +1,16 @@
 # Changelog – Cardamome
 
+## v4.91.1 – Cardamome · Catalogue toujours là
+
+### Catalogue partagé (ingrédients, ustensiles, techniques)
+- **Un chargement raté n'est plus pris pour un catalogue vide** : seul le serveur peut dire que la base est vide. Refusée ou interrompue, la lecture reprend toute seule.
+- **La copie gardée sur l'appareil** n'est plus jamais remplacée par une base vide.
+- **Stock** : « Le catalogue ne répond pas », avec un bouton Recharger, au lieu de « Base d'ingrédients vide » quand le chargement échoue.
+
+### Console admin
+- **Écritures protégées** : seule la liste modifiée est envoyée, jamais avant que le serveur ait livré la base. Vider une liste entière d'un coup est refusé.
+- **Une base reçue n'est jamais renvoyée** au serveur, même quand deux réceptions se suivent de près.
+
 ## v4.91.0 – Cardamome · Onglets qui glissent
 
 ### Navigation mobile
