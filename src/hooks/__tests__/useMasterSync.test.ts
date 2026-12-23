@@ -67,6 +67,16 @@ describe("useMasterSync", () => {
     expect(setSyncStatus).toHaveBeenCalledWith("error");
   });
 
+  it("admin : une base reçue puis dépassée n'est jamais réécrite (non-régression)", () => {
+    const received: MasterDB[] = [];
+    const setMasterDB = (next: unknown) => { received.push(next as MasterDB); };
+    const { rerender } = renderHook(({ masterDB }) => useMasterSync({ user: USER, isAdmin: true, cloudLoaded, masterDB, setMasterDB, setSyncStatus }), { initialProps: { masterDB: EMPTY } });
+    const older = { ...FULL, utensils: [{ id: "old" }] } as MasterDB;
+    act(() => { observer().onData(older, false); observer().onData(FULL, true); });
+    rerender({ masterDB: received[0] }); // l'effet passe avec l'ancienne base, après la nouvelle réception
+    expect(writeMasterSlices).not.toHaveBeenCalled();
+  });
+
   it("admin : seul le document modifié est écrit", () => {
     const { result } = mount(EMPTY);
     act(() => observer().onData(FULL, true));

@@ -29,12 +29,15 @@ export function useMasterSync({ user, isAdmin, cloudLoaded, masterDB, setMasterD
   const [initialSignatures] = useState(() => masterSignatures(masterDB));
   const knownRef = useRef(initialSignatures); // dernière base reçue ou écrite (anti-écho)
   const confirmedRef = useRef(false);         // le serveur a livré la base pendant cette session
+  // Bases venues d'ailleurs (copie locale, serveur) : jamais à réécrire, même si une
+  // réception plus récente a déjà changé `knownRef` avant que cet effet ne passe.
+  const [received] = useState(() => new WeakSet<MasterDB>([masterDB]));
   const [answered, setAnswered] = useState(false);
   const [overdue, setOverdue] = useState(false);
 
   // Avant l'abonnement : l'écriture compare à la dernière base connue.
   useEffect(() => {
-    if (!user || !cloudLoaded.current || !isAdmin) return;
+    if (!user || !cloudLoaded.current || !isAdmin || received.has(masterDB)) return;
     const next = masterSignatures(masterDB);
     const { write, refused } = planMasterWrite(knownRef.current, next, confirmedRef.current);
     if (refused.length) {
@@ -48,7 +51,7 @@ export function useMasterSync({ user, isAdmin, cloudLoaded, masterDB, setMasterD
     writeMasterSlices(masterDB, write)
       .then(() => { if (!refused.length) setSyncStatus("synced"); })
       .catch(error => { setSyncStatus("error"); reportError(error, { where: "masterSync:write", write }); });
-  }, [masterDB, user, isAdmin, cloudLoaded, setSyncStatus]);
+  }, [masterDB, user, isAdmin, cloudLoaded, setSyncStatus, received]);
 
   useEffect(() => { writeMasterCache(masterDB); }, [masterDB]);
 
@@ -63,6 +66,7 @@ export function useMasterSync({ user, isAdmin, cloudLoaded, masterDB, setMasterD
         const signatures = masterSignatures(fresh);
         if (JSON.stringify(signatures) === JSON.stringify(knownRef.current)) return;
         knownRef.current = signatures;
+        received.add(fresh);
         setMasterDB(fresh);
       },
       onError: error => {
@@ -72,7 +76,7 @@ export function useMasterSync({ user, isAdmin, cloudLoaded, masterDB, setMasterD
       },
     });
     return () => { clearTimeout(overdueTimer); unsubscribe(); };
-  }, [user, setMasterDB]);
+  }, [user, setMasterDB, received]);
 
   if (answered || hasMasterData(masterDB)) return "ready";
   return overdue ? "unavailable" : "loading";
