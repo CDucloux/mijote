@@ -1,5 +1,6 @@
 import { useState, useMemo, useCallback, type SetStateAction } from "react";
 import { DEFAULT_CATEGORIES } from "@/constants/categories.js";
+import { readMasterCache } from "@/lib/data/masterCache.js";
 import type { IngredientCategories } from "@/lib/data/referenceData.js";
 import type { DbEntry } from "@/lib/food/nameMatcher.js";
 import type { MasterDB, PersonalDB } from "@/lib/firebase/masterDb.js";
@@ -33,10 +34,8 @@ function stripRo<T extends Record<string, unknown>>(row: T): T {
  */
 export function useMasterData(isAdmin: boolean) {
   const [masterDB, setMasterDB] = useState<MasterDB>(() => {
-    try {
-      const cached = localStorage.getItem("rf_masterDB_cache");
-      if (cached) return JSON.parse(cached) as MasterDB;
-    } catch { /* ignore */ }
+    const cached = readMasterCache();
+    if (cached) return cached;
     return { ingredients: [], utensils: [], techniques: [], sources: [], categories: DEFAULT_CATEGORIES };
   });
   const [userDB, setUserDB] = useState<PersonalDB>({ ingredients: [], utensils: [] });

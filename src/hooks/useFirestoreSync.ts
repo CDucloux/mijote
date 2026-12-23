@@ -1,11 +1,11 @@
 import { useEffect, useRef, useCallback, useState } from "react";
 import { getRedirectResult, onAuthStateChanged, type User } from "firebase/auth";
-import { doc, setDoc, onSnapshot, type DocumentData, type Unsubscribe } from "firebase/firestore";
-import { auth, db } from "@/lib/firebase/firebase.js";
+import { setDoc, onSnapshot, type DocumentData, type Unsubscribe } from "firebase/firestore";
+import { auth } from "@/lib/firebase/firebase.js";
 import { reportError, logEvent, setObservabilityUser } from "@/lib/observability/observability.js";
 import { metaDoc, recipesCol, type WorkspaceRef } from "@/lib/firebase/paths.js";
 import { upsertOwnDirectoryEntry } from "@/lib/firebase/userDirectory.js";
-import { loadMasterDB, subscribeMasterDB, type MasterDB, type PersonalDB } from "@/lib/firebase/masterDb.js";
+import type { MasterDB, PersonalDB } from "@/lib/firebase/masterDb.js";
 import {
   migrateLegacyDoc, syncRecipes,
   loadSharedData, loadUserDataFast, loadSharedDataFast, writeSharedData, deleteSharedRecipe,
@@ -15,12 +15,12 @@ import { setSharedWritesLocked } from "@/lib/firebase/writeLock.js";
 import { loadAppConfig, loadAppConfigFast } from "@/lib/firebase/appConfig.js";
 import { bootReadBudget } from "@/lib/sync/preferWithin.js";
 import { evaluateAppGuard } from "@/lib/appGuard.js";
-import { DEFAULT_CATEGORIES } from "@/constants/categories.js";
 import { normalizePreferences } from "@/constants/preferences.js";
 import { soloWorkspace, householdWorkspace, type Workspace } from "@/lib/household/workspace.js";
 import { mergeShared, type SharedData } from "@/lib/household/householdMigration.js";
 import { isSavedRecipe } from "@/lib/recipes/savedRecipes.js";
 import { reuseUnchanged } from "@/lib/recipes/recipeSync.js";
+import { useMasterSync } from "./useMasterSync.js";
 import type { SyncStatus } from "../context/AppShellContext.jsx";
 import type { Dispatch, SetStateAction } from "react";
 import type { Notebook, MealPlan, Recipe, SavedRecipe } from "@/lib/types.js";
@@ -48,15 +48,6 @@ interface BootData {
   lowStock?: string[] | null;
   userDB?: PersonalDB | null;
   preferences?: DocumentData | null;
-}
-
-/** Base Master côté hook (drapeaux de longueur + signatures). */
-interface MasterLike {
-  ingredients: unknown[];
-  utensils: unknown[];
-  techniques?: unknown[];
-  sources?: unknown[];
-  categories?: unknown;
 }
 
 /** Pointeur du foyer actif. */
@@ -94,11 +85,6 @@ const mapOf = (recipes: DocumentData[] | null | undefined): Map<string, Recipe> 
   for (const r of (recipes || [])) if (r.id) m.set(r.id, r);
   return m;
 };
-
-// Signature de la base Master (anti-écho écriture↔snapshot) : un snapshot dont la
-// signature égale la dernière appliquée/écrite ne ré-applique rien et ne relance
-// aucune écriture. Doit refléter exactement ce que le push envoie (les 4 slices).
-const masterSig = (m: MasterLike): string => JSON.stringify({ i: m.ingredients || [], u: m.utensils || [], t: m.techniques || [], s: m.sources || [], c: m.categories || DEFAULT_CATEGORIES });
 
 // Cache local du foyer actif : permet au bootstrap de charger DIRECTEMENT le bon
 // namespace (foyer) au lieu d'afficher le solo une fraction de seconde avant la
@@ -138,7 +124,6 @@ export function useFirestoreSync({
   const metaTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});       // timers de debounce par méta (écritures groupées, ex. planning)
   const metaPending = useRef<Record<string, { payload: unknown; ws: WorkspaceRef }>>({});      // { name: { payload, ws } } en attente de flush
   const recipesSigRef = useRef<string | null>(null);  // signature des recettes appliquées (load/snapshot) → l'autosave n'écrit QUE sur une vraie modif utilisateur
-  const masterSigRef = useRef("");     // signature de la Master appliquée/écrite (anti-écho écriture↔snapshot temps réel)
   const transitionTargetRef = useRef<string | null | undefined>(undefined); // cible d'une bascule en cours (anti-concurrence)
   const [loadedHid, setLoadedHid] = useState<string | null>(null); // foyer chargé → déclenche les abonnements temps réel
   const [bootstrapped, setBootstrapped] = useState(false); // miroir d'état de cloudLoaded → ré-exécute le coordinateur quand le bootstrap finit
@@ -221,7 +206,6 @@ export function useFirestoreSync({
       if (!u) return;
       setSyncStatus("syncing");
       try {
-        const masterPromise = loadMasterDB();
         // Démarrage rapide : chaque lecture laisse au serveur un court budget, puis
         // sert le cache Firestore local (hors ligne déclaré : tout de suite). Les
         // abonnements temps réel rafraîchissent ensuite. Sans ça, le SDK attend ~10 s
@@ -314,28 +298,6 @@ export function useFirestoreSync({
           }
         }
         setUserDB(data.userDB || { ingredients: [], utensils: [] });               // perso : toujours solo
-        // Master : lue en parallèle mais appliquée EN ARRIÈRE-PLAN. Elle est déjà
-        // amorcée depuis le cache localStorage (cf. useMasterData) et n'est pas requise
-        // pour peindre le tableau de bord : inutile de bloquer le bootstrap (donc le
-        // skeleton) sur son aller-retour réseau. On sème d'abord la signature depuis
-        // l'état courant pour que la garde de l'écriture admin ne parte pas à tort avant
-        // l'arrivée de la version fraîche.
-        if (!masterSigRef.current) masterSigRef.current = masterSig(masterDB);
-        masterPromise.then(freshMaster => {
-          // Ne PAS écraser une Master valide (état + cache) par un résultat vide :
-          // `loadMasterDB` retombe sur des tableaux vides en cas d'échec de lecture
-          // (droits refusés sur `master/*` si la session mobile est dégradée). Un tel
-          // vide clobberait le cache localStorage et rendrait l'appli sans ingrédients/
-          // ustensiles de façon persistante. On applique le nouveau Master uniquement
-          // s'il n'est pas vide, ou si on n'a rien en mémoire (1er chargement légitime).
-          const freshHasData = freshMaster.ingredients.length > 0 || freshMaster.utensils.length > 0;
-          if (freshHasData || (!masterDB.ingredients.length && !masterDB.utensils.length)) {
-            setMasterDB(freshMaster);
-            masterSigRef.current = masterSig(freshMaster); // seed anti-écho : le 1er snapshot (identique) ne re-déclenche rien
-            if (freshHasData) { try { localStorage.setItem("rf_masterDB_cache", JSON.stringify(freshMaster)); } catch { /* quota */ } }
-          }
-        }).catch(e => reportError(e, { where: "sync:bootstrap:master" }));
-
         recipeSyncMap.current = mapOf(shared.recipes);
         recipesSigRef.current = JSON.stringify(shared.recipes || []);
 
@@ -496,11 +458,6 @@ export function useFirestoreSync({
     })();
   }, [user, bootstrapped, desiredHid, householdPointer, applyShared, setSyncStatus, seedSigs]);
 
-  useEffect(() => {
-    if (!masterDB.ingredients.length && !masterDB.utensils.length) return;
-    try { localStorage.setItem("rf_masterDB_cache", JSON.stringify(masterDB)); } catch { /* quota */ }
-  }, [masterDB]);
-
   // Autosave d'un slice partagé : uniquement quand le workspace est totalement chargé
   // (activeHidRef aligné sur desiredHid) et hors fenêtre de migration → pas d'écho.
   const canAutosaveShared = (): boolean => cloudLoaded.current && !migratingRef.current && activeHidRef.current === desiredHidRef.current;
@@ -637,37 +594,9 @@ export function useFirestoreSync({
     upsertOwnDirectoryEntry(user).catch(() => { });
   }, [user]);
 
-  useEffect(() => {
-    if (!user || !cloudLoaded.current || !isAdmin) return;
-    // Pas de vraie modif locale (écho d'un snapshot distant ou seed du bootstrap) → on n'écrit pas.
-    if (masterSig(masterDB) === masterSigRef.current) return;
-    masterSigRef.current = masterSig(masterDB);
-    setSyncStatus("syncing");
-    Promise.all([
-      setDoc(doc(db, "master", "ingredients"), { items: masterDB.ingredients }),
-      setDoc(doc(db, "master", "utensils"), { items: masterDB.utensils }),
-      setDoc(doc(db, "master", "categories"), { map: masterDB.categories || DEFAULT_CATEGORIES }),
-      setDoc(doc(db, "master", "techniques"), { items: masterDB.techniques || [] }),
-      setDoc(doc(db, "master", "sources"), { items: masterDB.sources || [] }),
-    ]).then(() => setSyncStatus("synced")).catch(() => setSyncStatus("error"));
-  }, [masterDB, user, isAdmin]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // ── Abonnement temps réel à la Master : un 2e appareil (ou un non-admin) reçoit
-  // les modifs sans recharger. Garde de signature → pas de boucle avec l'écriture
-  // ci-dessus, et un snapshot identique à l'état courant ne ré-applique rien.
-  useEffect(() => {
-    if (!user) return;
-    const unsub = subscribeMasterDB((fresh: MasterDB) => {
-      const sig = masterSig(fresh);
-      if (sig === masterSigRef.current) return; // écho de notre propre écriture / snapshot identique
-      masterSigRef.current = sig;
-      setMasterDB(fresh);
-      try { localStorage.setItem("rf_masterDB_cache", JSON.stringify(fresh)); } catch { /* quota */ }
-    });
-    return () => unsub();
-  }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
+  const masterStatus = useMasterSync({ user, isAdmin, cloudLoaded, masterDB, setMasterDB, setSyncStatus });
 
   useEffect(() => () => { if (hydrationTimer.current) clearTimeout(hydrationTimer.current); }, []);
 
-  return { cloudLoaded, workspaceReady, sharedHydrating, removeRecipe };
+  return { cloudLoaded, workspaceReady, sharedHydrating, removeRecipe, masterStatus };
 }

@@ -25,8 +25,8 @@ vi.mock("@/lib/firebase/userDirectory.js", () => ({
   upsertOwnDirectoryEntry: vi.fn(() => Promise.resolve()),
 }));
 vi.mock("@/lib/firebase/masterDb.js", () => ({
-  loadMasterDB: vi.fn(),
   subscribeMasterDB: vi.fn(() => () => {}),
+  writeMasterSlices: vi.fn(() => Promise.resolve()),
 }));
 // Les lectures de démarrage (« Fast ») délèguent aux mocks serveur : les tests
 // pilotent `loadUserData` / `loadSharedData`, la course cache/serveur est testée à part.
@@ -81,8 +81,6 @@ function makeProps(over = {}) {
   };
 }
 
-const MASTER = { ingredients: [{ id: "i" }], utensils: [], techniques: [], categories: {} };
-
 beforeEach(() => {
   authCb = null;
   localStorage.clear();
@@ -100,11 +98,10 @@ describe("useFirestoreSync", () => {
     await act(async () => { await authCb(null); });
     expect(props.setUser).toHaveBeenCalledWith(null);
     expect(fs.loadUserData).not.toHaveBeenCalled();
-    expect(fs.loadMasterDB).not.toHaveBeenCalled();
+    expect(fs.subscribeMasterDB).not.toHaveBeenCalled();
   });
 
-  it("connexion (solo) : charge et applique les données perso + master, statut synchronisé", async () => {
-    fs.loadMasterDB.mockResolvedValue(MASTER);
+  it("connexion (solo) : charge et applique les données perso, statut synchronisé", async () => {
     fs.loadUserData.mockResolvedValue({
       recipes: [{ id: "r1", name: "X" }], collections: [{ id: "c" }], mealPlan: { d: 1 },
       shoppingLists: [], stock: [], lowStock: [], userDB: { ingredients: [], utensils: [] },
@@ -119,13 +116,10 @@ describe("useFirestoreSync", () => {
     expect(props.setRecipes).toHaveBeenCalledWith([{ id: "r1", name: "X" }]);
     expect(props.setCollections).toHaveBeenCalledWith([{ id: "c" }]);
     expect(props.setMealPlan).toHaveBeenCalledWith({ d: 1 });
-    expect(props.setMasterDB).toHaveBeenCalledWith(MASTER);
-    expect(localStorage.getItem("rf_masterDB_cache")).toBeTruthy();
     await waitFor(() => expect(fs.upsertOwnDirectoryEntry).toHaveBeenCalled());
   });
 
   it("suppression : removeRecipe fait un deleteDoc explicite (jamais par absence)", async () => {
-    fs.loadMasterDB.mockResolvedValue(MASTER);
     fs.loadUserData.mockResolvedValue({ recipes: [{ id: "r1" }], userDB: { ingredients: [], utensils: [] } });
     const props = makeProps();
     const { result, rerender } = renderHook(p => useFirestoreSync(p), { initialProps: props });
@@ -139,7 +133,6 @@ describe("useFirestoreSync", () => {
 
   it("garde-fou : un client déclassé verrouille les écritures, passe en 'blocked' et n'écrit rien", async () => {
     loadAppConfig.mockResolvedValueOnce({ minimumVersion: "999.0.0" }); // au-dessus du bundle courant
-    fs.loadMasterDB.mockResolvedValue(MASTER);
     fs.loadUserData.mockResolvedValue({ recipes: [{ id: "r1" }], userDB: { ingredients: [], utensils: [] } });
     const props = makeProps();
     const { rerender } = renderHook(p => useFirestoreSync(p), { initialProps: props });
@@ -157,7 +150,6 @@ describe("useFirestoreSync", () => {
     let serveServer;
     loadAppConfig.mockReturnValueOnce(new Promise(r => { serveServer = r; }));
     loadAppConfigFast.mockResolvedValueOnce({ value: null, source: "fallback" }); // cache : aucune contrainte
-    fs.loadMasterDB.mockResolvedValue(MASTER);
     fs.loadUserData.mockResolvedValue({ recipes: [{ id: "r1" }], userDB: { ingredients: [], utensils: [] } });
     const props = makeProps();
     renderHook(p => useFirestoreSync(p), { initialProps: props });
@@ -170,7 +162,6 @@ describe("useFirestoreSync", () => {
   });
 
   it("membre d'un foyer (déjà migré) : le coordinateur charge et applique les données du foyer", async () => {
-    fs.loadMasterDB.mockResolvedValue(MASTER);
     fs.loadUserData.mockResolvedValue({ recipes: [], userDB: { ingredients: [], utensils: [] } });
     fs.loadSharedData.mockResolvedValue({ recipes: [{ id: "hr" }], collections: [], mealPlan: {}, shoppingLists: [], stock: [], lowStock: [] });
     const props = makeProps({ householdPointer: { id: "h1", migrated: true } });
@@ -184,7 +175,6 @@ describe("useFirestoreSync", () => {
   });
 
   it("dissolution : une ré-émission du pointeur pendant le retour en solo ne bloque pas le workspace (non-régression)", async () => {
-    fs.loadMasterDB.mockResolvedValue(MASTER);
     fs.loadUserData.mockResolvedValue({ recipes: [], userDB: { ingredients: [], utensils: [] } });
     fs.loadSharedData.mockResolvedValue({ recipes: [{ id: "hr" }], collections: [], mealPlan: {}, shoppingLists: [], stock: [], lowStock: [] });
     const props = makeProps({ user: { uid: "me" }, householdPointer: { id: "h1", migrated: true } });
@@ -206,7 +196,6 @@ describe("useFirestoreSync", () => {
   });
 
   it("changement de compte : purge immédiate des données du compte précédent (anti-bleed)", async () => {
-    fs.loadMasterDB.mockResolvedValue(MASTER);
     fs.loadUserData.mockResolvedValue({ recipes: [{ id: "r1" }], userDB: { ingredients: [], utensils: [] } });
     const props = makeProps();
     const { rerender } = renderHook(p => useFirestoreSync(p), { initialProps: props });
@@ -214,7 +203,6 @@ describe("useFirestoreSync", () => {
     await act(async () => { await authCb({ uid: "userA", email: "a@x.c" }); });
     rerender({ ...props, user: { uid: "userA", email: "a@x.c" } });
     vi.clearAllMocks();
-    fs.loadMasterDB.mockResolvedValue(MASTER);
     fs.loadUserData.mockResolvedValue({ recipes: [{ id: "r2" }], userDB: { ingredients: [], utensils: [] } });
     // Bascule vers le compte B : les slices partagés + userDB sont vidés d'emblée.
     await act(async () => { await authCb({ uid: "userB", email: "b@x.c" }); });
@@ -224,27 +212,11 @@ describe("useFirestoreSync", () => {
     expect(props.setUserDB).toHaveBeenCalledWith({ ingredients: [], utensils: [] });
   });
 
-  it("Master : un résultat vide n'écrase PAS un cache/état Master déjà peuplé", async () => {
-    localStorage.setItem("rf_masterDB_cache", JSON.stringify(MASTER));
-    fs.loadMasterDB.mockResolvedValue({ ingredients: [], utensils: [], techniques: [], categories: {} }); // repli vide (droits refusés)
-    fs.loadUserData.mockResolvedValue({ recipes: [], userDB: { ingredients: [], utensils: [] } });
-    const props = makeProps({ masterDB: { ingredients: [{ id: "i" }], utensils: [] } }); // Master déjà peuplé
-    const { rerender } = renderHook(p => useFirestoreSync(p), { initialProps: props });
-    await act(async () => { await authCb({ uid: "me" }); });
-    rerender({ ...props, user: { uid: "me" } });
-    await waitFor(() => expect(props.setSyncStatus).toHaveBeenCalledWith("synced"));
-    // On ne réapplique jamais un Master vide par-dessus des données valides…
-    expect(props.setMasterDB).not.toHaveBeenCalledWith({ ingredients: [], utensils: [], techniques: [], categories: {} });
-    // …et le cache local reste intact (toujours peuplé).
-    expect(JSON.parse(localStorage.getItem("rf_masterDB_cache")).ingredients.length).toBe(1);
-  });
-
   it("foyer hors-ligne : si la lecture partagée échoue, on NE retombe PAS sur le solo", async () => {
     // Foyer connu (cache local) + lecture du foyer qui échoue (hors-ligne) : on reste
     // sur le foyer (l'abonnement temps réel repeuplera depuis le cache Firestore), on
     // n'écrase pas l'état avec les données solo (ex. 10 recettes).
     localStorage.setItem("rf_active_hid_me", "h1");
-    fs.loadMasterDB.mockResolvedValue(MASTER);
     fs.loadUserData.mockResolvedValue({ recipes: [{ id: "solo1" }], userDB: { ingredients: [], utensils: [] } });
     fs.loadSharedData.mockRejectedValue(new Error("offline"));
     const props = makeProps();
