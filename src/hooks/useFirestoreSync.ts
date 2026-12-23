@@ -19,6 +19,8 @@ import { normalizePreferences } from "@/constants/preferences.js";
 import { soloWorkspace, householdWorkspace, type Workspace } from "@/lib/household/workspace.js";
 import { mergeShared, type SharedData } from "@/lib/household/householdMigration.js";
 import { isSavedRecipe } from "@/lib/recipes/savedRecipes.js";
+import { sameData } from "@/lib/household/importMerge.js";
+import { keepSubscribed } from "@/lib/sync/keepSubscribed.js";
 import { reuseUnchanged } from "@/lib/recipes/recipeSync.js";
 import { useMasterSync } from "./useMasterSync.js";
 import type { SyncStatus } from "../context/AppShellContext.jsx";
@@ -86,6 +88,9 @@ const mapOf = (recipes: DocumentData[] | null | undefined): Map<string, Recipe> 
   return m;
 };
 
+// Pause avant de relancer un chargement échoué (démarrage, bascule de foyer).
+const LOAD_RETRY_MS = 5000;
+
 // Documents méta partagés, réécrits en bloc (cf. pushSharedMeta).
 const SHARED_META_NAMES = ["collections", "mealPlan", "shoppingLists", "stock"] as const;
 
@@ -130,10 +135,10 @@ export function useFirestoreSync({
   const recipesSigRef = useRef<string | null>(null);  // signature des recettes appliquées (load/snapshot) → l'autosave n'écrit QUE sur une vraie modif utilisateur
   const transitionTargetRef = useRef<string | null | undefined>(undefined); // cible d'une bascule en cours (anti-concurrence)
   const [loadedHid, setLoadedHid] = useState<string | null>(null); // foyer chargé → déclenche les abonnements temps réel
+  const [transitionRetry, setTransitionRetry] = useState(0); // relance d'une bascule dont la lecture a échoué
   const [bootstrapped, setBootstrapped] = useState(false); // miroir d'état de cloudLoaded → ré-exécute le coordinateur quand le bootstrap finit
   const [workspaceReady, setWorkspaceReady] = useState(false); // true quand le namespace chargé == le namespace voulu (évite le flash 404 pendant la bascule solo→foyer)
   const [sharedHydrating, setSharedHydrating] = useState(false); // vrai quand on attend la 1re livraison du foyer (lecture initiale échouée → cache temps réel) : évite le flash « bibliothèque vide » avant l'arrivée des recettes
-  const hydrationTimer = useRef<ReturnType<typeof setTimeout> | null>(null); // filet de sécurité : ne pas rester bloqué en hydratation si aucun snapshot n'arrive
 
   // Mémorise les signatures des méta partagées chargées (un snapshot identique ne ré-applique rien).
   const seedSigs = useCallback((d: SharedSlices) => {
@@ -155,6 +160,10 @@ export function useFirestoreSync({
   prefsRef.current = preferences as { displayName?: string } | null | undefined;
 
   const desiredHid = householdPointer?.id || null;
+  // Pointeur pas encore connu : ni « prêt » (l'espace perso passerait pour celui du
+  // foyer), ni bascule, ni écriture partagée (elle partirait dans le mauvais espace).
+  const pointerKnown = householdPointer !== undefined;
+  const pointerKnownRef = useRef(pointerKnown); pointerKnownRef.current = pointerKnown;
   // Refs « valeur la plus récente » : les effets d'autosave les lisent au moment de
   // s'exécuter (et non via leur closure, potentiellement périmée), sinon une écriture
   // tardive réécrirait une vieille valeur par-dessus un changement distant reçu entre-temps.
@@ -162,7 +171,7 @@ export function useFirestoreSync({
   // Le workspace est « prêt » quand le bootstrap est fini ET que le foyer chargé
   // (loadedHid) correspond au foyer voulu (desiredHid). Tant qu'une bascule
   // solo→foyer est en cours, on reste « pas prêt » → l'écran 404 ne flashe pas.
-  useEffect(() => { setWorkspaceReady(bootstrapped && loadedHid === desiredHid); }, [bootstrapped, loadedHid, desiredHid]);
+  useEffect(() => { setWorkspaceReady(bootstrapped && pointerKnown && loadedHid === desiredHid); }, [bootstrapped, pointerKnown, loadedHid, desiredHid]);
   const sharedWsNow = (uid: string): Workspace => (desiredHidRef.current ? householdWorkspace(desiredHidRef.current) : soloWorkspace(uid));
   const applyShared = useCallback((d: SharedSlices) => {
     setRecipes(d.recipes || []);
@@ -180,6 +189,7 @@ export function useFirestoreSync({
     // listener peuvent viser le même utilisateur ; on ne bootstrape qu'une fois par
     // uid (les émissions ultérieures pour le même uid, refresh de jeton, sont ignorées).
     let bootstrappedUid: string | null | undefined = undefined;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
     const handle = async (u: User | null): Promise<void> => {
       if (bootstrappedUid !== undefined && bootstrappedUid === (u?.uid ?? null)) return;
       bootstrappedUid = u?.uid ?? null;
@@ -270,11 +280,9 @@ export function useFirestoreSync({
             SHARED_META_NAMES.forEach(name => unreadMetaRef.current.add(name));
             reportError(probe.err, { where: "sync:bootstrap:loadShared", bootHid });
             // On attend la 1re livraison de l'abonnement temps réel (cache Firestore)
-            // avant de conclure « bibliothèque vide » → pas de flash. Filet de sécurité
-            // à 6 s au cas où aucun snapshot n'arriverait (foyer réellement vide/injoignable).
+            // avant de conclure « bibliothèque vide » : le squelette reste tant que ni le
+            // cache ni le serveur n'ont livré les recettes.
             setSharedHydrating(true);
-            if (hydrationTimer.current) clearTimeout(hydrationTimer.current);
-            hydrationTimer.current = setTimeout(() => setSharedHydrating(false), 6000);
           }
         }
 
@@ -363,7 +371,15 @@ export function useFirestoreSync({
           logEvent("boot:ready", timing);
           console.info("[boot]", timing);
         }, 0);
-      } catch (e) { setSyncStatus("error"); reportError(e, { where: "sync:bootstrap" }); }
+      } catch (e) {
+        setSyncStatus("error");
+        reportError(e, { where: "sync:bootstrap" });
+        retryTimer = setTimeout(() => {
+          if (bootstrappedUid !== u.uid) return; // compte changé entre-temps
+          bootstrappedUid = undefined;
+          void handle(u);
+        }, LOAD_RETRY_MS);
+      }
     };
 
     const unsub = onAuthStateChanged(auth, handle);
@@ -384,12 +400,12 @@ export function useFirestoreSync({
     };
     auth.authStateReady().then(() => { if (bootstrappedUid === undefined && auth.currentUser) void handle(auth.currentUser); }, () => { });
     offlineTimer = setTimeout(tryOfflineBoot, navigator.onLine ? 1200 : 150);
-    return () => { clearTimeout(offlineTimer); unsub(); };
+    return () => { clearTimeout(offlineTimer); clearTimeout(retryTimer); unsub(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Coordinateur de workspace : bascule solo↔foyer + migration unique ─────────
   useEffect(() => {
-    if (!user || !bootstrapped) return;
+    if (!user || !bootstrapped || !pointerKnown) return;
     if (activeHidRef.current === desiredHid) return; // déjà sur le bon namespace
     if (transitionTargetRef.current === desiredHid) return; // bascule déjà en cours vers cette cible
     const target = desiredHid;
@@ -438,7 +454,9 @@ export function useFirestoreSync({
           const soloWs = soloWorkspace(user.uid);
           const soloPrev = await loadSharedData(soloWs); // uniquement pour differ les recettes
           if (cancelledNow()) return;
-          const keep = {
+          // Foyer jamais lu (démarrage dégradé) : l'état local est vide faute de lecture,
+          // il ne doit pas remplacer l'espace perso.
+          const keep = unreadMetaRef.current.size ? soloPrev : {
             recipes: sharedRef.current.recipes || [],
             collections: sharedRef.current.collections || [],
             mealPlan: sharedRef.current.mealPlan || {},
@@ -454,20 +472,27 @@ export function useFirestoreSync({
           seedSigs(keep); // signatures méta à jour → l'autosave ne ré-émet pas d'écho
           activeHidRef.current = null;
           writeCachedHid(user.uid, null); // sorti du foyer → on retire le cache
+          unreadMetaRef.current.clear();
           setLoadedHid(null);
         }
+        setSharedHydrating(false);
         setSyncStatus("synced");
-      } catch (e) { setSyncStatus("error"); reportError(e, { where: "sync:coordinator", desiredHid }); }
+      } catch (e) {
+        setSyncStatus("error");
+        reportError(e, { where: "sync:coordinator", desiredHid });
+        // Sans nouvel essai, l'app resterait sur l'écran de chargement jusqu'au rechargement.
+        if (!cancelledNow()) setTimeout(() => setTransitionRetry(n => n + 1), LOAD_RETRY_MS);
+      }
       finally {
         migratingRef.current = false;
         if (transitionTargetRef.current === target) transitionTargetRef.current = undefined;
       }
     })();
-  }, [user, bootstrapped, desiredHid, householdPointer, applyShared, setSyncStatus, seedSigs]);
+  }, [user, bootstrapped, transitionRetry, pointerKnown, desiredHid, householdPointer, applyShared, setSyncStatus, seedSigs]);
 
   // Autosave d'un slice partagé : uniquement quand le workspace est totalement chargé
   // (activeHidRef aligné sur desiredHid) et hors fenêtre de migration → pas d'écho.
-  const canAutosaveShared = (): boolean => cloudLoaded.current && !migratingRef.current && activeHidRef.current === desiredHidRef.current;
+  const canAutosaveShared = (): boolean => cloudLoaded.current && pointerKnownRef.current && !migratingRef.current && activeHidRef.current === desiredHidRef.current;
 
   const saveMeta = useCallback(async (name: string, payload: unknown, ws: WorkspaceRef) => {
     if (!user || !cloudLoaded.current) return;
@@ -568,30 +593,43 @@ export function useFirestoreSync({
     if (!user || !loadedHid) return;
     const ws = householdWorkspace(loadedHid);
     const unsubs: Unsubscribe[] = [];
-    unsubs.push(onSnapshot(recipesCol(ws), snap => {
+    const reportListenError = (error: unknown): void => reportError(error, { where: "sync:householdListen" });
+    // `includeMetadataChanges` : sans lui, « vide en cache » puis « vide au serveur » ne
+    // livre rien la 2e fois, et on ne saurait jamais que le contenu est réellement vide.
+    const live = { includeMetadataChanges: true };
+    let recipesDelivered = false;
+    unsubs.push(keepSubscribed((alive, failed) => onSnapshot(recipesCol(ws), live, snap => {
+      alive();
       if (snap.metadata.hasPendingWrites) return;
-      // Fin de l'hydratation dès qu'un snapshot du foyer arrive (même vide) : on sait
-      // désormais si le foyer a des recettes ou non → on peut lever le skeleton.
-      if (hydrationTimer.current) { clearTimeout(hydrationTimer.current); hydrationTimer.current = null; }
-      setSharedHydrating(false);
       if (snap.metadata.fromCache && snap.empty) return; // ne pas écraser des données valides avec un cache vide
+      if (recipesDelivered && !snap.docChanges().length) return; // simple accusé de réception
+      recipesDelivered = true;
+      setSharedHydrating(false);
       const remote = snap.docs.map(d => d.data()).filter(isSavedRecipe);
       recipeSyncMap.current = mapOf(remote);
       recipesSigRef.current = JSON.stringify(remote);
       // Partage structurel : l'écho de notre propre écriture ne recrée pas toute la
       // bibliothèque (sinon recalcul de tous les dérivés par recette à chaque bascule).
       setRecipes(prev => reuseUnchanged(prev, remote));
-    }));
-    const metaSub = <T,>(name: string, fromSnap: (d: DocumentData) => T, apply: (v: T) => void): Unsubscribe => onSnapshot(metaDoc(ws, name), snap => {
-      if (snap.metadata.hasPendingWrites) return;
-      if (snap.metadata.fromCache && !snap.exists()) return; // cache absent : ne pas réinitialiser
-      unreadMetaRef.current.delete(name);
-      const val = fromSnap(snap.exists() ? snap.data() : {});
-      const sig = JSON.stringify(val);
-      if (metaSigRef.current[name] === sig) return;
-      metaSigRef.current[name] = sig;
-      apply(val);
-    });
+    }, failed), reportListenError));
+    const metaSub = <T,>(name: string, fromSnap: (d: DocumentData) => T, apply: (v: T) => void): Unsubscribe => {
+      let last: T | undefined;
+      return keepSubscribed((alive, failed) => onSnapshot(metaDoc(ws, name), live, snap => {
+        alive();
+        if (snap.metadata.fromCache && !snap.exists()) return; // cache absent : ne pas réinitialiser
+        unreadMetaRef.current.delete(name);
+        const val = fromSnap(snap.exists() ? snap.data() : {});
+        // Accusé de notre propre écriture : déjà appliqué, et peut-être dépassé par une
+        // modification locale encore en attente d'envoi (planning).
+        const repeated = last !== undefined && sameData(val, last);
+        last = val;
+        if (snap.metadata.hasPendingWrites || repeated) return;
+        const sig = JSON.stringify(val);
+        if (metaSigRef.current[name] === sig) return;
+        metaSigRef.current[name] = sig;
+        apply(val);
+      }, failed), reportListenError);
+    };
     unsubs.push(metaSub<Notebook[]>("collections", d => d.items || [], setCollections));
     unsubs.push(metaSub<MealPlan>("mealPlan", d => d.data || {}, setMealPlan));
     unsubs.push(metaSub<ShoppingList[]>("shoppingLists", d => d.items || [], setShoppingLists));
@@ -608,8 +646,6 @@ export function useFirestoreSync({
   }, [user]);
 
   const masterStatus = useMasterSync({ user, isAdmin, cloudLoaded, masterDB, setMasterDB, setSyncStatus });
-
-  useEffect(() => () => { if (hydrationTimer.current) clearTimeout(hydrationTimer.current); }, []);
 
   return { cloudLoaded, workspaceReady, sharedHydrating, removeRecipe, masterStatus };
 }

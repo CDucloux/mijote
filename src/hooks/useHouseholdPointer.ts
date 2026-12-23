@@ -12,18 +12,18 @@ const pointerOf = (data: Record<string, unknown> | null): HouseholdPointer | nul
   data && typeof data.id === "string" && data.id ? { id: data.id, migrated: data.migrated === true } : null;
 
 /**
- * Pointeur du foyer actif (null en solo), suivi en temps réel. Amorcé de façon
+ * Pointeur du foyer actif (`null` en solo, `undefined` tant qu'on ne sait pas), suivi en temps réel. Amorcé de façon
  * optimiste depuis le cache local : hors ligne, l'écoute peut tarder à confirmer, et
  * sans cette amorce l'app basculerait le temps d'un instant sur l'espace solo.
  *
  * @param uid - Utilisateur connecté, ou null.
  */
-export function useHouseholdPointer(uid: string | null): HouseholdPointer | null {
-  const [pointer, setPointer] = useState<HouseholdPointer | null>(null);
+export function useHouseholdPointer(uid: string | null): HouseholdPointer | null | undefined {
+  const [pointer, setPointer] = useState<HouseholdPointer | null | undefined>(undefined);
   useEffect(() => {
     if (!uid) { setPointer(null); return; }
     const cachedHid = readCachedHid(uid);
-    if (cachedHid) setPointer(prev => prev || { id: cachedHid, migrated: true });
+    setPointer(cachedHid ? { id: cachedHid, migrated: true } : undefined);
     return subscribeHouseholdPointer(uid, data => setPointer(pointerOf(data)));
   }, [uid]);
   return pointer;

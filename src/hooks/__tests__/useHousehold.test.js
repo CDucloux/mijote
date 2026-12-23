@@ -25,8 +25,9 @@ let memberSilent = false;
 
 // onSnapshot livre synchronement un snapshot selon le type de requête (membre/invite).
 vi.mock("firebase/firestore", () => ({
-  onSnapshot: (q, onNext) => {
-    if (q?.type === "member") { memberCb = onNext; if (!memberSilent) onNext({ docs: memberDoc ? [memberDoc] : [] }); }
+  onSnapshot: (q, ...args) => {
+    const onNext = args.find(a => typeof a === "function");
+    if (q?.type === "member") { memberCb = onNext; if (!memberSilent) onNext({ docs: memberDoc ? [memberDoc] : [], metadata: { fromCache: false } }); }
     else onNext({ docs: inviteDocs });
     return () => {};
   },
@@ -46,7 +47,7 @@ import { exitAllHouseholds, createHousehold, acceptInvite, setHouseholdPointer, 
 import { act } from "@testing-library/react";
 
 // Rejoue un snapshot d'appartenance (docs du foyer, ou aucun) dans un act().
-const emitMember = (doc) => act(() => { memberCb({ docs: doc ? [doc] : [] }); });
+const emitMember = (doc, fromCache = false) => act(() => { memberCb({ docs: doc ? [doc] : [], metadata: { fromCache } }); });
 // Rejoue un snapshot de pointeur dans un act().
 const emitPointer = (val) => act(() => { pointerCb(val); });
 
@@ -72,6 +73,15 @@ describe("useHousehold", () => {
     // Dès le tout premier rendu, loading est déjà false et le foyer est présent.
     expect(result.current.loading).toBe(false);
     expect(result.current.household).toEqual({ id: "h1", name: "Mon foyer" });
+  });
+
+  it("cache local vide : ni pointeur effacé, ni « aucun foyer » (non-régression)", () => {
+    memberSilent = true;
+    renderHook(() => useHousehold());
+    emitMember(null, true);
+    expect(clearHouseholdPointer).not.toHaveBeenCalled();
+    emitMember(null); // le serveur confirme : le foyer n'existe plus
+    expect(clearHouseholdPointer).toHaveBeenCalledWith("u1");
   });
 
   it("expose des actions d'appartenance", () => {

@@ -244,11 +244,50 @@ describe("useFirestoreSync", () => {
     expect(collectionWrites()).toHaveLength(0);
     expect(props.setSyncStatus).toHaveBeenLastCalledWith("error");
 
-    const listen = vi.mocked(onSnapshot).mock.calls.find(([ref]) => ref.name === "collections")[1];
+    const listen = vi.mocked(onSnapshot).mock.calls.find(([ref]) => ref.name === "collections")[2];
     act(() => listen({ exists: () => true, data: () => ({ items: [{ id: "ancien" }] }), metadata: { fromCache: false, hasPendingWrites: false } }));
     expect(props.setCollections).toHaveBeenLastCalledWith([{ id: "ancien" }]);
     rerender({ ...props, collections: [{ id: "ancien" }, { id: "nouveau" }] });
     expect(collectionWrites()).toHaveLength(1);
+  });
+
+  it("pointeur de foyer inconnu : reste en chargement au lieu d'afficher l'espace perso (non-régression)", async () => {
+    fs.loadUserData.mockResolvedValue({ recipes: [], userDB: { ingredients: [], utensils: [] } });
+    const props = makeProps({ user: { uid: "me" }, householdPointer: undefined });
+    const { result, rerender } = renderHook(p => useFirestoreSync(p), { initialProps: props });
+    await act(async () => { await authCb({ uid: "me" }); });
+    await waitFor(() => expect(props.setSyncStatus).toHaveBeenCalledWith("synced"));
+    expect(result.current.workspaceReady).toBe(false);
+    rerender({ ...props, householdPointer: null });
+    await waitFor(() => expect(result.current.workspaceReady).toBe(true));
+  });
+
+  it("foyer jamais lu puis dissous : l'espace perso n'est pas remplacé par du vide (non-régression)", async () => {
+    localStorage.setItem("rf_active_hid_me", "h1");
+    const solo = { recipes: [{ id: "solo1" }], collections: [{ id: "perso" }], mealPlan: {}, shoppingLists: [], stock: ["sel"], lowStock: [] };
+    fs.loadUserData.mockResolvedValue({ recipes: [], userDB: { ingredients: [], utensils: [] } });
+    fs.loadSharedData.mockRejectedValueOnce(new Error("offline"));
+    const props = makeProps({ user: { uid: "me" }, householdPointer: { id: "h1", migrated: true } });
+    const { rerender, result } = renderHook(p => useFirestoreSync(p), { initialProps: props });
+    await act(async () => { await authCb({ uid: "me" }); });
+    await waitFor(() => expect(result.current.workspaceReady).toBe(true));
+    fs.loadSharedData.mockResolvedValue(solo);
+    rerender({ ...props, householdPointer: null });
+    await waitFor(() => expect(fs.writeSharedData).toHaveBeenCalled());
+    expect(fs.writeSharedData.mock.calls[0][1]).toEqual(solo);
+    await waitFor(() => expect(result.current.sharedHydrating).toBe(false));
+  });
+
+  it("démarrage échoué : nouvel essai automatique (non-régression)", async () => {
+    vi.useFakeTimers();
+    try {
+      fs.loadUserData.mockRejectedValueOnce(new Error("offline"));
+      renderHook(p => useFirestoreSync(p), { initialProps: makeProps({ user: { uid: "me" } }) });
+      await act(async () => { await authCb({ uid: "me" }); });
+      fs.loadUserData.mockResolvedValue({ recipes: [], userDB: { ingredients: [], utensils: [] } });
+      await act(async () => { await vi.advanceTimersByTimeAsync(5000); });
+      expect(fs.loadUserData).toHaveBeenCalledTimes(2);
+    } finally { vi.useRealTimers(); }
   });
 
   it("expose les drapeaux cloudLoaded et workspaceReady", () => {
