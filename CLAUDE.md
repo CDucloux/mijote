@@ -1,9 +1,9 @@
-# CLAUDE.md : Règles de contribution (à respecter scrupuleusement)
+# CLAUDE.md : Règles de contribution
 
 Cardamome : PWA React 19 + Vite + Firebase (Auth/Firestore/Functions), déployée sur Vercel.
 Ces règles priment sur toute habitude par défaut. En cas de doute, demander.
 
-## 1. Clean code & architecture : priorité absolue
+## 1. Clean code & architecture
 La dette technique est l'ennemi. Chaque changement doit **réduire ou maintenir** l'entropie, jamais l'augmenter.
 - **Séparation stricte des couches** : logique métier dans `src/lib/` (pur, sans I/O, sans React) ; accès données dans `src/lib/firebase/` ; UI dans `src/components` / `src/pages` ; orchestration dans `src/hooks`. Ne pas faire remonter de la logique métier dans le JSX.
 - **Fonctions pures et petites**, une seule responsabilité. Viser **< 400 lignes par fichier** ; au-delà, découper par responsabilité.
@@ -14,7 +14,7 @@ La dette technique est l'ennemi. Chaque changement doit **réduire ou maintenir*
 - **Pas de paramètre à une lettre sur une fonction/export public de `src/lib/` ou `functions/`** : ils remontent tels quels dans le TypeDoc généré (un `@param s` affiché en doc publique trahit le manque de soin) et un `@param` DOIT reprendre le nom réel du paramètre. Un objet de domaine nommé d'après son initiale (`h: Household`, `t: CookTimer`, `ev: ActivityEvent`, `f: RecipeFilters`, `r: Recipe`) prend son nom complet (`household`, `timer`, `event`, `filters`, `recipe`). **Exception assumée** (relève du « épouser le style » ci-dessous, à ne PAS renommer) : les idiomes sur types primitifs (`s: string` d'un utilitaire de chaînes, `n: number` d'un formateur, `w`/`h` pour largeur/hauteur, `p` pour une progression, comparateurs `a`/`b`) et toutes les **locales jetables** (`d` dans un `.map`, `tx` pour une transaction, index de boucle).
 - Lire le code alentour et **en épouser le style** (idiomes, conventions, densité) avant d'écrire.
 
-## 2. Typage : TypeScript PARTOUT, non négociable
+## 2. Typage : TypeScript partout
 - **Tout le code de `src/` est en TypeScript** : composants et pages en `.tsx`, hooks et logique en `.ts` (`.tsx` si JSX). Plus aucun `.js`/`.jsx` : la migration est terminée et `allowJs` est désactivé. Seuls les tests `__tests__/*.test.js` existants restent tolérés ; un test neuf naît en `.ts`.
 - Tout code dans `src/lib/` et `functions/` est en **TypeScript fortement typé**. Interdits : `any` implicite ou explicite (préférer `unknown` + narrowing), types manquants sur les signatures publiques, casts non justifiés.
 - **Types dérivés, jamais recopiés.** Un concept = UN type canonique (`src/lib/types.ts` ou le module qui possède le concept). Une fonction qui n'a besoin que de quelques champs prend un type DÉRIVÉ de ce canonique (`Pick<Recipe, "id" | "ingredients">`, `Partial<>`, `Omit<>`, générique `<T extends Pick<Recipe, "id">>` quand elle rend ce qu'elle reçoit), jamais une interface réécrite à la main ni un alias vide (`type ActionRecipe = Recipe`). Une copie diverge en silence (champ devenu obligatoire, type élargi) et se paie ensuite en casts (`as unknown as`) : un cast de ce genre est le signal d'un type recopié à dériver.
@@ -22,8 +22,8 @@ La dette technique est l'ennemi. Chaque changement doit **réduire ou maintenir*
 - Les payloads externes (réponse LLM, données Firestore, entrées réseau) sont typés `unknown` puis validés/narrowés, jamais castés à l'aveugle.
 - `tsc --noEmit` doit passer (0 erreur). `strict` est activé, il le reste.
 
-## 3. Frontend : UI/UX ULTRA SLEEK & MODERNE, standard designer 2026
-L'interface doit avoir le niveau d'un **produit conçu par un designer UI/UX senior en 2026** : épurée, cohérente, raffinée.
+## 3. Frontend : UI/UX
+L'interface est épurée et cohérente, avec le caractère de Cardamome (cuisine, chaleur, gourmandise). Les choix qui la définissent :
 - **Pills > boutons carrés/moches.** Formes arrondies, coins doux, hiérarchie visuelle claire.
 - **Borderless par défaut.** Pas de bordure `1px solid var(--border)` autour des lignes, cartes, champs ou pastilles : un élément se détache par un **niveau de surface** (`--surface2` dans une feuille, `--float-surface` + `--float-shadow` sur le fond de page) ou par le blanc. Le survol desktop passe par les classes partagées de `interactions.css` (`hover-neutral`, `hover-tint`…), voile sans liseré. Une bordure ne subsiste que si elle porte un état (focus clavier, contrôle de case/radio, zone de dépôt).
 - **Tokens de design** (`var(--…)`) plutôt que des couleurs en dur ; réutiliser les primitives existantes.
@@ -49,7 +49,7 @@ Deux principes qui font vraiment basculer :
 - **Hiérarchie assumée** : sur chaque écran, un élément **domine** (taille, couleur, contraste, position). L'action principale (CTA) est la plus contrastée, le reste décroît. Si tout a le même poids, rien ne ressort.
 - **Le détail fait-main** : ajouter **un** détail qu'aucun template par défaut ne produirait (une micro-interaction, une forme, une touche soignée), la signature humaine qui fait lire l'ensemble comme « conçu par quelqu'un qui y tient ». Un seul suffit, mais il compte.
 
-## 4. Tests : `src/lib/` et backend, tests unitaires obligatoires, non négociable
+## 4. Tests : `src/lib/` et backend, tests unitaires obligatoires
 - **Tout ajout ou modification** dans `src/lib/` ou `functions/src/` s'accompagne de **tests unitaires** (Vitest), y compris un test de non-régression pour chaque bug corrigé.
 - Tester les cas limites (vide, null, données externes malformées), pas seulement le chemin heureux.
 - `npm test` doit être vert avant de considérer un travail terminé.
@@ -75,7 +75,7 @@ Règles transverses :
 
 ## 7. Git & mise en prod (MEP)
 - Développer sur la branche de feature, jamais directement sur `main`.
-- **MEP** = bump version (`package.json` + `package-lock.json`, **impérativement via `npm version <x.y.z> --no-git-tag-version`** qui met à jour les deux fichiers en une passe : ne jamais lire ni éditer `package-lock.json` à la main, il fait ~11 500 lignes et sa lecture explose le coût en tokens) + entrée en tête de `CHANGELOG.md` (**ne lire que ses ~30 premières lignes** pour en épouser le format, puis insérer au sommet : ne jamais charger le fichier entier, il fait plus de 1000 lignes) + **mise à jour du `README.md`** (badge de version en tête, et tout passage du README devenu obsolète au vu du diff : fonctionnalités, architecture, scripts…) + merge `--no-ff` vers `main` + push des deux branches. Ne MEP que sur demande explicite.
+- **MEP** = bump version (`package.json` + `package-lock.json`, **impérativement via `npm version <x.y.z> --no-git-tag-version`** qui met à jour les deux fichiers en une passe : ne jamais lire ni éditer `package-lock.json` à la main, il est énorme et sa lecture explose le coût en tokens) + entrée en tête de `CHANGELOG.md` (**ne lire que ses ~30 premières lignes** pour en épouser le format, puis insérer au sommet : ne jamais charger le fichier entier, il fait plus de 1000 lignes) + **mise à jour du `README.md`** (badge de version en tête, et tout passage du README devenu obsolète au vu du diff : fonctionnalités, architecture, scripts…) + merge `--no-ff` vers `main` + push des deux branches. Ne MEP que sur demande explicite.
 - Les changements **Cloud Functions** ne sont actifs qu'après un déploiement manuel (`cd functions && npm run deploy`), le préciser.
 - Ne jamais commiter de secret (`sk_live_`, `whsec_`, clés API) : ils vivent dans les secrets Firebase / variables d'environnement.
 
