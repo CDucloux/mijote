@@ -43,6 +43,8 @@ interface StockPageProps {
   ingredientDB?: IngredientDbItem[];
   categories?: IngredientCategories;
   loading?: boolean;
+  /** Le catalogue n'a pas pu être chargé : à ne pas confondre avec un catalogue vide. */
+  catalogUnavailable?: boolean;
   /** Bibliothèque, pour « À cuisiner avec » dans le menu d'un bocal. */
   recipes?: Recipe[];
   /** Rapprochement nom de ligne de recette vers fiche (mêmes règles que les filtres). */
@@ -53,7 +55,7 @@ interface StockPageProps {
   onSeeRecipesWith: (ingredientId: string) => void;
 }
 
-export function StockPage({ stock = [], setStock, lowStock = [], setLowStock, ingredientDB = [], categories = DEFAULT_CATEGORIES, loading = false, recipes = [], resolver, onOpenRecipe, onOpenIngredient, onSeeRecipesWith }: StockPageProps) {
+export function StockPage({ stock = [], setStock, lowStock = [], setLowStock, ingredientDB = [], categories = DEFAULT_CATEGORIES, loading = false, catalogUnavailable = false, recipes = [], resolver, onOpenRecipe, onOpenIngredient, onSeeRecipesWith }: StockPageProps) {
   const [search, setSearch] = useState("");
   // Vue par défaut : « ce que j'ai en stock » (l'objet de la page), pas le catalogue
   // complet des ingrédients gérables. "stock" = ce que j'ai | "low" = à racheter |
@@ -254,6 +256,10 @@ export function StockPage({ stock = [], setStock, lowStock = [], setLowStock, in
           // Données pas encore hydratées : squelette d'étagères (forme immédiate,
           // pas d'écran vide) plutôt que « Base d'ingrédients vide » prématuré.
           <StockWallSkeleton perRow={perRow} />
+        ) : ingredientDB.length === 0 && catalogUnavailable ? (
+          <StockEmpty icon="box" title="Le catalogue ne répond pas"
+            body="Tes ingrédients n'ont pas pu être chargés. Vérifie ta connexion : dès que ça passe, ils reviennent tout seuls."
+            action={<button type="button" className="btn btn-primary btn-pill" onClick={() => window.location.reload()}>Recharger</button>} />
         ) : ingredientDB.length === 0 ? (
           <StockEmpty icon="box" title="Base d'ingrédients vide"
             body={<>Importe-la dans <strong style={{ color: "var(--text)", fontWeight: 600 }}>Config → Ingrédients</strong>.</>} />

@@ -129,7 +129,7 @@ export function AppInner({ user, isDark, toggleTheme }: AppInnerProps) {
   const { notification, leaving: notifLeaving, notify } = useNotifications();
   const { pubId: publicPubId, docs: publicDocs, open: openPublic } = usePublicRecipeView({ user, recipes, location, navigate });
 
-  const { workspaceReady, sharedHydrating, removeRecipe } = useFirestoreSync({
+  const { workspaceReady, sharedHydrating, removeRecipe, masterStatus } = useFirestoreSync({
     user, setUser: NOOP, isAdmin, setSyncStatus, householdPointer,
     recipes, setRecipes, collections, setCollections, mealPlan, setMealPlan,
     shoppingLists, setShoppingLists, stock, setStock, lowStock, setLowStock,
@@ -257,7 +257,7 @@ export function AppInner({ user, isDark, toggleTheme }: AppInnerProps) {
   );
 
   const tabContent = (
-    <AppTabContent tab={visibleTab} isDesktop={isDesktop} hidden={scrollHold} loading={loading} user={user} isAdmin={isAdmin}
+    <AppTabContent tab={visibleTab} isDesktop={isDesktop} hidden={scrollHold} loading={loading} masterStatus={masterStatus} user={user} isAdmin={isAdmin}
       ingredientFiche={adminFiche} discoverMode={location.pathname.startsWith("/discover")}
       recipes={recipes} collections={collections} setCollections={setCollections} mealPlan={mealPlan} setMealPlan={setMealPlan}
       shoppingLists={shoppingLists} setShoppingLists={setShoppingLists} stock={stock} setStock={setStock} lowStock={lowStock} setLowStock={setLowStock}

@@ -1,5 +1,6 @@
 import { memo, Profiler, type ComponentProps, type Dispatch, type SetStateAction } from "react";
 import { useNavigate } from "react-router-dom";
+import type { MasterStatus } from "@/lib/data/masterSync.js";
 import type { User } from "firebase/auth";
 import { TabStage } from "./TabStage.jsx";
 import { HomePage } from "../../pages/HomePage.jsx";
@@ -31,6 +32,8 @@ interface AppTabContentProps {
   hidden: boolean;
   /** Données partagées encore en chargement : squelettes plutôt qu'états vides. */
   loading: boolean;
+  /** État de la base Master : en attente et injoignable ne sont pas « vide ». */
+  masterStatus: MasterStatus;
   user: User;
   isAdmin: boolean;
   /** Fiche ingrédient publique ouverte sous `/admin`. */
@@ -73,7 +76,7 @@ interface AppTabContentProps {
  * d'onglet ; le profileur mesure le coût de rendu de chacun.
  */
 export function AppTabContent(props: AppTabContentProps) {
-  const { tab, isDesktop, hidden, loading, user, isAdmin, ingredientFiche, discoverMode, recipes, collections, setCollections, mealPlan, setMealPlan, shoppingLists, setShoppingLists, stock, setStock, lowStock, setLowStock, preferences, setPreferences, master, recipeDerived } = props;
+  const { tab, isDesktop, hidden, loading, masterStatus, user, isAdmin, ingredientFiche, discoverMode, recipes, collections, setCollections, mealPlan, setMealPlan, shoppingLists, setShoppingLists, stock, setStock, lowStock, setLowStock, preferences, setPreferences, master, recipeDerived } = props;
   const navigate = useNavigate();
   const { ingredientDB, utensilDB, categories, techniques, sources } = master;
   const openIngredient = (id: string) => navigate(`/admin/ingredients/${encodeURIComponent(id)}`);
@@ -96,7 +99,7 @@ export function AppTabContent(props: AppTabContentProps) {
           {tab === "meal-plan" && <MealPlanPageMemo mealPlan={mealPlan} recipes={recipes} setMealPlan={setMealPlan} onSelectRecipe={props.onSelectRecipe} ingredientDB={ingredientDB} utensilDB={utensilDB} recipeDerived={recipeDerived}
             preferences={preferences} stock={stock} loading={loading} generate={props.planner.generate} undo={props.planner.undo} undoKey={props.planner.undoKey} />}
           {tab === "shopping" && <ShoppingPage shoppingLists={shoppingLists} setShoppingLists={setShoppingLists} ingredientDB={ingredientDB} recipes={recipes} categories={categories} loading={loading} setStock={setStock} setLowStock={setLowStock} />}
-          {tab === "stock" && <StockPage stock={stock} setStock={setStock} lowStock={lowStock} setLowStock={setLowStock} ingredientDB={ingredientDB} categories={categories} loading={loading}
+          {tab === "stock" && <StockPage stock={stock} setStock={setStock} lowStock={lowStock} setLowStock={setLowStock} ingredientDB={ingredientDB} categories={categories} loading={loading || masterStatus === "loading"} catalogUnavailable={masterStatus === "unavailable"}
             recipes={recipes} resolver={recipeDerived.resolver} onOpenRecipe={props.onSelectRecipe} onOpenIngredient={openIngredient}
             onSeeRecipesWith={(id) => navigate("/recipes", { state: { ingredientFilter: id } })} />}
           {tab === "admin" && (isAdmin || ingredientFiche) && <ConfigPage ingredientDB={ingredientDB} setIngredientDB={master.setIngredientDB} utensilDB={utensilDB} setUtensilDB={master.setUtensilDB} isAdmin={isAdmin}
