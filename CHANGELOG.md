@@ -1,5 +1,12 @@
 # Changelog – Cardamome
 
+## v4.91.0 – Cardamome · Onglets qui glissent
+
+### Navigation mobile
+- **Les pages glissent de côté** entre Accueil, Recettes, Planning, Courses et Stock, dans l'ordre de la barre : vers la gauche quand on avance, vers la droite quand on revient. Le raccourci depuis l'accueil et le retour arrière suivent le même sens.
+- **La page quittée sort en même temps** que la nouvelle entre, sans perdre sa position de défilement.
+- **Inchangé** sur grand écran et pour les pages hors de la barre. Si le téléphone demande de réduire les animations, le changement est immédiat.
+
 ## v4.90.0 – Cardamome · Heure de service au quart d'heure
 
 ### Organiser le service et Servir à
