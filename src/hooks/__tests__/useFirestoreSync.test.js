@@ -56,6 +56,7 @@ vi.mock("@/lib/firebase/appConfig.js", () => ({
 }));
 vi.mock("@/lib/household/householdMigration.js", () => ({ mergeShared: (_local, remote) => ({ ...remote }) }));
 
+import { onSnapshot, setDoc } from "firebase/firestore";
 import * as paths from "@/lib/firebase/paths.js";
 import * as userDirectory from "@/lib/firebase/userDirectory.js";
 import * as masterDb from "@/lib/firebase/masterDb.js";
@@ -226,6 +227,28 @@ describe("useFirestoreSync", () => {
     await waitFor(() => expect(props.setSyncStatus).toHaveBeenCalledWith("synced"));
     // Jamais les recettes du solo appliquées par-dessus le foyer.
     expect(props.setRecipes).not.toHaveBeenCalledWith([{ id: "solo1" }]);
+  });
+
+  it("foyer jamais lu : un ajout local n'écrase pas les carnets, puis l'écriture reprend une fois lus (non-régression)", async () => {
+    localStorage.setItem("rf_active_hid_me", "h1");
+    fs.loadUserData.mockResolvedValue({ recipes: [], userDB: { ingredients: [], utensils: [] } });
+    fs.loadSharedData.mockRejectedValue(new Error("offline"));
+    fs.metaDoc.mockImplementation((_ws, name) => ({ name }));
+    const props = makeProps({ user: { uid: "me" }, householdPointer: { id: "h1", migrated: true } });
+    const { rerender } = renderHook(p => useFirestoreSync(p), { initialProps: props });
+    await act(async () => { await authCb({ uid: "me" }); });
+    await waitFor(() => expect(props.setSyncStatus).toHaveBeenCalledWith("synced"));
+    const collectionWrites = () => vi.mocked(setDoc).mock.calls.filter(([ref]) => ref.name === "collections");
+
+    rerender({ ...props, collections: [{ id: "nouveau" }] });
+    expect(collectionWrites()).toHaveLength(0);
+    expect(props.setSyncStatus).toHaveBeenLastCalledWith("error");
+
+    const listen = vi.mocked(onSnapshot).mock.calls.find(([ref]) => ref.name === "collections")[1];
+    act(() => listen({ exists: () => true, data: () => ({ items: [{ id: "ancien" }] }), metadata: { fromCache: false, hasPendingWrites: false } }));
+    expect(props.setCollections).toHaveBeenLastCalledWith([{ id: "ancien" }]);
+    rerender({ ...props, collections: [{ id: "ancien" }, { id: "nouveau" }] });
+    expect(collectionWrites()).toHaveLength(1);
   });
 
   it("expose les drapeaux cloudLoaded et workspaceReady", () => {

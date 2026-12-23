@@ -86,6 +86,9 @@ const mapOf = (recipes: DocumentData[] | null | undefined): Map<string, Recipe> 
   return m;
 };
 
+// Documents méta partagés, réécrits en bloc (cf. pushSharedMeta).
+const SHARED_META_NAMES = ["collections", "mealPlan", "shoppingLists", "stock"] as const;
+
 // Cache local du foyer actif : permet au bootstrap de charger DIRECTEMENT le bon
 // namespace (foyer) au lieu d'afficher le solo une fraction de seconde avant la
 // bascule du coordinateur (anti-flicker solo→foyer au rechargement).
@@ -121,6 +124,7 @@ export function useFirestoreSync({
   const activeHidRef = useRef<string | null>(null);   // hid du workspace partagé chargé (null = solo)
   const migratingRef = useRef(false);  // true pendant la bascule/migration → suspend l'autosave
   const metaSigRef = useRef<Record<string, string>>({});       // signatures JSON des méta partagées (anti-écho push/snapshot)
+  const unreadMetaRef = useRef(new Set<string>()); // méta du foyer jamais lues (lecture initiale échouée) : le vide affiché ne doit pas être écrit
   const metaTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});       // timers de debounce par méta (écritures groupées, ex. planning)
   const metaPending = useRef<Record<string, { payload: unknown; ws: WorkspaceRef }>>({});      // { name: { payload, ws } } en attente de flush
   const recipesSigRef = useRef<string | null>(null);  // signature des recettes appliquées (load/snapshot) → l'autosave n'écrit QUE sur une vraie modif utilisateur
@@ -201,6 +205,7 @@ export function useFirestoreSync({
       setUserDB({ ingredients: [], utensils: [] });
       recipesSigRef.current = null;
       metaSigRef.current = {};
+      unreadMetaRef.current.clear();
       setUser(u);
       setObservabilityUser(u ? { id: u.uid, email: u.email } : null); // corrèle les erreurs à l'utilisateur
       if (!u) return;
@@ -262,6 +267,7 @@ export function useFirestoreSync({
           if (probe.ok) shared = probe.data;
           else {
             shared = { recipes: [] }; sharedLoadFailed = true;
+            SHARED_META_NAMES.forEach(name => unreadMetaRef.current.add(name));
             reportError(probe.err, { where: "sync:bootstrap:loadShared", bootHid });
             // On attend la 1re livraison de l'abonnement temps réel (cache Firestore)
             // avant de conclure « bibliothèque vide » → pas de flash. Filet de sécurité
@@ -418,6 +424,7 @@ export function useFirestoreSync({
             seedSigs(merged);
             await setHouseholdPointer(user.uid, desiredHid, true); // marque la migration faite
           }
+          unreadMetaRef.current.clear();
           activeHidRef.current = desiredHid;
           writeCachedHid(user.uid, desiredHid); // mémorise pour un chargement direct au prochain reload
           setLoadedHid(desiredHid);
@@ -508,6 +515,11 @@ export function useFirestoreSync({
     if (!user || !canAutosaveShared()) return;
     const sig = JSON.stringify(localVal);
     if (metaSigRef.current[name] === sig) return; // écho ou no-op
+    if (unreadMetaRef.current.has(name)) {
+      setSyncStatus("error");
+      reportError(new Error("écriture partagée refusée : contenu du foyer jamais lu"), { where: "sync:pushMeta", name });
+      return;
+    }
     metaSigRef.current[name] = sig;
     const ws = sharedWsNow(user.uid);
     if (debounce > 0) {
@@ -573,6 +585,7 @@ export function useFirestoreSync({
     const metaSub = <T,>(name: string, fromSnap: (d: DocumentData) => T, apply: (v: T) => void): Unsubscribe => onSnapshot(metaDoc(ws, name), snap => {
       if (snap.metadata.hasPendingWrites) return;
       if (snap.metadata.fromCache && !snap.exists()) return; // cache absent : ne pas réinitialiser
+      unreadMetaRef.current.delete(name);
       const val = fromSnap(snap.exists() ? snap.data() : {});
       const sig = JSON.stringify(val);
       if (metaSigRef.current[name] === sig) return;
