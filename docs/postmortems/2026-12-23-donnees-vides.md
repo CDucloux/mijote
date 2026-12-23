@@ -46,11 +46,14 @@ tous choisissaient « vide ».
 3. **Changement d'espace** : l'app lit l'espace cible, puis réécrit en bloc carnets,
    planning, courses et stock. Cette lecture pouvait venir du cache.
 
-### Piste principale pour les carnets (non prouvée)
-Le point 3 laisse une signature précise : les recettes sont seulement ajoutées ou mises
-à jour, les autres documents sont remplacés. Des recettes intactes et tout le reste vide
-correspondent à cette signature. Les heures de modification des documents `meta` du
-foyer et de l'espace perso permettront de confirmer ou d'écarter cette piste.
+### Carnets : cause inconnue, une hypothèse à vérifier
+Le foyer est resté disponible à l'écran pendant tout l'incident : rien n'indique donc un
+changement d'espace. Ce constat ne l'exclut pas non plus, car l'écran du foyer lit la
+liste des membres, alors que les carnets dépendent du pointeur `users/{uid}/meta/household`.
+
+Le point 3 laisserait des recettes intactes et tout le reste vide, comme observé, mais
+« Tout effacer » (profil) laisse la même trace. Seuls le pointeur, le contenu et les
+heures de modification des documents `meta` des deux espaces permettent de trancher.
 
 ### Déclencheur du jour (inconnu)
 Il faut une lecture lente, refusée ou un cache local abîmé. Aucun incident Firebase
