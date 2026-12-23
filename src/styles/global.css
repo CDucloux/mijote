@@ -1768,8 +1768,9 @@ html.light .sheet-sticky-head::after {
 }
 
 /* Entrée douce des pages d'onglet (Accueil, Recettes, Planning, Profil, Légal,
-   Config…) : fondu + léger glissement, rejoué à chaque changement d'onglet
-   (clé React = tab). Volontairement subtil pour ne pas alourdir la navigation. */
+   Config…) : fondu + léger glissement, sur grand écran et pour les pages
+   hors barre d'onglets (clé React = tab). Volontairement subtil pour ne pas alourdir
+   la navigation. */
 .page-enter {
   animation: pageEnter 0.28s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
 }
@@ -1785,6 +1786,38 @@ html.light .sheet-sticky-head::after {
     transform: translateY(0);
   }
 }
+
+/* Onglets de la barre sur mobile : les deux pages glissent bord à bord, dans l'ordre
+   de la barre (cf. TabStage). `clip` plutôt que `hidden` : un `scrollIntoView` de la
+   page entrante ne doit pas pouvoir faire défiler la scène de côté. */
+.tab-stage {
+  position: relative;
+  overflow: hidden;
+  overflow: clip;
+}
+
+.tab-page--forward,
+.tab-page--backward,
+.tab-ghost {
+  animation: 0.32s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.tab-page--forward { animation-name: tabInFromRight; }
+.tab-page--backward { animation-name: tabInFromLeft; }
+
+.tab-ghost {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tab-ghost--forward { animation-name: tabOutToLeft; }
+.tab-ghost--backward { animation-name: tabOutToRight; }
+
+@keyframes tabInFromRight { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes tabInFromLeft { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+@keyframes tabOutToLeft { to { transform: translateX(-100%); } }
+@keyframes tabOutToRight { to { transform: translateX(100%); } }
 
 /* Fondu doux de la grille de recettes à chaque nouveau jeu de résultats
    (recherche / tri / carnet). Volontairement discret (démarre à 0.45, léger

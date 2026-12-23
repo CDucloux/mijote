@@ -1,6 +1,7 @@
 import { memo, Profiler, type ComponentProps, type Dispatch, type SetStateAction } from "react";
 import { useNavigate } from "react-router-dom";
 import type { User } from "firebase/auth";
+import { TabStage } from "./TabStage.jsx";
 import { HomePage } from "../../pages/HomePage.jsx";
 import { RecipesPage } from "../../pages/RecipesPage.jsx";
 import { MealPlanPage } from "../../pages/MealPlanPage.jsx";
@@ -68,8 +69,8 @@ interface AppTabContentProps {
 }
 
 /**
- * Contenu de l'onglet courant. Le wrapper à clé d'onglet rejoue l'animation d'entrée
- * à chaque changement d'onglet ; le profileur mesure le coût de rendu de chacun.
+ * Contenu de l'onglet courant. `TabStage` joue la transition à chaque changement
+ * d'onglet ; le profileur mesure le coût de rendu de chacun.
  */
 export function AppTabContent(props: AppTabContentProps) {
   const { tab, isDesktop, hidden, loading, user, isAdmin, ingredientFiche, discoverMode, recipes, collections, setCollections, mealPlan, setMealPlan, shoppingLists, setShoppingLists, stock, setStock, lowStock, setLowStock, preferences, setPreferences, master, recipeDerived } = props;
@@ -83,7 +84,7 @@ export function AppTabContent(props: AppTabContentProps) {
       <Profiler id={tab} onRender={(id, phase, actualDuration) => {
         if (import.meta.env.DEV) console.log(`⏱️ [${id}] ${phase} : ${actualDuration.toFixed(1)} ms`);
       }}>
-        <div key={tab} className="page-enter" style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+        <TabStage tab={tab} slide={!isDesktop}>
           {tab === "home" && <HomePage recipes={recipes} mealPlan={mealPlan} shoppingLists={shoppingLists} lowStock={lowStock} ingredientDB={ingredientDB} unreadCount={props.unreadCount} preferences={preferences} loading={loading}
             mode={discoverMode ? "discover" : "home"} onNavigateSubview={(v) => navigate(v === "discover" ? "/discover" : "/home")} onSelectRecipe={props.onSelectRecipe} setTab={props.setTab}
             onOpenPublic={props.onOpenPublic} onClonePublic={props.onClonePublic} onNewRecipe={props.onNewRecipe}
@@ -105,7 +106,7 @@ export function AppTabContent(props: AppTabContentProps) {
           {tab === "legal" && <LegalPage />}
           {tab === "guide" && <GuidePage />}
           {tab === "notifications" && <NotificationsPage activities={props.activities} loading={props.activitiesLoading} />}
-        </div>
+        </TabStage>
       </Profiler>
     </div>
   );
