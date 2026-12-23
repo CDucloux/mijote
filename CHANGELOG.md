@@ -1,5 +1,13 @@
 # Changelog – Cardamome
 
+## v4.91.2 – Cardamome · Le foyer ne se perd plus
+
+### Foyer et données partagées
+- **Plus de faux « aucun foyer »** : une réponse vide du cache de l'appareil n'est plus prise pour une absence de foyer. L'app ne bascule plus sur l'espace perso (0 carnet, 0 stock) et n'efface plus le lien vers le foyer sans confirmation du serveur.
+- **Chargement honnête** : tant que l'app ne sait pas, elle garde les squelettes au lieu d'afficher du vide.
+- **Rien d'écrasé** : carnets, planning, courses et stock du foyer ne sont jamais enregistrés avant d'avoir été lus.
+- **Nouveaux essais automatiques** : un chargement échoué ou une écoute coupée reprend sans recharger la page.
+
 ## v4.91.1 – Cardamome · Catalogue toujours là
 
 ### Catalogue partagé (ingrédients, ustensiles, techniques)
