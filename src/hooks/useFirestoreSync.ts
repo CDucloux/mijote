@@ -8,7 +8,7 @@ import { upsertOwnDirectoryEntry } from "@/lib/firebase/userDirectory.js";
 import type { MasterDB, PersonalDB } from "@/lib/firebase/masterDb.js";
 import {
   migrateLegacyDoc, syncRecipes,
-  loadSharedData, loadUserDataFast, loadSharedDataFast, writeSharedData, deleteSharedRecipe,
+  loadSharedData, loadSharedDataFromServer, loadUserDataFast, loadSharedDataFast, writeSharedData, deleteSharedRecipe,
 } from "@/lib/firebase/workspaceData.js";
 import { setHouseholdPointer } from "@/lib/firebase/households.js";
 import { setSharedWritesLocked } from "@/lib/firebase/writeLock.js";
@@ -422,7 +422,8 @@ export function useFirestoreSync({
       try {
         if (desiredHid) {
           const ws = householdWorkspace(desiredHid);
-          const remote = await loadSharedData(ws);
+          // Une fusion réécrit le foyer en bloc : elle ne part que d'une lecture serveur.
+          const remote = await (householdPointer?.migrated ? loadSharedData(ws) : loadSharedDataFromServer(ws));
           if (cancelledNow()) return;
           if (householdPointer?.migrated) {
             applyShared(remote);                       // membre déjà à jour : simple chargement
@@ -452,7 +453,7 @@ export function useFirestoreSync({
           // et rien ne disparaît, le foyer contenait déjà tout (nos données solo y ont
           // été fusionnées à l'adhésion). Transition additive → pas de flicker.
           const soloWs = soloWorkspace(user.uid);
-          const soloPrev = await loadSharedData(soloWs); // uniquement pour differ les recettes
+          const soloPrev = await loadSharedDataFromServer(soloWs); // réécrit en bloc ensuite : lecture serveur obligatoire
           if (cancelledNow()) return;
           // Foyer jamais lu (démarrage dégradé) : l'état local est vide faute de lecture,
           // il ne doit pas remplacer l'espace perso.

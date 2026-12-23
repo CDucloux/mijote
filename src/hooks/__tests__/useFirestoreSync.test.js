@@ -36,6 +36,7 @@ vi.mock("@/lib/firebase/workspaceData.js", () => {
   return {
     loadUserData,
     loadSharedData,
+    loadSharedDataFromServer: vi.fn(ws => loadSharedData(ws)),
     loadUserDataFast: vi.fn(async ws => ({ value: await loadUserData(ws), source: "primary" })),
     loadSharedDataFast: vi.fn(async ws => ({ value: await loadSharedData(ws), source: "primary" })),
     migrateLegacyDoc: vi.fn(() => Promise.resolve(null)),
@@ -276,6 +277,18 @@ describe("useFirestoreSync", () => {
     await waitFor(() => expect(fs.writeSharedData).toHaveBeenCalled());
     expect(fs.writeSharedData.mock.calls[0][1]).toEqual(solo);
     await waitFor(() => expect(result.current.sharedHydrating).toBe(false));
+  });
+
+  it("fusion dans un foyer : serveur injoignable, rien n'est réécrit (non-régression)", async () => {
+    fs.loadUserData.mockResolvedValue({ recipes: [], userDB: { ingredients: [], utensils: [] } });
+    fs.loadSharedData.mockResolvedValue({ recipes: [], collections: [], mealPlan: {}, shoppingLists: [], stock: [], lowStock: [] }); // cache vide
+    fs.loadSharedDataFromServer.mockRejectedValueOnce(new Error("unavailable"));
+    const props = makeProps({ user: { uid: "me" }, householdPointer: { id: "h1", migrated: false } });
+    renderHook(p => useFirestoreSync(p), { initialProps: props });
+    await act(async () => { await authCb({ uid: "me" }); });
+    await waitFor(() => expect(props.setSyncStatus).toHaveBeenCalledWith("error"));
+    expect(fs.writeSharedData).not.toHaveBeenCalled();
+    expect(fs.setHouseholdPointer).not.toHaveBeenCalled();
   });
 
   it("démarrage échoué : nouvel essai automatique (non-régression)", async () => {
