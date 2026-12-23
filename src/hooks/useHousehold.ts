@@ -7,6 +7,7 @@ import {
   exitAllHouseholds, clearHouseholdPointer, setHouseholdPointer,
   subscribeHouseholdPointer,
 } from "@/lib/firebase/households.js";
+import { keepSubscribed } from "@/lib/sync/keepSubscribed.js";
 import { reconcileHouseholdPointer, type PointerState } from "@/lib/household/pointerSync.js";
 
 // ─── HOOK FOYER ───────────────────────────────────────────────────────────────
@@ -58,17 +59,23 @@ export function useHousehold() {
     // tort le pointeur (puis le reposerait, déclenchant une fusion parasite à chaque
     // chargement). On attend donc la confirmation de l'appartenance avant d'agir.
     let memberLoaded = false;
+    let pointerLoaded = false;
     const reconcile = (): void => {
-      if (!memberLoaded) return;
+      if (!memberLoaded || !pointerLoaded) return;
       const action = reconcileHouseholdPointer(memberHid, pointer);
       if (action.kind === "set") setHouseholdPointer(uid, action.hid, action.migrated);
       else if (action.kind === "clear") clearHouseholdPointer(uid);
     };
     const unsubPointer = subscribeHouseholdPointer(uid, p => {
       pointer = p && typeof p.id === "string" ? { id: p.id, migrated: !!p.migrated } : null;
+      pointerLoaded = true;
       reconcile();
     });
-    const unsubMember = onSnapshot(householdMemberQuery(uid), snap => {
+    const unsubMember = keepSubscribed((alive, failed) => onSnapshot(householdMemberQuery(uid), { includeMetadataChanges: true }, snap => {
+      alive();
+      // Cache local vide : on ne sait pas encore. Le prendre pour « aucun foyer »
+      // effacerait le pointeur côté serveur et renverrait l'app sur l'espace perso.
+      if (snap.metadata.fromCache && !snap.docs.length) return;
       // `.data()` ne porte JAMAIS l'id du document : on le rattache ici, sinon les
       // actions serveur (invitation, dissolution…) reçoivent `hid = undefined`.
       const d = snap.docs[0];
@@ -76,12 +83,13 @@ export function useHousehold() {
       hhCache = { ...hhCache, uid, household: h };
       setHousehold(h);
       setLoading(false);
+      if (snap.metadata.fromCache) return; // affichable, mais seul le serveur fait réécrire le pointeur
       memberHid = h ? h.id : null;
       memberLoaded = true;
       // Ramène le pointeur de workspace en phase avec l'appartenance (pose à l'adhésion,
       // efface sur foyer dissous par autrui, corrige un pointeur perdu/périmé).
       reconcile();
-    }, () => setLoading(false));
+    }, failed), () => setLoading(false));
     let unsubInvite: Unsubscribe = () => {};
     if (user.email) {
       unsubInvite = onSnapshot(householdInviteQuery(user.email),

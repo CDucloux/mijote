@@ -11,6 +11,7 @@
  * @module firebase/households
  */
 import {
+  getDocFromCache,
   doc, collection, getDocs, writeBatch, query, where,
   runTransaction, deleteDoc, setDoc, onSnapshot,
   type DocumentData, type DocumentReference, type CollectionReference, type Query, type Unsubscribe,
@@ -21,6 +22,7 @@ import {
   withInvite, withInviteRemoved, withAcceptedMember, withMemberRemoved,
   planHouseholdExit, peopleCount, MAX_HOUSEHOLD, type Household, type HouseholdUser,
 } from "@/lib/household/household.js";
+import { keepSubscribed } from "@/lib/sync/keepSubscribed.js";
 import { householdWorkspace } from "@/lib/household/workspace.js";
 import type { SharedData } from "@/lib/household/householdMigration.js";
 import { writeSharedData } from "@/lib/firebase/workspaceData.js";
@@ -190,18 +192,31 @@ export async function clearHouseholdPointer(uid: string): Promise<void> {
 }
 
 /**
- * Abonnement temps réel au pointeur de foyer actif.
+ * Suit le pointeur du foyer actif. `null` signifie « aucun foyer » et fait basculer
+ * l'app sur l'espace perso : il n'est donc émis que si c'est SU (réponse du serveur, ou
+ * absence déjà constatée et gardée en cache). Un document simplement manquant du cache
+ * local, ou une écoute en erreur, n'émet rien : l'app garde le dernier pointeur connu.
  *
- * @param uid - L'identifiant de l'utilisateur.
- * @param cb - Rappel invoqué avec `{ id, migrated }` ou `null` (aucun foyer / erreur).
+ * @param uid - L'utilisateur.
+ * @param cb - Reçoit les données du pointeur, ou `null` si l'absence est établie.
  * @returns La fonction de désabonnement.
  */
 export function subscribeHouseholdPointer(uid: string, cb: (data: DocumentData | null) => void): Unsubscribe {
-  // Sur ERREUR d'écoute (perte réseau, jeton en cours de rafraîchissement, blip de
-  // permission), on n'émet PAS `null` : signaler « aucun foyer » ferait basculer
-  // l'app vers l'espace solo (perso) et donc afficher un tout autre jeu de données
-  // (ex. 10 recettes / 0 carnet au lieu du foyer). On IGNORE l'erreur et on garde le
-  // dernier pointeur connu ; le cache Firestore continue de servir les données du
-  // foyer, et la reconnexion réémettra un snapshot frais.
-  return onSnapshot(householdPointerDoc(uid), s => cb(s.exists() ? s.data() : null), () => { /* garder le dernier pointeur connu */ });
+  const ref = householdPointerDoc(uid);
+  let deliveries = 0;
+  let closed = false;
+  const stop = keepSubscribed((alive, failed) => onSnapshot(ref, { includeMetadataChanges: true }, snap => {
+    alive();
+    const delivery = ++deliveries;
+    if (snap.exists()) cb(snap.data());
+    else if (!snap.metadata.fromCache) cb(null);
+    else {
+      // Résolue seulement si le cache a déjà constaté l'absence ; rejetée s'il ne sait rien.
+      getDocFromCache(ref).then(
+        known => { if (!closed && delivery === deliveries && !known.exists()) cb(null); },
+        () => {},
+      );
+    }
+  }, failed));
+  return () => { closed = true; stop(); };
 }

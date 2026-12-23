@@ -10,6 +10,7 @@ import { doc, onSnapshot, setDoc, type DocumentData, type Unsubscribe } from "fi
 import { db } from "@/lib/firebase/firebase.js";
 import { DEFAULT_CATEGORIES } from "@/constants/categories.js";
 import { mergeIngredientCategories, type IngredientCategories } from "@/lib/data/referenceData.js";
+import { keepSubscribed } from "@/lib/sync/keepSubscribed.js";
 import { MASTER_SLICES, type MasterSlice } from "@/lib/data/masterSync.js";
 import type { TechniqueEntry } from "@/lib/recipes/techniques.js";
 import type { RecommendedSource } from "@/lib/sources/recommendedSources.js";
@@ -35,9 +36,6 @@ function normCategories(data: DocumentData | undefined): IngredientCategories {
   return mergeIngredientCategories(DEFAULT_CATEGORIES, data?.map);
 }
 
-/** Délais (ms) avant de rouvrir un abonnement refusé ; le dernier se répète. */
-const RETRY_DELAYS_MS = [2_000, 5_000, 15_000, 60_000];
-
 /** Rappels de {@link subscribeMasterDB}. */
 export interface MasterDbObserver {
   /**
@@ -61,14 +59,11 @@ export interface MasterDbObserver {
 export function subscribeMasterDB({ onData, onError }: MasterDbObserver): Unsubscribe {
   const latest: Partial<MasterDB> = {};
   const confirmed = new Set<keyof MasterDB>();
-  const unsubs = new Map<keyof MasterDB, Unsubscribe>();
-  const timers = new Set<ReturnType<typeof setTimeout>>();
-  let closed = false;
+  const unsubs: Unsubscribe[] = [];
 
-  const bind = <K extends keyof MasterDB>(name: K, pick: (data: DocumentData | undefined) => MasterDB[K], attempt = 0): void => {
-    let failures = attempt;
-    unsubs.set(name, onSnapshot(doc(db, "master", name), { includeMetadataChanges: true }, snap => {
-      failures = 0;
+  const bind = <K extends keyof MasterDB>(name: K, pick: (data: DocumentData | undefined) => MasterDB[K]): void => {
+    unsubs.push(keepSubscribed((alive, failed) => onSnapshot(doc(db, "master", name), { includeMetadataChanges: true }, snap => {
+      alive();
       if (snap.metadata.fromCache && !snap.exists()) return;
       // Écho d'une écriture locale : on la retient (un autre document peut émettre avant
       // l'accusé du serveur) sans la rejouer vers l'état, qui la contient déjà.
@@ -77,14 +72,7 @@ export function subscribeMasterDB({ onData, onError }: MasterDbObserver): Unsubs
       if (isEcho) return;
       if (!snap.metadata.fromCache) confirmed.add(name);
       if (MASTER_SLICES.every(slice => slice in latest)) onData({ ...latest } as MasterDB, confirmed.size === MASTER_SLICES.length);
-    }, error => {
-      onError(error);
-      const timer = setTimeout(() => {
-        timers.delete(timer);
-        if (!closed) bind(name, pick, failures + 1);
-      }, RETRY_DELAYS_MS[Math.min(failures, RETRY_DELAYS_MS.length - 1)]);
-      timers.add(timer);
-    }));
+    }, failed), onError));
   };
   bind("ingredients", data => data?.items || []);
   bind("utensils", data => data?.items || []);
@@ -92,11 +80,7 @@ export function subscribeMasterDB({ onData, onError }: MasterDbObserver): Unsubs
   bind("sources", data => data?.items || []);
   bind("categories", normCategories);
 
-  return () => {
-    closed = true;
-    timers.forEach(clearTimeout);
-    unsubs.forEach(unsubscribe => unsubscribe());
-  };
+  return () => unsubs.forEach(unsubscribe => unsubscribe());
 }
 
 /**
