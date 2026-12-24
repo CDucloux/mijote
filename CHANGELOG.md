@@ -1,5 +1,16 @@
 # Changelog – Cardamome
 
+## v4.92.0 – Cardamome · Les aliments dessinés
+
+### Ingrédients
+- **345 illustrations** remplacent les photos disparates dans toute l'app : même style en aplats ombrés, même lumière, même pastille douce. Les fromages se reconnaissent chacun à leur pâte et à leur croûte.
+- **Disponibles hors ligne** et légères : environ 2 Ko par dessin.
+- **Photos conservées** : un ingrédient sans dessin garde la sienne, et une édition, un import ou un export en console n'écrase jamais l'adresse de la photo d'origine.
+- **Export PDF Android** : les dessins sont intégrés au document.
+
+### Foyer et données partagées
+- **Lecture serveur obligatoire** avant de fusionner des données dans un foyer ou de les ramener vers l'espace perso : une copie locale incomplète ne peut plus servir de base à une réécriture.
+
 ## v4.91.2 – Cardamome · Le foyer ne se perd plus
 
 ### Foyer et données partagées

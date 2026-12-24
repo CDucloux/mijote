@@ -12,7 +12,7 @@
  * @module firebase/workspaceData
  */
 import {
-  doc, getDoc, getDocs, getDocFromCache, getDocsFromCache, writeBatch, deleteDoc,
+  doc, getDoc, getDocs, getDocFromCache, getDocsFromCache, getDocFromServer, getDocsFromServer, writeBatch, deleteDoc,
   type DocumentData,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase/firebase.js";
@@ -65,6 +65,19 @@ function toShared(d: UserData): Required<SharedData> {
  */
 export async function loadSharedData(ws: WorkspaceRef): Promise<Required<SharedData>> {
   return toShared(await loadUserData(ws));
+}
+
+/**
+ * Slices partagés lus sur le SERVEUR, jamais dans le cache. À utiliser avant toute
+ * écriture en bloc ({@link writeSharedData}) : hors ligne, le SDK peut répondre
+ * « absent » depuis le cache, et ce vide remplacerait les vraies données.
+ *
+ * @param ws - Le workspace source.
+ * @returns Les slices partageables.
+ * @throws Si le serveur est injoignable : mieux vaut réessayer que réécrire du vide.
+ */
+export async function loadSharedDataFromServer(ws: WorkspaceRef): Promise<Required<SharedData>> {
+  return toShared(await readUserData(ws, { getDoc: getDocFromServer, getDocs: getDocsFromServer }));
 }
 
 /**

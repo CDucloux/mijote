@@ -17,6 +17,7 @@ import { TechniqueEditorSheet } from "../components/admin/TechniqueEditorSheet.j
 import { UtensilEditorSheet } from "../components/admin/UtensilEditorSheet.jsx";
 import { useMasterImports } from "../hooks/useMasterImports.js";
 import { useModerationReports } from "../hooks/useModerationReports.js";
+import { withoutIllustration } from "@/lib/food/ingredientIllustration.js";
 import { deleteImageByUrl } from "@/lib/firebase/storage.js";
 import { buildTechniqueFromDraft } from "@/lib/household/dataYaml.js";
 import type { TechniqueDraft } from "@/lib/household/dataYaml.js";
@@ -128,7 +129,8 @@ export function ConfigPage({ ingredientDB, setIngredientDB, utensilDB, setUtensi
   };
   const delIng = (id: string) => {
     const item = ingredientDB.find(d => d.id === id);
-    if (item?.image) deleteImageByUrl(item.image);
+    const photo = item && withoutIllustration(item).image;
+    if (photo) deleteImageByUrl(photo);
     setIngredientDB(prev => prev.filter(d => d.id !== id));
   };
   const saveUt = (draft: UtensilDbItem) => {

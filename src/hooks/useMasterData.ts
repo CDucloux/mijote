@@ -2,6 +2,7 @@ import { useState, useMemo, useCallback, type SetStateAction } from "react";
 import { DEFAULT_CATEGORIES } from "@/constants/categories.js";
 import { readMasterCache } from "@/lib/data/masterCache.js";
 import type { IngredientCategories } from "@/lib/data/referenceData.js";
+import { withIllustration, withoutIllustration } from "@/lib/food/ingredientIllustration.js";
 import type { DbEntry } from "@/lib/food/nameMatcher.js";
 import type { MasterDB, PersonalDB } from "@/lib/firebase/masterDb.js";
 import type { TechniqueEntry } from "@/lib/recipes/techniques.js";
@@ -54,7 +55,7 @@ export function useMasterData(isAdmin: boolean) {
 
   // Vues fusionnées (Master + perso), éditables pour l'admin, lecture seule sinon.
   const ingredientDB = useMemo<IngredientRow[]>(
-    () => [...masterDB.ingredients, ...userDB.ingredients].map(i => ({ ...i, name: i.name ?? "", _ro: !isAdmin })),
+    () => [...masterDB.ingredients, ...userDB.ingredients].map(i => ({ ...withIllustration(i), name: i.name ?? "", _ro: !isAdmin })),
     [masterDB, userDB, isAdmin]
   );
   const utensilDB = useMemo<UtensilRow[]>(
@@ -67,7 +68,7 @@ export function useMasterData(isAdmin: boolean) {
   const setIngredientDB = useCallback((updater: SetStateAction<IngredientDbItem[]>) => {
     if (!isAdmin) return;
     const merged = [...masterDB.ingredients, ...userDB.ingredients];
-    const next = resolve(updater, merged).map(stripRo);
+    const next = resolve(updater, merged).map(row => withoutIllustration(stripRo(row)));
     setMasterDB(prev => ({ ...prev, ingredients: next }));
     if (userDB.ingredients.length) setUserDB(prev => ({ ...prev, ingredients: [] }));
   }, [masterDB, userDB, isAdmin]);

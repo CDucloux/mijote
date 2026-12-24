@@ -33,6 +33,9 @@
   --bg-rgb: 15, 17, 13;
   --surface: #191d15;
   --surface2: #222720;
+  /* Pastille des aliments dessinés : claire aussi en sombre, sinon poivre, pruneau
+     ou cassis s'y perdent. */
+  --illustration-tile: #d5d9c7;
   --surface3: #2c322a;
   --border: rgba(255, 255, 255, 0.10);
   --accent: #75a63f;         /* vert gousse vif : signature UI sombre, porte le texte blanc (contraste proche de l'ancien orange) */
@@ -118,6 +121,7 @@ html.light,
   --bg-rgb: 243, 244, 236;
   --surface: #ffffff;
   --surface2: #e9ebdf;
+  --illustration-tile: #eef0e5;
   --surface3: #dde0d0;
   --border: rgba(0, 0, 0, 0.09);
   --accent: #6e9a3f;         /* vert densifié : porte sur le fond crème */
@@ -2289,6 +2293,7 @@ html.light .sheet-sticky-head::after {
   align-items: center;
   justify-content: center;
 }
+.stk-photo[data-illustrated] { background: var(--illustration-tile); border: none; }
 .stk-photo .ing-img-spinner { width: 36%; height: 36%; }
 .stk-photo img {
   width: 78%;

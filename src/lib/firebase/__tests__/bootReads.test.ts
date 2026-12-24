@@ -5,6 +5,8 @@ const fs = vi.hoisted(() => ({
   getDocs: vi.fn(),
   getDocFromCache: vi.fn(),
   getDocsFromCache: vi.fn(),
+  getDocFromServer: vi.fn(),
+  getDocsFromServer: vi.fn(),
 }));
 
 vi.mock("firebase/firestore", () => ({
@@ -15,6 +17,8 @@ vi.mock("firebase/firestore", () => ({
   getDocs: (...a: unknown[]) => fs.getDocs(...a),
   getDocFromCache: (...a: unknown[]) => fs.getDocFromCache(...a),
   getDocsFromCache: (...a: unknown[]) => fs.getDocsFromCache(...a),
+  getDocFromServer: (...a: unknown[]) => fs.getDocFromServer(...a),
+  getDocsFromServer: (...a: unknown[]) => fs.getDocsFromServer(...a),
 }));
 vi.mock("@/lib/firebase/firebase.js", () => ({ db: {} }));
 vi.mock("@/lib/firebase/paths.js", () => ({
@@ -23,7 +27,7 @@ vi.mock("@/lib/firebase/paths.js", () => ({
 }));
 vi.mock("@/lib/firebase/userDirectory.js", () => ({ userDirDoc: () => ({}) }));
 
-import { loadUserDataFromCache, loadUserDataFast } from "../workspaceData.js";
+import { loadUserDataFromCache, loadUserDataFast, loadSharedDataFromServer } from "../workspaceData.js";
 import { loadAppConfigFast } from "../appConfig.js";
 
 const snap = (data: Record<string, unknown> | null) => ({ exists: () => data !== null, data: () => data ?? undefined });
@@ -101,6 +105,16 @@ describe("loadAppConfigFast", () => {
   it("préfère la config serveur quand elle arrive dans le budget", async () => {
     const r = await loadAppConfigFast(Promise.resolve(null), 1200);
     expect(r).toEqual({ value: null, source: "primary" });
+    expect(fs.getDocFromCache).not.toHaveBeenCalled();
+  });
+});
+
+describe("loadSharedDataFromServer", () => {
+  it("serveur injoignable : échoue au lieu de servir le cache (non-régression)", async () => {
+    fullCache();
+    fs.getDocsFromServer.mockRejectedValue(new Error("unavailable"));
+    fs.getDocFromServer.mockRejectedValue(new Error("unavailable"));
+    await expect(loadSharedDataFromServer("households/h1" as never)).rejects.toThrow("unavailable");
     expect(fs.getDocFromCache).not.toHaveBeenCalled();
   });
 });

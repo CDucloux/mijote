@@ -6,6 +6,7 @@ import {
   parseIngredientsYaml, parseUtensilsYaml, parseTechniquesYaml,
   formatTechniquesMarkdown, formatTechniquesYaml, formatIngredientsYaml, formatUtensilsYaml,
 } from "@/lib/household/dataYaml.js";
+import { withoutIllustration } from "@/lib/food/ingredientIllustration.js";
 import { formatIngredientsMarkdown, formatUtensilsMarkdown } from "@/lib/food/ingredientsMarkdown.js";
 import { sortedCategoryEntries } from "@/constants/categories.js";
 import { exportTextFile } from "@/lib/ui/fileExport.js";
@@ -70,16 +71,19 @@ export function useMasterImports({ ingredientDB, setIngredientDB, utensilDB, set
 
   const categoryOrder = sortedCategoryEntries(categories).map(([k]) => k);
 
+  // Exports et comparaisons portent sur la base enregistrée, pas sur la vue illustrée.
+  const storedIngredients = ingredientDB.map(withoutIllustration);
+
   // Fusion calculée sur l'état courant (et non dans un updater de setState, que
   // React peut différer ou rejouer en mode strict) : les compteurs restent justes.
   const ingredients: BaseTransfer = {
-    onExportYaml: () => downloadText("ingredients.yaml", formatIngredientsYaml(ingredientDB.map(({ _ro, ...r }) => r), { categoryOrder }), "text/yaml"),
-    onExportMarkdown: () => downloadText("ingredients_cardamome.md", formatIngredientsMarkdown(ingredientDB, categoryOrder), "text/markdown"),
+    onExportYaml: () => downloadText("ingredients.yaml", formatIngredientsYaml(storedIngredients.map(({ _ro, ...r }) => r), { categoryOrder }), "text/yaml"),
+    onExportMarkdown: () => downloadText("ingredients_cardamome.md", formatIngredientsMarkdown(storedIngredients, categoryOrder), "text/markdown"),
     onImportYaml: (text) => {
       const { items: parsed, errors } = parseIngredientsYaml(text, { validCategories: new Set(Object.keys(categories)) });
       if (errors.length) return reportErrors(errors);
       if (!parsed.length) return reportEmpty("ingrédient");
-      const { next, report } = mergeImport(ingredientDB, parsed, {
+      const { next, report } = mergeImport(storedIngredients, parsed, {
         matchByName: true,
         combine: (cur, row) => ({ ...cur, ...row, id: cur.id, nutrition: row.nutrition || cur.nutrition }),
         newId: (_row, n) => "db_i" + Date.now() + "_" + n,
