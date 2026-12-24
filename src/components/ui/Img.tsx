@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Icon } from "./Icon.jsx";
 import { useImageState } from "../../hooks/useImageState.js";
+import { isIllustration } from "@/lib/food/ingredientIllustration.js";
 
 interface ImgProps {
   src?: string;
@@ -51,10 +52,11 @@ interface IngImageProps {
 // elle est montrée d'emblée, sans anneau ni animation.
 export const IngImage = ({ src, alt, size = 48, cover = false }: IngImageProps) => {
   const { loaded, err, imgRef, onLoad, onError } = useImageState(src);
+  const illustrated = isIllustration(src);
   return (
     <div style={{
       width: size, height: size, borderRadius: "50%", flexShrink: 0,
-      background: "#fff", border: "1px solid var(--border)",
+      background: illustrated ? "var(--illustration-tile)" : "#fff", border: illustrated ? "none" : "1px solid var(--border)",
       display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", position: "relative",
     }}>
       {src && !err && !loaded && (

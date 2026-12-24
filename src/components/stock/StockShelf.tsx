@@ -5,6 +5,7 @@ import { jarFillColor, jarVessel, type JarIngredient } from "@/lib/food/jarLook.
 import type { StockLevel } from "@/lib/food/stockLevel.js";
 import { useLongPress } from "../../hooks/useLongPress.js";
 import { useImageState } from "../../hooks/useImageState.js";
+import { isIllustration } from "@/lib/food/ingredientIllustration.js";
 
 /** État d'un bocal : plein (en stock), bientôt vide, ou vide (à racheter). */
 export type JarState = StockLevel;
@@ -51,7 +52,7 @@ export const Jar = memo(function Jar({ ing, state, onCycle, onHold, catKey }: Ja
       <span className="stk-lid" aria-hidden="true" />
       <span className="stk-glass ripple ripple-accent">
         <span className="stk-fill" />
-        <span className="stk-photo" aria-hidden="true">
+        <span className="stk-photo" data-illustrated={isIllustration(ing.image) || undefined} aria-hidden="true">
           {ing.image && !err && !loaded && <span className="ing-img-spinner" role="status" aria-label="Chargement" />}
           {ing.image && !err
             ? <img ref={imgRef} src={ing.image} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer"

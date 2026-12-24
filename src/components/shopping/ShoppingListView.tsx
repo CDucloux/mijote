@@ -44,7 +44,7 @@ export function ShoppingListView({
     const reco = resolveQualityRecommendation(dbItem);
     return (
       <ShoppingItemRow key={item.id} item={item} striking={pending.has(item.id)} unstriking={unchecking.has(item.id)}
-        imageSrc={item.image || dbItem?.image || ""} subtitle={reco?.label}
+        imageSrc={dbItem?.image || item.image || ""} subtitle={reco?.label}
         onBuy={onBuy} onDelete={it => onDeleteItem(activeList.id, it.id)} />
     );
   };

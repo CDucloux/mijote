@@ -17,6 +17,7 @@ import { cuisineEmoji, normalizeCuisine } from "@/constants/cuisines.js";
 import { DIFFICULTY_LABEL, computeDifficulty } from "@/lib/recipes/difficulty.js";
 import { capitalize, fmtQtyUnit } from "@/lib/format.js";
 import { outboundSourceHref, sourceHost } from "@/lib/sources/outboundLink.js";
+import { inlineIllustrations } from "@/lib/recipes/pdfIllustrations.js";
 import { Capacitor } from "@capacitor/core";
 import { Printer } from "@bcyesil/capacitor-plugin-printer";
 import type { IngredientDbItem, IngredientLine, Recipe, UtensilDbItem } from "@/lib/types.js";
@@ -476,7 +477,12 @@ function printViaNative(html: string, name?: string): Promise<void> {
 export async function printRecipe(recipe: Recipe, dbs: PdfDbs = {}): Promise<void> {
   if (choosePrintStrategy(Capacitor.isNativePlatform()) === "native") {
     const flagFontSrc = await loadFlagFontDataUri();
-    return printViaNative(buildRecipePdfHtml(recipe, { ...dbs, flagFontSrc }), recipe.name);
+    const html = await inlineIllustrations(buildRecipePdfHtml(recipe, { ...dbs, flagFontSrc }), async path => {
+      const response = await fetch(path);
+      if (!response.ok) throw new Error(`Dessin introuvable : ${path}`);
+      return response.text();
+    });
+    return printViaNative(html, recipe.name);
   }
   // Web : la popup (about:blank) hérite de l'origine de l'app, l'URL absolue suffit,
   // et l'ouverture reste synchrone (sinon le bloqueur de popups l'intercepte).
