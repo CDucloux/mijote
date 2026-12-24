@@ -9,7 +9,7 @@ toujours avec vous.
 
 <br />
 
-![Version](https://img.shields.io/badge/version-4.91.2-6e9a3f?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-4.92.0-6e9a3f?style=for-the-badge)
 ![License](https://img.shields.io/badge/licence-propri%C3%A9taire-8fba7a?style=for-the-badge)
 ![PWA](https://img.shields.io/badge/PWA-installable-5b9cf6?style=for-the-badge)
 ![CI](https://img.shields.io/badge/CI-GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
@@ -122,6 +122,8 @@ toujours avec vous.
   export `.ics`.
 - 🛒 **Listes de courses** : ajout par collage, tri par rayon, gestes de swipe
   (→ j'achète, ← je supprime).
+- 🎨 **Aliments dessinés** : 345 ingrédients illustrés en SVG dans un même style,
+  disponibles hors ligne ; un ingrédient sans dessin affiche sa photo.
 - 📦 **Stock** : inventaire présenté en **mur d'étagères**, chaque ingrédient
   un bocal en verre dont le niveau de remplissage dit l'état (en stock / bientôt
   vide / à racheter) ; les achats non périssables rejoignent automatiquement le
@@ -376,7 +378,8 @@ data/                # Données de référence en YAML : bases importées en con
                      #   ustensiles, techniques), listes embarquées au build (chefs, cuisines,
                      #   types de recette, catégories, sources, repères nutritionnels)
                      #   + table Ciqual 2025 de l'ANSES
-scripts/             # Outils (seed de la base de référence)
+scripts/             # Outils (seed de la base de référence, dessins des ingrédients :
+                     # `node scripts/ingredient-art/build.mjs`)
 ```
 
 La logique métier (calcul nutritionnel, rapprochement d'ingrédients, génération
