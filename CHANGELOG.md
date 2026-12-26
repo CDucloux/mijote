@@ -1,5 +1,17 @@
 # Changelog – Cardamome
 
+## v4.92.1 – Cardamome · La cuisson reprend où elle en était
+
+### Pas à pas
+- **Plus de progression perdue** : étape, minuteurs, cases cochées, préparations de base et quantités sont enregistrés sur l'appareil à chaque changement. App fermée par le système ou page rechargée, la recette se rouvre à la même étape.
+- **Minuteurs justes au retour** : le temps passé app fermée est décompté, et un minuteur arrivé à son terme entre-temps sonne à la reprise.
+- **Sortie sans risque** : quitter le pas à pas ne le rouvre pas d'office, mais relancer la recette dans les 6 heures reprend au même endroit.
+- **Écran allumé** pendant toute la recette, plus seulement en mains libres.
+- **Mises à jour** : une nouvelle version ne recharge plus la page en pleine recette.
+
+### Navigation mobile
+- **Glissement entre onglets** : l'animation, supprimée par la compression des styles, joue enfin en production.
+
 ## v4.92.0 – Cardamome · Les aliments dessinés
 
 ### Ingrédients
