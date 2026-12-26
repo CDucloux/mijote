@@ -33,4 +33,18 @@ describe("feuilles de l'app", () => {
     expect(veil).toBeDefined();
     expect(strays).toEqual([]);
   });
+
+  // Sans nom de keyframe, la minification du build réduit `animation: 0.3s ease` à
+  // `none` : la durée est perdue et l'animation ne joue qu'en développement (glissement
+  // d'onglets muet en prod depuis la v4.91.0). Écrire alors les propriétés détaillées.
+  it("tout raccourci `animation` nomme sa keyframe", () => {
+    const css = sheets.map(([, text]) => text).join("\n").replace(/\/\*[\s\S]*?\*\//g, "");
+    const bootPage = readFileSync(join(process.cwd(), "index.html"), "utf8");
+    const keyframes = new Set([...(css + bootPage).matchAll(/@keyframes\s+([\w-]+)/g)].map((m) => m[1]));
+    const nameless = [...css.matchAll(/[\s;{]animation:\s*([^;}]+)/g)].map((m) => m[1].trim())
+      .filter((value) => !/^(none|inherit|unset|initial)\b/.test(value) && !value.includes("var("))
+      .filter((value) => !value.split(/[\s,()]+/).some((word) => keyframes.has(word)));
+    expect(keyframes.size).toBeGreaterThan(10);
+    expect(nameless).toEqual([]);
+  });
 });
