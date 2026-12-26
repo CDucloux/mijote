@@ -1,6 +1,5 @@
 import { useState, useMemo, useEffect, useRef, type ComponentProps } from "react";
 import { createPortal } from "react-dom";
-import { Icon } from "../components/ui/Icon.jsx";
 import { applianceDurations, mergeDurations, parseDurations } from "@/lib/planning/stepTimers.js";
 import { useAppShell } from "../context/AppShellContext.jsx";
 import { buildTechniqueIndex } from "@/lib/recipes/techniques.js";
@@ -19,16 +18,21 @@ import { useLS } from "../hooks/useLS.js";
 import { useCookSession } from "../hooks/useCookSession.js";
 import { useCookTimers } from "../hooks/useCookTimers.js";
 import { useCookChecklist } from "../hooks/useCookChecklist.js";
+import { useCookClock } from "../hooks/useCookClock.js";
+import { useCookProgress } from "../hooks/useCookProgress.js";
+import { useWakeLock } from "../hooks/useWakeLock.js";
 import { useStepGestures } from "../hooks/useStepGestures.js";
 import { CookTimersStack } from "../components/cookMode/CookTimersStack.jsx";
 import { CookDoneScreen } from "../components/cookMode/CookDoneScreen.jsx";
 import { CookContent } from "../components/cookMode/CookContent.jsx";
 import { CookSidebar } from "../components/cookMode/CookSidebar.jsx";
+import { CookBottomNav } from "../components/cookMode/CookBottomNav.jsx";
 import { CookModeHeader } from "../components/cookMode/CookModeHeader.jsx";
 import { CookIterationSheet } from "../components/cookMode/CookIterationSheet.jsx";
 import { VoiceCommandsSheet } from "../components/cookMode/VoiceCommandsSheet.jsx";
 import { buildCookSnapshot, pickPilotTimerId } from "@/lib/cookSession/snapshot.js";
 import { companionText, cookPageLabel, pageKeyOf, partnerPositions } from "@/lib/cookSession/together.js";
+import { readCookProgress } from "@/lib/cookSession/cookProgressStore.js";
 import { useCookTogether } from "../hooks/useCookTogether.js";
 import { useCookVoice } from "../hooks/useCookVoice.js";
 import { cookPageSpeech, stepTechniques, voiceTimerTarget } from "@/lib/cookSession/voiceCommands.js";
@@ -60,6 +64,8 @@ interface CookModeInnerProps extends CookModeSharedProps {
   isNested?: boolean;
 }
 
+const idsOf = (ids: Iterable<string | undefined>): string[] => [...ids].filter((id): id is string => !!id);
+
 interface CookModeProps extends CookModeSharedProps {
   recipes?: Recipe[];
 }
@@ -82,23 +88,27 @@ function CookModeInner({ recipe, mult, ingredientDB, utensilDB, categories = DEF
   const { techniques, notify, user, householdId } = useAppShell();
   const techIndex = useMemo(() => buildTechniqueIndex(techniques), [techniques]);
   const ingResolver = useMemo(() => createIngredientResolver(ingredientDB || []), [ingredientDB]);
-  const [stepIdx, setStepIdx] = useState(0);
+  // Cuisson interrompue (app tuée en veille, rechargement, sortie) : on la reprend.
+  const slot = isNested ? "base" : "main";
+  const [resumed] = useState(() => {
+    const saved = readCookProgress(slot);
+    return saved && saved.recipeId === recipe.id && saved.uid === (user?.uid ?? "") ? saved : null;
+  });
   const [doneHere, setDone] = useState(false);
-  // Chrono global : « depuis quand la recette est lancée » (recette principale
-  // uniquement). Gelé une fois la recette terminée ; à deux, aligné sur la session.
-  const startedAtRef = useRef(Date.now());
-  const [elapsed, setElapsed] = useState(0);
   const cookedLoggedRef = useRef(false);
   const [closing, setClosing] = useState(false);
   // Fermeture animée : joue la sortie (fondu + glissé) avant de démonter réellement.
   const requestClose = () => { if (closing) return; setClosing(true); setTimeout(() => onClose(), 280); };
-  const [subCook, setSubCook] = useState<SubCook | null>(null);
+  const [subCook, setSubCook] = useState<SubCook | null>(() => {
+    const base = resumed?.openBase ? recipesById.get(resumed.openBase.recipeId) : undefined;
+    return base && resumed?.openBase ? { recipe: base, mult: resumed.openBase.mult } : null;
+  });
   const [precSheet, setPrecSheet] = useState<PrecautionSheetTarget | null>(null);
-  const [doneComponents, setDoneComponents] = useState<ReadonlySet<string | undefined>>(() => new Set());
+  const [doneComponents, setDoneComponents] = useState<ReadonlySet<string | undefined>>(() => new Set(resumed?.doneBases));
   const {
     checkedIngIds, checkedUtIds, checkedCutKeys, toggleIngChecked, toggleUtChecked, toggleCutChecked,
     spoonUnitByIng, setSpoonUnit,
-  } = useCookChecklist();
+  } = useCookChecklist(resumed);
   // Conversion d'une quantité en cuillères (feuille), depuis la mise en place.
   const [convIng, setConvIng] = useState<ConvertTarget | null>(null);
   // Préférence d'affichage (liste / par catégorie) : persistée, elle reste valable
@@ -162,6 +172,8 @@ function CookModeInner({ recipe, mult, ingredientDB, utensilDB, categories = DEF
     return arr;
   }, [hasOverview, pendingComponents.length, recipe.steps]);
   const totalSteps = pages.length || 1;
+  // Repris par la clé de page : la page « Bases » a pu apparaître ou disparaître.
+  const [stepIdx, setStepIdx] = useState(() => Math.max(0, pages.findIndex(p => pageKeyOf(p) === resumed?.page)));
   const cur: CookPage = pages[Math.min(stepIdx, pages.length - 1)] || { kind: "overview" };
   // Cuisiner à deux (foyer) : positions, étapes faites et fin communes.
   const pageKeys = useMemo(() => pages.map(pageKeyOf), [pages]);
@@ -172,18 +184,29 @@ function CookModeInner({ recipe, mult, ingredientDB, utensilDB, categories = DEF
   // l'échéance pour sonner même écran verrouillé (cf. `localNotifications`). À deux,
   // ils sont communs : lancer, mettre en pause ou arrêter vaut pour les deux.
   const { timers, timersOpen, setTimersOpen, now, addTimer, toggleTimer, restartTimer, removeTimer } =
-    useCookTimers(notify, { timers: together.timers, save: together.saveTimer, drop: together.dropTimer });
+    useCookTimers(notify, { timers: together.timers, save: together.saveTimer, drop: together.dropTimer }, resumed?.timers);
   const timerStarters = useMemo(
     () => new Map((together.session?.participants ?? []).filter(p => p.uid !== user?.uid).map(p => [p.uid, p])),
     [together.session, user?.uid],
   );
   const done = doneHere || together.finished;
-  useEffect(() => { if (together.startedAt) startedAtRef.current = together.startedAt; }, [together.startedAt]);
+  // Chrono de la recette principale, gelé une fois terminée.
+  const { startedAt, elapsed } = useCookClock({ resumedAt: resumed?.startedAt ?? null, sharedAt: together.startedAt, running: !isNested && !done });
+  useCookProgress(slot, {
+    uid: user?.uid ?? "", recipeId: recipe.id ?? "", mult, page: pageKeyOf(cur), startedAt, timers,
+    checkedIngredients: idsOf(checkedIngIds), checkedUtensils: idsOf(checkedUtIds), checkedCuts: [...checkedCutKeys],
+    spoonUnits: [...spoonUnitByIng].flatMap(([id, unit]): [string, string][] => (id ? [[id, unit]] : [])),
+    doneBases: idsOf(doneComponents),
+    openBase: subCook?.recipe.id ? { recipeId: subCook.recipe.id, mult: subCook.mult } : null,
+  }, !done && !(isNested && closing));
+  // L'écran qui s'éteint, c'est l'app en veille, donc bientôt tuée par le système.
+  useWakeLock(!isNested && !done);
+  const resumeToldRef = useRef(!resumed || isNested || stepIdx === 0);
   useEffect(() => {
-    if (isNested || done) return;
-    const iv = setInterval(() => setElapsed(Math.floor((Date.now() - startedAtRef.current) / 1000)), 1000);
-    return () => clearInterval(iv);
-  }, [isNested, done]);
+    if (resumeToldRef.current) return;
+    resumeToldRef.current = true;
+    notify?.("On reprend où tu en étais");
+  }, [notify]);
   // Consigne le plat au journal de cuisine, une seule fois, à l'arrivée sur l'écran
   // de fin de la recette PRINCIPALE (les bases imbriquées ne comptent pas). À deux,
   // seul celui qui a terminé le consigne.
@@ -412,19 +435,8 @@ function CookModeInner({ recipe, mult, ingredientDB, utensilDB, categories = DEF
         <CookTimersStack timers={timers} starters={timerStarters} timersOpen={timersOpen} setTimersOpen={setTimersOpen} now={now}
           onGoToStep={goTo} onToggle={toggleTimer} onRestart={restartTimer} onRemove={removeTimer} />
 
-        {/* Bottom nav */}
-        <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 20px calc(14px + max(env(safe-area-inset-bottom) - 8px, 0px))", background: "var(--surface)", borderTop: "1px solid var(--border)", flexShrink: 0 }}>
-          <button className="btn btn-ghost btn-pill" style={{ flex: 1 }} onClick={goPrev} disabled={stepIdx === 0} title="Précédent (flèche ←)">
-            <Icon name="back" size={16} /> Précédent
-          </button>
-          <span style={{ fontSize: 12, color: "var(--text3)", minWidth: 60, textAlign: "center" }}>
-            {isOverview ? "Aperçu" : isBases ? "Bases" : `${realIdx + 1} / ${realStepCount}`}
-          </span>
-          {stepIdx < totalSteps - 1
-            ? <button className="btn btn-primary btn-pill btn-flat" style={{ flex: 1 }} onClick={goNext} disabled={isBases && !allComponentsDone} title="Suivant (flèche →)">Suivant <Icon name="forward" size={16} /></button>
-            : <button className="btn btn-primary btn-pill btn-flat" style={{ flex: 1, background: "var(--ok)" }} onClick={finishCooking}><Icon name="check" size={16} /> Terminé !</button>
-          }
-        </div>
+        <CookBottomNav position={isOverview ? "Aperçu" : isBases ? "Bases" : `${realIdx + 1} / ${realStepCount}`}
+          first={stepIdx === 0} last={stepIdx >= totalSteps - 1} blocked={isBases && !allComponentsDone} onPrev={goPrev} onNext={goNext} onFinish={finishCooking} />
       </div>
 
       {convIng && (

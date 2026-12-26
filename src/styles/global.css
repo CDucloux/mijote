@@ -1803,7 +1803,11 @@ html.light .sheet-sticky-head::after {
 .tab-page--forward,
 .tab-page--backward,
 .tab-ghost {
-  animation: 0.32s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  /* Propriétés détaillées : sans nom, le raccourci `animation` est réduit à `none`
+     par la minification du build, et le glissement disparaît en production. */
+  animation-duration: 0.32s;
+  animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
+  animation-fill-mode: both;
 }
 
 .tab-page--forward { animation-name: tabInFromRight; }

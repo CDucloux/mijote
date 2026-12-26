@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { CookProgress } from "@/lib/cookSession/cookProgress.js";
 
 /** État de mise en place d'une session de cuisine (cases cochées, unités cuillère). */
 export interface UseCookChecklistResult {
@@ -24,14 +25,15 @@ const toggledSet = <T,>(prev: ReadonlySet<T>, key: T): Set<T> => {
 /**
  * Checklist de « mise en place » du pas à pas (ingrédients, ustensiles et découpes
  * rassemblés) et unités cuillère choisies par ingrédient, pour qui préfère mesurer
- * que peser. Propre à CETTE session de cuisine, jamais persistée : elle n'a plus de
- * sens à la suivante.
+ * que peser. Propre à CETTE cuisson : elle n'a plus de sens à la suivante.
+ *
+ * @param restored - Cuisson interrompue à reprendre.
  */
-export function useCookChecklist(): UseCookChecklistResult {
-  const [checkedIngIds, setCheckedIngIds] = useState<ReadonlySet<string | undefined>>(() => new Set());
-  const [checkedUtIds, setCheckedUtIds] = useState<ReadonlySet<string | undefined>>(() => new Set());
-  const [checkedCutKeys, setCheckedCutKeys] = useState<ReadonlySet<string>>(() => new Set());
-  const [spoonUnitByIng, setSpoonUnitByIng] = useState<ReadonlyMap<string | undefined, string>>(() => new Map());
+export function useCookChecklist(restored: Pick<CookProgress, "checkedIngredients" | "checkedUtensils" | "checkedCuts" | "spoonUnits"> | null): UseCookChecklistResult {
+  const [checkedIngIds, setCheckedIngIds] = useState<ReadonlySet<string | undefined>>(() => new Set(restored?.checkedIngredients));
+  const [checkedUtIds, setCheckedUtIds] = useState<ReadonlySet<string | undefined>>(() => new Set(restored?.checkedUtensils));
+  const [checkedCutKeys, setCheckedCutKeys] = useState<ReadonlySet<string>>(() => new Set(restored?.checkedCuts));
+  const [spoonUnitByIng, setSpoonUnitByIng] = useState<ReadonlyMap<string | undefined, string>>(() => new Map(restored?.spoonUnits));
   return {
     checkedIngIds, checkedUtIds, checkedCutKeys, spoonUnitByIng,
     toggleIngChecked: id => setCheckedIngIds(prev => toggledSet(prev, id)),
