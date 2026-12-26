@@ -236,22 +236,6 @@ export function useVoiceControl({ onCommand, onError, paused = false }: UseVoice
     return () => synth.removeEventListener("voiceschanged", load);
   }, [supported]);
 
-  // Écran maintenu allumé tant que le mode est actif (re-demandé au retour au premier plan).
-  useEffect(() => {
-    if (!active || !("wakeLock" in navigator)) return;
-    let lock: WakeLockSentinel | null = null;
-    const acquire = () => {
-      if (document.visibilityState !== "visible") return;
-      navigator.wakeLock.request("screen").then(sentinel => { lock = sentinel; }, () => {});
-    };
-    acquire();
-    document.addEventListener("visibilitychange", acquire);
-    return () => {
-      document.removeEventListener("visibilitychange", acquire);
-      lock?.release().catch(() => {});
-    };
-  }, [active]);
-
   const speak = useCallback((text: string) => {
     if (!supported || !text) return;
     spokenRef.current = { text, lastAt: Date.now() };

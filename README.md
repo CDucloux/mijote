@@ -153,7 +153,8 @@ toujours avec vous.
   sur mobile une **barre de suivi façon lecteur média** dans les notifications
   (pochette de la recette, barre de progression du minuteur, texte de l'étape,
   boutons précédent / pause / suivant) pour garder un œil sur la cuisson en
-  faisant autre chose. Les
+  faisant autre chose. L'écran reste allumé, et une cuisson interrompue (app fermée
+  par le système, rechargement) **reprend à la même étape**, minuteurs compris. Les
   gestes techniques repérés dans les étapes ouvrent un **glossaire enrichi**
   (définition, résultat attendu, erreurs fréquentes, à ne pas confondre).
   **Cuisiner à deux** : un membre du foyer rejoint le pas-à-pas en cours (bandeau

@@ -14,6 +14,7 @@ import { createSentrySink } from './lib/observability/sentrySink.js'
 import { markNativeFeel } from './lib/ui/nativeFeel.js'
 import { isAppContext, getRuntimeContext } from './lib/ui/runtimeContext.js'
 import { isAppZone, toAppPath, APP_BASE } from './lib/ui/appZone.js'
+import { isCookingNow } from './lib/cookSession/cookProgressStore.js'
 import { registerSW } from 'virtual:pwa-register'
 
 // Sentry, en prod seulement et si le DSN est fourni (variable Vercel) : le dev
@@ -59,7 +60,17 @@ markNativeFeel(
 // variable --tab-pad-b dans global.css), ce que la PWA ne permet pas proprement.
 document.documentElement.classList.toggle('is-capacitor', Capacitor.isNativePlatform())
 
-registerSW({ immediate: true })
+// Une nouvelle version recharge la page. Jamais en pleine recette : on attend alors que
+// le pas à pas soit quitté et l'app hors de l'écran.
+registerSW({
+  immediate: true,
+  onNeedReload: () => {
+    if (!isCookingNow()) { window.location.reload(); return }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden' && !isCookingNow()) window.location.reload()
+    })
+  },
+})
 
 // Police manuscrite des étiquettes du Stock : sans préchargement, elle n'est
 // téléchargée qu'à la première visite de la page, puis permute (relayout et

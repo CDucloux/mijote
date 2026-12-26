@@ -1,5 +1,7 @@
 package studio.cardamome.cooksession;
 
+import android.view.WindowManager;
+
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -36,6 +38,7 @@ public class CookSessionPlugin extends Plugin {
 
     @PluginMethod
     public void start(PluginCall call) {
+        keepScreenOn(true);
         CookNotification.show(getContext(), CookSnapshot.fromCall(call));
         call.resolve();
     }
@@ -48,8 +51,22 @@ public class CookSessionPlugin extends Plugin {
 
     @PluginMethod
     public void stop(PluginCall call) {
+        keepScreenOn(false);
         CookNotification.hide(getContext());
         call.resolve();
+    }
+
+    /**
+     * Écran allumé pendant le pas à pas. Posé côté natif : le verrou d'écran du web
+     * n'est pas garanti dans toutes les WebView, et un écran éteint met l'app en
+     * veille, d'où Android finit par la tuer.
+     */
+    private void keepScreenOn(boolean on) {
+        if (getActivity() == null) return;
+        getActivity().runOnUiThread(() -> {
+            if (on) getActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            else getActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        });
     }
 
     /**

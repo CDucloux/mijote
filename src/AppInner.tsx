@@ -24,6 +24,7 @@ import { useLS } from "./hooks/useLS.js";
 import { useSubscription } from "./hooks/useSubscription.js";
 import { useNotifications } from "./hooks/useNotifications.js";
 import { useActivityLog } from "./hooks/useActivityLog.js";
+import { useCookResume } from "./hooks/useCookResume.js";
 import { useMasterData } from "./hooks/useMasterData.js";
 import { useRecipeImport } from "./hooks/useRecipeImport.js";
 import { usePublicRecipes } from "./hooks/usePublicRecipes.js";
@@ -220,6 +221,7 @@ export function AppInner({ user, isDark, toggleTheme }: AppInnerProps) {
   useAndroidBackButton({ isEditing, onLeaveEditor: () => setPendingTab(tab), onBackDismiss: dismissDetail });
   // Lanceur Android : raccourcis et widgets tenus à jour depuis le planning et les courses.
   useLaunchLinks();
+  useCookResume(user.uid, recipes);
   useLauncherSync({ ready: workspaceReady && !sharedHydrating, mealPlan, recipes, shoppingLists, ingredientDB, setShoppingLists });
 
   const requestTab = (newTab: string) => { if (isEditing) setPendingTab(newTab); else setTab(newTab); };

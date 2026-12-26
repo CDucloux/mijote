@@ -28,6 +28,8 @@ import { NotebookPickerSheet } from "../components/library/NotebookPickerSheet.j
 import { RecipeAttribution } from "../components/recipeDetail/RecipeAttribution.jsx";
 import { RecipeActionDock } from "../components/recipeDetail/RecipeActionDock.jsx";
 import { useIsDesktop } from "../hooks/useIsDesktop.js";
+import { servingsForMult } from "@/lib/cookSession/cookProgress.js";
+import { readCookProgress } from "@/lib/cookSession/cookProgressStore.js";
 import { useHeroCollapse, TAB_ORDER, type DetailTab } from "../hooks/useHeroCollapse.js";
 import { isRecipeInSeason } from "@/lib/food/seasonality.js";
 import { isRecipeVegan } from "@/lib/food/dietary.js";
@@ -114,9 +116,14 @@ export function RecipeDetail({ recipe, recipes = [], cookMode = false, onSetCook
       : onBack;
   // Portions d'origine : les quantités d'ingrédients y correspondent.
   const baseServings = Number(recipe.servings) || 2;
-  const [servings, setServings] = useState(Math.min(24, baseServings));
+  // Cuisson interrompue rouverte directement sur son pas à pas : mêmes quantités qu'avant.
+  const [resumedChoice] = useState(() => {
+    const saved = cookMode ? readCookProgress("main") : null;
+    return saved && saved.recipeId === recipe.id ? servingsForMult(baseServings, saved.mult) : null;
+  });
+  const [servings, setServings] = useState(resumedChoice?.servings ?? Math.min(24, baseServings));
   const [bump, setBump] = useState(0); // relance l'animation « rebond » du compteur de portions
-  const [panFactor, setPanFactor] = useState(1); // facteur d'adaptation de moule (calculatrice)
+  const [panFactor, setPanFactor] = useState(resumedChoice?.panFactor ?? 1); // facteur d'adaptation de moule (calculatrice)
   const [showCalc, setShowCalc] = useState(false);
   const [activeTab, setActiveTab] = useState<DetailTab>("Ingrédients");
   const isDesktop = useIsDesktop();

@@ -62,14 +62,16 @@ function playAlarm(): void {
  *
  * @param notify - Callback de notification in-app (toast), appelé à l'échéance.
  * @param shared - Minuteurs de la session à deux, absent en solo.
+ * @param restored - Minuteurs d'une cuisson interrompue ; un minuteur échu entre-temps
+ *   sonne au retour, un minuteur déjà terminé avant la coupure ne sonne pas deux fois.
  * @returns L'état (`timers`, `now`, `timersOpen`) et les actions (`addTimer`,
  *   `toggleTimer`, `restartTimer`, `removeTimer`, `setTimersOpen`).
  */
-export function useCookTimers(notify?: (message: string) => void, shared?: SharedCookTimers): UseCookTimersResult {
-  const [timers, setTimers] = useState<CookTimer[]>([]);
+export function useCookTimers(notify?: (message: string) => void, shared?: SharedCookTimers, restored: readonly CookTimer[] = []): UseCookTimersResult {
+  const [timers, setTimers] = useState<CookTimer[]>(() => [...restored]);
   const [timersOpen, setTimersOpen] = useState(true);
   const [now, setNow] = useState(() => Date.now());
-  const notifiedRef = useRef(new Set<string>());
+  const notifiedRef = useRef(new Set(restored.filter(t => t.done).map(t => t.id)));
   const permAskedRef = useRef(false);
 
   const armedRef = useRef(new Map<string, number>());
