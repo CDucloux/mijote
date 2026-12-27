@@ -9,6 +9,8 @@
 //   -> écrit prompt.md, source.txt et meta.json ; Claude écrit ensuite draft.json
 //   node scripts/recipe-import.mjs build <dossier…>
 //   -> écrit recettes-json/<nom>.json, à importer depuis Profil
+//      <dossier>/cover.jpg (photo du plat, recadrée) devient la photo de couverture
+//      plusieurs dossiers : un fichier unique lot.json en plus
 //
 // La base de référence est lue dans data/*.yaml. Les liaisons (dbId) sont retirées du
 // fichier : l'app les refait contre la vraie base au moment de l'import.
@@ -17,6 +19,7 @@ import path from "node:path";
 import process from "node:process";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import sharp from "sharp";
 import { parse as parseYaml } from "yaml";
 import { createServer } from "vite";
 
@@ -76,9 +79,17 @@ const withSuggestions = (name, ingredientDB) => {
   return close.length ? `${name} (base : ${close.join(" / ")})` : name;
 };
 
+/** Photo de couverture embarquée ; l'app l'envoie dans son stockage à l'import. */
+async function embeddedCover(dir) {
+  const file = path.join(dir, "cover.jpg");
+  if (!fs.existsSync(file)) return "";
+  const photo = await sharp(file).rotate().resize(1000, 1000, { fit: "inside", withoutEnlargement: true }).jpeg({ quality: 82 }).toBuffer();
+  return `data:image/jpeg;base64,${photo.toString("base64")}`;
+}
+
 const withoutDbId = ({ dbId: _dbId, ...item }) => ({ ...item, dbId: "" });
 
-function build(dir, { extract, draft, imported, recipeImport }) {
+async function build(dir, { extract, draft, imported, recipeImport }) {
   const read = (name) => fs.readFileSync(path.join(dir, name), "utf8");
   const meta = JSON.parse(read("meta.json"));
   const utensilDB = readYaml("utensils");
@@ -89,7 +100,7 @@ function build(dir, { extract, draft, imported, recipeImport }) {
 
   const recipe = imported.finalizeImportedDraft(extracted, { ingredientDB, utensilDB });
   const { id: _id, healthScore: _score, nutriLetter: _letter, ...rest } = recipe;
-  const output = { ...rest, collections: [], ingredients: recipe.ingredients.map(withoutDbId), utensils: recipe.utensils.map(withoutDbId) };
+  const output = { ...rest, image: await embeddedCover(dir) || rest.image, collections: [], ingredients: recipe.ingredients.map(withoutDbId), utensils: recipe.utensils.map(withoutDbId) };
   const check = recipeImport.prepareRecipeImport(JSON.stringify(output), { ingredientDB, utensilDB });
   if ("error" in check) fail(`${dir} : ${check.error}`);
 
@@ -104,8 +115,15 @@ function build(dir, { extract, draft, imported, recipeImport }) {
     ["sans étape", output.ingredients.filter((i) => !linked.has(i.id)).map((i) => i.name)],
     ["ustensiles écartés", extracted.utensils.map((u) => u.name).filter((name) => !kept.has(name))],
   ].filter(([, names]) => names.length);
-  console.log(`${path.relative(ROOT, file)} : ${output.ingredients.length} ingrédients, ${output.steps.length} étapes`);
+  console.log(`${path.relative(ROOT, file)} : ${output.ingredients.length} ingrédients, ${output.steps.length} étapes${output.image ? ", avec photo" : ""}`);
   for (const [label, names] of report) console.log(`  à vérifier, ${label} : ${names.join(", ")}`);
+  return output;
+}
+
+async function buildAll(dirs, modules) {
+  const recipes = [];
+  for (const dir of dirs) recipes.push(await build(dir, modules));
+  if (recipes.length > 1) fs.writeFileSync(path.join(OUT_DIR, "lot.json"), JSON.stringify(recipes));
 }
 
 const [command, ...args] = process.argv.slice(2);
@@ -122,7 +140,7 @@ try {
   ].map(load));
   const modules = { extract, draft, social, appliances, imported, recipeImport };
   if (command === "prepare" && args[0]) prepare(args[0], args.slice(1), modules);
-  else if (command === "build" && args.length) args.forEach((dir) => build(dir, modules));
+  else if (command === "build" && args.length) await buildAll(args, modules);
   else fail("Usage : recipe-import.mjs prepare <dossier> (--url <lien> | --text <fichier> | --photo), puis build <dossier…>");
 } catch (error) {
   console.error(error.message);
