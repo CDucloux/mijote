@@ -1,5 +1,21 @@
 # Changelog – Cardamome
 
+## v4.93.0 – Cardamome · Rien ne se perd
+
+### Données protégées
+- **Pertes en masse refusées** : le serveur rejette toute écriture qui ferait disparaître plus de la moitié de la base Master ou des carnets, même envoyée par une ancienne version de l'app (règles Firestore à déployer).
+- **Archive des pertes** : quand du contenu disparaît, la version précédente est conservée côté serveur avec l'heure et le compte (Cloud Functions à déployer).
+- **Copie de secours** : une base Master reçue vide ne remplace plus celle de l'appareil.
+- **« Tout effacer » retiré du profil** : l'action vidait carnets, planning, courses et stock de tout le foyer.
+
+### Foyer et appareils
+- **Plusieurs foyers** : l'app reste sur celui que tu utilises au lieu de prendre le premier de la liste.
+- **Sans foyer, sur deux appareils** : carnets, planning, courses et stock se mettent à jour en direct, un appareil resté ouvert ne réécrit plus d'anciennes listes.
+- **Quitter un foyer sans carnet** ne supprime plus les carnets de l'espace perso.
+
+### Import de recettes
+- **Depuis une session Claude Code** : la commande `/import-recipe` transforme un lien, un texte ou une photo en fichier importable, sans appel d'API facturé.
+
 ## v4.92.1 – Cardamome · La cuisson reprend où elle en était
 
 ### Pas à pas

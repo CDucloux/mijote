@@ -9,7 +9,7 @@ toujours avec vous.
 
 <br />
 
-![Version](https://img.shields.io/badge/version-4.92.1-6e9a3f?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-4.93.0-6e9a3f?style=for-the-badge)
 ![License](https://img.shields.io/badge/licence-propri%C3%A9taire-8fba7a?style=for-the-badge)
 ![PWA](https://img.shields.io/badge/PWA-installable-5b9cf6?style=for-the-badge)
 ![CI](https://img.shields.io/badge/CI-GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
@@ -319,6 +319,15 @@ npx firebase deploy --only firestore:rules,storage:rules,functions
 
 # Cloud Functions seules (délai d'analyse du code relevé à 60 s)
 cd functions && npm run deploy
+```
+
+**Protection des données** : les règles refusent les pertes en masse, et les fonctions
+`archive*Loss` copient la version précédente dans `dataHistory`. Pour les pannes plus larges,
+activer une fois la récupération à 7 jours et les sauvegardes quotidiennes :
+
+```shell
+npx firebase firestore:databases:update "(default)" --point-in-time-recovery ENABLED --delete-protection ENABLED
+npx firebase firestore:backups:schedules:create --recurrence DAILY --retention 30d
 ```
 
 > [!TIP]
