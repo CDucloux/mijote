@@ -1,5 +1,10 @@
 # Changelog – Cardamome
 
+## v4.95.3 – Cardamome · Une page plus légère
+
+### Mode cuisine
+- **Changer d'étape** : la page se tourne à plat, comme dans une liseuse, au lieu de basculer en 3D. La page quittée file à gauche et découvre la suivante ; en arrière, la précédente revient se poser par-dessus.
+
 ## v4.95.2 – Cardamome · La page se tourne
 
 ### Mode cuisine
