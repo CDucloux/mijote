@@ -4,6 +4,8 @@ import { recipesReferencing } from "@/lib/recipes/recipeComponents.js";
 import { buildRecipeIndex } from "@/lib/recipes/nutriscore.js";
 import { cleanRecipeForExport } from "@/lib/recipes/recipeSchema.js";
 import { prepareRecipeImport } from "@/lib/recipes/recipeImport.js";
+import { hostEmbeddedPhotos, isEmbeddedImage, mergeImportedRecipes } from "@/lib/recipes/importedPhotos.js";
+import { uploadImage } from "@/lib/firebase/storage.js";
 import type { NutriDbItem } from "@/lib/recipes/nutriscore.js";
 import { canAddRecipes, FREE_RECIPE_LIMIT } from "@/lib/recipes/plan.js";
 import { deleteImageByUrl } from "@/lib/firebase/storage.js";
@@ -131,25 +133,31 @@ export function useRecipeCrud({
       .catch(e => { reportError(e, { action: "export", filename }); notify("Export JSON impossible", "error"); });
   };
 
-  const importJSON = (json: string): void => {
+  const importJSON = async (json: string): Promise<void> => {
     const result = prepareRecipeImport(json, { ingredientDB, utensilDB });
     if ("error" in result) { notify(result.error, "error"); return; }
     const { prepared, linked, rejected } = result;
-    // Quota du plan : borne haute (avant déduplication) des recettes ajoutées.
-    if (!guardQuota(prepared.filter(r => !r.isComponent).length)) return;
-    setRecipes(prev => {
-      const existingNames = new Set(prev.map(r => (r.name || "").toLowerCase().trim()));
-      const newOnes = prepared.filter(r => !existingNames.has((r.name || "").toLowerCase().trim()));
-      const dupes = prepared.length - newOnes.length;
-      const extras = [
-        linked > 0 ? `${linked} élément(s) reliés à ta base` : "",
-        dupes > 0 ? `${dupes} doublon(s) ignoré(s)` : "",
-        rejected > 0 ? `${rejected} recette(s) non conforme(s) écartée(s)` : "",
-      ].filter(Boolean).join(" · ");
-      if (newOnes.length > 0) { notify(`${newOnes.length} recette(s) importée(s)${extras ? ` · ${extras}` : ""}`); logActivity({ type: "recipe.import", count: newOnes.length }); }
-      else notify(`Aucune recette importée${extras ? ` – ${extras}` : ""}`, "error");
-      return newOnes.length > 0 ? [...newOnes, ...prev] : prev;
-    });
+    // Quota du plan : seules les recettes réellement ajoutées comptent.
+    const plan = mergeImportedRecipes(recipes, prepared);
+    if (plan.added.length && !guardQuota(plan.added.filter(r => !r.isComponent).length)) return;
+    const photosNeeded = new Set([...plan.added, ...plan.completed].map(r => r.image).filter(isEmbeddedImage));
+    if (photosNeeded.size) notify("Envoi des photos…", "info");
+    const { recipes: incoming, failed } = await hostEmbeddedPhotos(prepared, r => photosNeeded.has(r.image ?? ""), photo => uploadImage(photo, "recipes"));
+    const { added, completed, duplicates } = mergeImportedRecipes(recipes, incoming);
+    // La bibliothèque a pu changer pendant l'envoi : fusion sur l'état le plus récent.
+    setRecipes(prev => mergeImportedRecipes(prev, incoming).recipes);
+    const done = [
+      added.length > 0 ? `${added.length} recette(s) importée(s)` : "",
+      completed.length > 0 ? `${completed.length} photo(s) ajoutée(s)` : "",
+    ].filter(Boolean).join(" · ");
+    const extras = [
+      linked > 0 ? `${linked} élément(s) reliés à ta base` : "",
+      duplicates > 0 ? `${duplicates} doublon(s) ignoré(s)` : "",
+      failed > 0 ? `${failed} photo(s) non envoyée(s), réimporte le fichier pour réessayer` : "",
+      rejected > 0 ? `${rejected} recette(s) non conforme(s) écartée(s)` : "",
+    ].filter(Boolean).join(" · ");
+    notify(`${done || "Aucune recette importée"}${extras ? ` · ${extras}` : ""}`, done ? undefined : "error");
+    if (added.length > 0) logActivity({ type: "recipe.import", count: added.length });
   };
 
   const exportPDF = (recipe: Recipe): void => {

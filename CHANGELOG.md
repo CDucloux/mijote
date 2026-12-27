@@ -1,5 +1,15 @@
 # Changelog – Cardamome
 
+## v4.94.0 – Cardamome · Les recettes arrivent avec leur photo
+
+### Import de recettes
+- **Photo dans le fichier** : un JSON peut embarquer la photo du plat. L'app l'envoie dans le stockage à l'import et en fait la couverture.
+- **Photo manquante complétée** : réimporter une recette déjà présente sans photo lui ajoute celle du fichier, sans doublon ni autre changement.
+- **`/import-recipe`** recadre la photo fournie sur le plat et la joint au fichier.
+
+### Console admin
+- **Fichiers YAML sélectionnables sur Android** : ils apparaissaient grisés. Le contenu reste validé à l'import.
+
 ## v4.93.0 – Cardamome · Rien ne se perd
 
 ### Données protégées

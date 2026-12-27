@@ -28,7 +28,8 @@ function YamlImport({ onText, warn }: YamlImportProps) {
           <span style={{ fontWeight: 600, color: "var(--text)" }}>Fusion dans la base</span> : chaque entrée est mise à jour (par id, sinon par nom) ou ajoutée – <span style={{ fontWeight: 600 }}>aucune entrée existante n'est supprimée</span>. À la moindre erreur, l'import est annulé en entier.
         </p>
       )}
-      <input ref={ref} type="file" accept=".yaml,.yml,.txt" style={{ display: "none" }}
+      {/* Sans `accept` : Android ne connaît pas le type YAML et grise ces fichiers. Le contenu est validé à l'import. */}
+      <input ref={ref} type="file" style={{ display: "none" }}
         onChange={e => { read(e.target.files?.[0]); e.target.value = ""; }} />
       {/* Styles dans `.yaml-drop` (global.css) : survol desktop et glisser-déposer
           (`data-over`) y partagent la même teinte, impossible en style inline. */}

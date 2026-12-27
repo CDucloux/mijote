@@ -13,8 +13,9 @@ Tu remplaces le modèle appelé par les Cloud Functions. Le prompt, la lecture d
    - texte collé, légende, texte d'un PDF : enregistre-le tel quel dans un fichier, puis `--text <fichier>`
    - photo : `--photo`, et lis l'image toi-même
 3. Lis `prompt.md` (une seule fois par session et par type de source) et `source.txt`. Suis le prompt à la lettre et écris le JSON demandé dans `<dossier>/draft.json`.
-4. `node scripts/recipe-import.mjs build <dossier…>` écrit `recettes-json/<nom>.json`. Pour chaque ligne « à vérifier », corrige `draft.json` si l'erreur vient de toi, puis relance.
-5. Envoie les fichiers à l'utilisateur et rappelle le chemin : Profil, import JSON. Une recette du même nom déjà présente est ignorée par l'app.
+4. Photo fournie par l'utilisateur et montrant le plat : recadre-la dessus (sans texte de page), remets-la à l'endroit et enregistre-la dans `<dossier>/cover.jpg`. Elle devient la photo de la recette. Regarde le recadrage avant de continuer.
+5. `node scripts/recipe-import.mjs build <dossier…>` écrit `recettes-json/<nom>.json` (et `lot.json` s'il y en a plusieurs : un seul fichier à envoyer). Pour chaque ligne « à vérifier », corrige `draft.json` si l'erreur vient de toi, puis relance.
+6. Envoie les fichiers à l'utilisateur et rappelle le chemin : Profil, import JSON. Une recette du même nom déjà présente est ignorée par l'app, sauf si sa photo manque : elle reçoit alors celle du fichier.
 
 ## Règles
 
