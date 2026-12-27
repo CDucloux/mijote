@@ -1,5 +1,16 @@
 # Changelog – Cardamome
 
+## v4.95.2 – Cardamome · La page se tourne
+
+### Mode cuisine
+- **Changer d'étape tourne la page**, comme dans un livre relié à gauche : la page quittée bascule et découvre la suivante, ou la précédente se rabat par-dessus. Chaque étape s'ouvre en haut de page.
+
+### Interface
+- **Onde tactile** : elle reste visible (teinte qui s'efface sur place) quand le téléphone réduit les animations. Dans ce cas, boutons et cartes ne rétrécissent plus.
+
+### Ingrédients
+- **Romarin** et **farine de châtaigne** rejoignent la base (valeurs Ciqual), avec leur dessin.
+
 ## v4.95.1 – Cardamome · Des gestes plus nets
 
 ### Interface
