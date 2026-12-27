@@ -17,6 +17,8 @@ import { bootReadBudget } from "@/lib/sync/preferWithin.js";
 import { evaluateAppGuard } from "@/lib/appGuard.js";
 import { normalizePreferences } from "@/constants/preferences.js";
 import { soloWorkspace, householdWorkspace, type Workspace } from "@/lib/household/workspace.js";
+import { readCachedHid, writeCachedHid } from "@/lib/household/activeHousehold.js";
+import { isMassLoss } from "@/lib/sync/massLoss.js";
 import { mergeShared, type SharedData } from "@/lib/household/householdMigration.js";
 import { isSavedRecipe } from "@/lib/recipes/savedRecipes.js";
 import { sameData } from "@/lib/household/importMerge.js";
@@ -94,13 +96,6 @@ const LOAD_RETRY_MS = 5000;
 // Documents méta partagés, réécrits en bloc (cf. pushSharedMeta).
 const SHARED_META_NAMES = ["collections", "mealPlan", "shoppingLists", "stock"] as const;
 
-// Cache local du foyer actif : permet au bootstrap de charger DIRECTEMENT le bon
-// namespace (foyer) au lieu d'afficher le solo une fraction de seconde avant la
-// bascule du coordinateur (anti-flicker solo→foyer au rechargement).
-const hidCacheKey = (uid: string): string => "rf_active_hid_" + uid;
-export const readCachedHid = (uid: string): string | null => { try { return localStorage.getItem(hidCacheKey(uid)) || null; } catch { return null; } };
-const writeCachedHid = (uid: string, hid: string | null): void => { try { if (hid) localStorage.setItem(hidCacheKey(uid), hid); else localStorage.removeItem(hidCacheKey(uid)); } catch { /* quota */ } };
-
 /**
  * Couche de synchronisation Firestore. Les slices PARTAGÉS (recettes, carnets,
  * planning, listes, stock) sont lus/écrits dans le « workspace actif » (espace perso
@@ -172,6 +167,7 @@ export function useFirestoreSync({
   // (loadedHid) correspond au foyer voulu (desiredHid). Tant qu'une bascule
   // solo→foyer est en cours, on reste « pas prêt » → l'écran 404 ne flashe pas.
   useEffect(() => { setWorkspaceReady(bootstrapped && pointerKnown && loadedHid === desiredHid); }, [bootstrapped, pointerKnown, loadedHid, desiredHid]);
+  const soloReady = workspaceReady && !loadedHid && !desiredHid;
   const sharedWsNow = (uid: string): Workspace => (desiredHidRef.current ? householdWorkspace(desiredHidRef.current) : soloWorkspace(uid));
   const applyShared = useCallback((d: SharedSlices) => {
     setRecipes(d.recipes || []);
@@ -343,9 +339,9 @@ export function useFirestoreSync({
           reportError(new Error(`client déclassé: ${guard.reason}`), { where: "sync:guard", host: window.location.hostname });
         }
 
+        seedSigs(shared);
         if (loadedFromHousehold) {
           // Le foyer est déjà chargé : on s'aligne pour que le coordinateur ne rebascule pas.
-          seedSigs(shared);
           activeHidRef.current = bootHid;
           setLoadedHid(bootHid);
         } else if (guard.ok && isEmpty && data.recipes && (data.recipes.length || data.userDB)) {
@@ -459,7 +455,8 @@ export function useFirestoreSync({
           // il ne doit pas remplacer l'espace perso.
           const keep = unreadMetaRef.current.size ? soloPrev : {
             recipes: sharedRef.current.recipes || [],
-            collections: sharedRef.current.collections || [],
+            // Un foyer sans carnet ne prouve pas qu'on n'en veut plus : ceux de l'espace perso restent.
+            collections: sharedRef.current.collections?.length ? sharedRef.current.collections : soloPrev.collections || [],
             mealPlan: sharedRef.current.mealPlan || {},
             shoppingLists: sharedRef.current.shoppingLists || [],
             stock: sharedRef.current.stock || [],
@@ -499,7 +496,10 @@ export function useFirestoreSync({
     if (!user || !cloudLoaded.current) return;
     setSyncStatus("syncing");
     try { await setDoc(metaDoc(ws, name), payload as DocumentData); setSyncStatus("synced"); }
-    catch { setSyncStatus("error"); }
+    catch (e) {
+      setSyncStatus("error");
+      reportError(e, { where: "sync:saveMeta", name });
+    }
   }, [user, setSyncStatus]);
 
   // Recettes (slice partagé) – upsert par id vers le workspace actif. On lit la
@@ -546,6 +546,12 @@ export function useFirestoreSync({
       reportError(new Error("écriture partagée refusée : contenu du foyer jamais lu"), { where: "sync:pushMeta", name });
       return;
     }
+    // Les carnets ne se suppriment qu'un par un : une disparition en masse est un état mal chargé.
+    if (name === "collections" && isMassLoss((JSON.parse(metaSigRef.current[name] ?? "[]") as unknown[]).length, (localVal as unknown[]).length)) {
+      setSyncStatus("error");
+      reportError(new Error("écriture partagée refusée : perte en masse"), { where: "sync:pushMeta", name });
+      return;
+    }
     metaSigRef.current[name] = sig;
     const ws = sharedWsNow(user.uid);
     if (debounce > 0) {
@@ -587,19 +593,22 @@ export function useFirestoreSync({
   useEffect(() => { if (user) saveMeta("preferences", preferences, soloWorkspace(user.uid)); }, [preferences]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (user) saveMeta("userDB", userDB, soloWorkspace(user.uid)); }, [userDB]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ── Temps réel (foyer) : abonnement aux données partagées des autres membres ──
+  // ── Temps réel : modifications des autres membres du foyer, ou de mes autres appareils ──
+  // En solo aussi : sans écoute, un appareil resté ouvert réécrirait ses vieux carnets
+  // par-dessus ceux modifiés ailleurs.
   // Les écritures locales (hasPendingWrites) sont ignorées ; les changements distants
   // mettent à jour l'état avec garde de signature/diff pour ne pas relancer d'écriture.
   useEffect(() => {
-    if (!user || !loadedHid) return;
-    const ws = householdWorkspace(loadedHid);
+    if (!user || !(loadedHid || soloReady)) return;
+    const ws = loadedHid ? householdWorkspace(loadedHid) : soloWorkspace(user.uid);
     const unsubs: Unsubscribe[] = [];
-    const reportListenError = (error: unknown): void => reportError(error, { where: "sync:householdListen" });
+    const reportListenError = (error: unknown): void => reportError(error, { where: "sync:sharedListen" });
     // `includeMetadataChanges` : sans lui, « vide en cache » puis « vide au serveur » ne
     // livre rien la 2e fois, et on ne saurait jamais que le contenu est réellement vide.
     const live = { includeMetadataChanges: true };
     let recipesDelivered = false;
-    unsubs.push(keepSubscribed((alive, failed) => onSnapshot(recipesCol(ws), live, snap => {
+    // Recettes : un document chacune, écrites en diff, donc sans risque d'écrasement en solo.
+    if (loadedHid) unsubs.push(keepSubscribed((alive, failed) => onSnapshot(recipesCol(ws), live, snap => {
       alive();
       if (snap.metadata.hasPendingWrites) return;
       if (snap.metadata.fromCache && snap.empty) return; // ne pas écraser des données valides avec un cache vide
@@ -636,7 +645,7 @@ export function useFirestoreSync({
     unsubs.push(metaSub<ShoppingList[]>("shoppingLists", d => d.items || [], setShoppingLists));
     unsubs.push(metaSub<{ items: string[]; low: string[] }>("stock", d => ({ items: d.items || [], low: d.low || [] }), v => { setStock(v.items); setLowStock(v.low); }));
     return () => unsubs.forEach(u => u());
-  }, [user, loadedHid]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [user, loadedHid, soloReady]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Ma fiche d'annuaire : un seul write par session (pour être invitable / affichable).
   // La LECTURE de l'annuaire est désormais à la demande (voir loadDirectory dans App) :

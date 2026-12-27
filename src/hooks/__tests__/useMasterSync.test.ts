@@ -77,6 +77,15 @@ describe("useMasterSync", () => {
     expect(writeMasterSlices).not.toHaveBeenCalled();
   });
 
+  it("serveur vidé : la liste de l'appareil reste, puis repart avec la prochaine édition (non-régression)", () => {
+    const { result } = mount(FULL);
+    act(() => observer().onData(EMPTY, true));
+    expect(result.current.masterDB.ingredients).toHaveLength(2);
+    expect(writeMasterSlices).not.toHaveBeenCalled();
+    act(() => result.current.setMasterDB(prev => ({ ...prev, techniques: [{ id: "t" }] as unknown as MasterDB["techniques"] })));
+    expect(vi.mocked(writeMasterSlices).mock.calls[0][1]).toEqual(["ingredients", "techniques"]);
+  });
+
   it("admin : seul le document modifié est écrit", () => {
     const { result } = mount(EMPTY);
     act(() => observer().onData(FULL, true));

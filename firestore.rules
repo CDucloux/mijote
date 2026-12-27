@@ -18,9 +18,20 @@ service cloud.firestore {
       return hasVerifiedEmail() && email() == 'corentin.ducloux.edifice@gmail.com';
     }
 
+    // Une liste ne perd jamais plus de la moitié de ses éléments d'un coup : l'app les
+    // retire un par un. Au-delà, c'est un client (parfois une ancienne version) qui
+    // réécrit une liste mal chargée. Même seuil que src/lib/sync/massLoss.ts.
+    function keepsMostItems() {
+      return !('items' in resource.data)
+        || resource.data.items.size() <= 1
+        || request.resource.data.items.size() * 2 >= resource.data.items.size();
+    }
+    function keepsNotebooks() { return resource.id != 'collections' || keepsMostItems(); }
+
     // Données privées : le propriétaire seul, lecture et écriture.
     match /users/{uid}/{document=**} {
-      allow read, write: if isSignedIn() && request.auth.uid == uid;
+      allow read, create, delete: if isSignedIn() && request.auth.uid == uid;
+      allow update: if isSignedIn() && request.auth.uid == uid && keepsNotebooks();
     }
 
     // Abonnements Stripe : le client lit les siens ; écriture serveur (webhook
@@ -45,13 +56,7 @@ service cloud.firestore {
     match /master/{doc} {
       allow get: if hasVerifiedEmail();
       allow create: if isAdmin();
-      // Une liste remplie ne se vide jamais d'un coup : une ancienne version encore
-      // installée réécrit les cinq documents, y compris ceux qu'elle a mal chargés.
-      allow update: if isAdmin() && (
-        !('items' in resource.data)
-        || resource.data.items.size() <= 1
-        || request.resource.data.items.size() > 0
-      );
+      allow update: if isAdmin() && keepsMostItems();
       allow delete: if false;
     }
 
@@ -85,8 +90,14 @@ service cloud.firestore {
 
       // Sous-collections (recettes, méta) : membres uniquement.
       match /{document=**} {
-        allow read, write: if isSignedIn()
-          && request.auth.uid in get(/databases/$(database)/documents/households/$(hid)).data.memberUids;
+        function isMember() {
+          return isSignedIn()
+            && request.auth.uid in get(/databases/$(database)/documents/households/$(hid)).data.memberUids;
+        }
+        allow read, create: if isMember();
+        allow update: if isMember() && keepsNotebooks();
+        // Les documents de contenu ne se suppriment jamais, seulement leurs éléments.
+        allow delete: if isMember() && !(document[0] == 'meta');
       }
     }
 

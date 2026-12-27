@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from "react";
 import type { User } from "firebase/auth";
 import { subscribeMasterDB, writeMasterSlices, type MasterDB } from "@/lib/firebase/masterDb.js";
-import { hasMasterData, masterSignatures, planMasterWrite, type MasterStatus } from "@/lib/data/masterSync.js";
+import { hasMasterData, masterSignatures, planMasterWrite, rescueEmptied, type MasterStatus } from "@/lib/data/masterSync.js";
 import { writeMasterCache } from "@/lib/data/masterCache.js";
 import { reportError } from "@/lib/observability/observability.js";
 import type { SyncStatus } from "../context/AppShellContext.jsx";
@@ -32,6 +32,7 @@ export function useMasterSync({ user, isAdmin, cloudLoaded, masterDB, setMasterD
   // Bases venues d'ailleurs (copie locale, serveur) : jamais à réécrire, même si une
   // réception plus récente a déjà changé `knownRef` avant que cet effet ne passe.
   const [received] = useState(() => new WeakSet<MasterDB>([masterDB]));
+  const masterRef = useRef(masterDB); masterRef.current = masterDB;
   const [answered, setAnswered] = useState(false);
   const [overdue, setOverdue] = useState(false);
 
@@ -66,8 +67,10 @@ export function useMasterSync({ user, isAdmin, cloudLoaded, masterDB, setMasterD
         const signatures = masterSignatures(fresh);
         if (JSON.stringify(signatures) === JSON.stringify(knownRef.current)) return;
         knownRef.current = signatures;
-        received.add(fresh);
-        setMasterDB(fresh);
+        const { master, rescued } = rescueEmptied(masterRef.current, fresh);
+        if (rescued.length && fromServer) reportError(new Error("base Master vidée sur le serveur"), { where: "masterSync:rescue", rescued });
+        received.add(master);
+        setMasterDB(master);
       },
       onError: error => {
         setOverdue(true);

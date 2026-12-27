@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { hasMasterData, masterSignatures, planMasterWrite } from "../masterSync.js";
+import { hasMasterData, masterSignatures, planMasterWrite, rescueEmptied } from "../masterSync.js";
 import type { MasterDB } from "@/lib/firebase/masterDb.js";
 
 const base = (over: Partial<MasterDB> = {}): MasterDB => ({
@@ -36,5 +36,18 @@ describe("planMasterWrite", () => {
 
   it("refuse de vider une liste entière, mais accepte la suppression du dernier élément", () => {
     expect(planMasterWrite(known, masterSignatures(empty), true)).toEqual({ write: ["utensils"], refused: ["ingredients"] });
+  });
+});
+
+describe("rescueEmptied", () => {
+  it("garde la liste connue quand le serveur la livre vide (non-régression)", () => {
+    const { master, rescued } = rescueEmptied(base(), base({ ingredients: [] }));
+    expect(rescued).toEqual(["ingredients"]);
+    expect(master.ingredients).toHaveLength(2);
+  });
+  it("sinon, le serveur fait foi", () => {
+    const fresh = base({ ingredients: [{ id: "i9" }] as MasterDB["ingredients"], utensils: [] });
+    expect(rescueEmptied(base(), fresh)).toEqual({ master: fresh, rescued: [] });
+    expect(rescueEmptied({}, empty)).toEqual({ master: empty, rescued: [] });
   });
 });

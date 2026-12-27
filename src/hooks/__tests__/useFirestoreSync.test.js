@@ -291,6 +291,47 @@ describe("useFirestoreSync", () => {
     expect(fs.setHouseholdPointer).not.toHaveBeenCalled();
   });
 
+  it("carnets vidés d'un coup : l'écriture est refusée, un retrait simple passe (non-régression)", async () => {
+    const three = [{ id: "a" }, { id: "b" }, { id: "c" }];
+    fs.loadUserData.mockResolvedValue({ recipes: [], collections: three, userDB: { ingredients: [], utensils: [] } });
+    fs.metaDoc.mockImplementation((_ws, name) => ({ name }));
+    const props = makeProps({ user: { uid: "me" }, collections: three });
+    const { rerender } = renderHook(p => useFirestoreSync(p), { initialProps: props });
+    await act(async () => { await authCb({ uid: "me" }); });
+    await waitFor(() => expect(props.setSyncStatus).toHaveBeenCalledWith("synced"));
+    const writes = () => vi.mocked(setDoc).mock.calls.filter(([ref]) => ref.name === "collections");
+    rerender({ ...props, collections: [] });
+    expect(writes()).toHaveLength(0);
+    rerender({ ...props, collections: three.slice(1) });
+    expect(writes()).toHaveLength(1);
+  });
+
+  it("solo : les carnets modifiés sur un autre appareil arrivent sans rechargement (non-régression)", async () => {
+    fs.loadUserData.mockResolvedValue({ recipes: [], collections: [{ id: "a" }], userDB: { ingredients: [], utensils: [] } });
+    fs.metaDoc.mockImplementation((_ws, name) => ({ name }));
+    const props = makeProps({ user: { uid: "me" } });
+    const { result } = renderHook(p => useFirestoreSync(p), { initialProps: props });
+    await act(async () => { await authCb({ uid: "me" }); });
+    await waitFor(() => expect(result.current.workspaceReady).toBe(true));
+    const listen = vi.mocked(onSnapshot).mock.calls.find(([ref]) => ref.name === "collections")[2];
+    act(() => listen({ exists: () => true, data: () => ({ items: [{ id: "a" }, { id: "b" }] }), metadata: { fromCache: false, hasPendingWrites: false } }));
+    expect(props.setCollections).toHaveBeenLastCalledWith([{ id: "a" }, { id: "b" }]);
+  });
+
+  it("dissolution d'un foyer sans carnet : ceux de l'espace perso restent (non-régression)", async () => {
+    const none = { recipes: [], collections: [], mealPlan: {}, shoppingLists: [], stock: [], lowStock: [] };
+    fs.loadUserData.mockResolvedValue({ recipes: [], userDB: { ingredients: [], utensils: [] } });
+    fs.loadSharedData.mockResolvedValue(none);
+    const props = makeProps({ user: { uid: "me" }, householdPointer: { id: "h1", migrated: true } });
+    const { rerender, result } = renderHook(p => useFirestoreSync(p), { initialProps: props });
+    await act(async () => { await authCb({ uid: "me" }); });
+    await waitFor(() => expect(result.current.workspaceReady).toBe(true));
+    fs.loadSharedData.mockResolvedValue({ ...none, collections: [{ id: "perso" }] });
+    rerender({ ...props, householdPointer: null });
+    await waitFor(() => expect(fs.writeSharedData).toHaveBeenCalled());
+    expect(fs.writeSharedData.mock.calls[0][1].collections).toEqual([{ id: "perso" }]);
+  });
+
   it("démarrage échoué : nouvel essai automatique (non-régression)", async () => {
     vi.useFakeTimers();
     try {

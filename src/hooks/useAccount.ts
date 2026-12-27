@@ -5,11 +5,14 @@ import { signInWithGoogle } from "@/lib/firebase/auth.js";
 import { signInFeedback } from "@/lib/firebase/signInFeedback.js";
 import { googleSignIn } from "@/lib/firebase/googleAuth.js";
 import type { Dispatch, SetStateAction } from "react";
-import type { Notebook, MealPlan, SavedRecipe } from "@/lib/types.js";
+import type { MealPlan } from "@/lib/types.js";
 import type { ShoppingList } from "@/lib/food/shoppingAggregate.js";
 
-/** Portée d'une purge de données depuis le profil. */
-export type PurgeScope = "planning" | "shopping" | "stock" | "all";
+/**
+ * Portée d'une purge de données depuis le profil. Pas de purge globale : elle vidait
+ * les carnets de TOUT le foyer en un geste, sans même supprimer les recettes.
+ */
+export type PurgeScope = "planning" | "shopping" | "stock";
 
 /** Dépendances injectées : utilisateur courant, notifications et setters d'état. */
 export interface AccountDeps {
@@ -20,8 +23,6 @@ export interface AccountDeps {
   setShoppingLists: Dispatch<SetStateAction<ShoppingList[]>>;
   setStock: Dispatch<SetStateAction<string[]>>;
   setLowStock: Dispatch<SetStateAction<string[]>>;
-  setRecipes: Dispatch<SetStateAction<SavedRecipe[]>>;
-  setCollections: Dispatch<SetStateAction<Notebook[]>>;
 }
 
 /**
@@ -32,7 +33,7 @@ export interface AccountDeps {
  * @param deps - Utilisateur courant, `notify` et les setters d'état à réinitialiser.
  * @returns `{ handleSignIn, handleSignOut, purgeData, deleteAccount }`.
  */
-export function useAccount({ user, setUser, notify, setMealPlan, setShoppingLists, setStock, setLowStock, setRecipes, setCollections }: AccountDeps) {
+export function useAccount({ user, setUser, notify, setMealPlan, setShoppingLists, setStock, setLowStock }: AccountDeps) {
   // Connexion déléguée au point d'entrée unique (allowlist + native-aware) ; seuls
   // les échecs réels remontent une notification (annulation volontaire silencieuse).
   const handleSignIn = async (): Promise<void> => {
@@ -42,13 +43,12 @@ export function useAccount({ user, setUser, notify, setMealPlan, setShoppingList
   const handleSignOut = (): void => { signOut(auth); setUser(null); };
 
   // Purge de données (depuis le profil). Vide l'état local ; la synchro propage
-  // l'effacement au cloud. « all » remet l'espace à zéro.
+  // l'effacement au cloud.
   const purgeData = (scope: PurgeScope): void => {
-    if (scope === "planning" || scope === "all") setMealPlan({});
-    if (scope === "shopping" || scope === "all") setShoppingLists([]);
-    if (scope === "stock" || scope === "all") { setStock([]); setLowStock([]); }
-    if (scope === "all") { setRecipes([]); setCollections([]); }
-    notify(scope === "all" ? "Données effacées" : "Effacé", "info");
+    if (scope === "planning") setMealPlan({});
+    if (scope === "shopping") setShoppingLists([]);
+    if (scope === "stock") { setStock([]); setLowStock([]); }
+    notify("Effacé", "info");
   };
 
   // Suppression RGPD du compte : efface les données Firestore perso, supprime le

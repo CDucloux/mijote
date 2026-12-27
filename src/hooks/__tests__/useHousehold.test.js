@@ -165,6 +165,15 @@ describe("useHousehold", () => {
       expect(setHouseholdPointer).toHaveBeenCalledWith("u1", "h1", false);
     });
 
+    it("membre de plusieurs foyers : garde celui du pointeur, sans rien réécrire (non-régression)", () => {
+      memberSilent = true;
+      pointerVal = { id: "h2", migrated: true };
+      const { result } = renderHook(() => useHousehold());
+      act(() => { memberCb({ docs: ["h1", "h2"].map(id => ({ id, data: () => ({ name: id }) })), metadata: { fromCache: false } }); });
+      expect(setHouseholdPointer).not.toHaveBeenCalled();
+      expect(result.current.household.id).toBe("h2");
+    });
+
     it("plus membre d'aucun foyer (dissous par autrui) mais pointeur encore posé : efface le pointeur", () => {
       memberDoc = null;
       pointerVal = { id: "h1", migrated: true };
