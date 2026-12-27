@@ -1,5 +1,18 @@
 # Changelog – Cardamome
 
+## v4.95.0 – Cardamome · Un profil plus léger
+
+### Import JSON
+- **Depuis « Nouvelle »** : l'import d'un fichier JSON se trouve sous « Écrire la recette moi-même », et non plus dans le profil.
+- **Réservé à Cardamome+** : sans abonnement, la ligne mène à la page de l'offre.
+
+### Profil
+- **Graphe d'activité retiré** ; les chiffres (plats cuisinés, jours actifs, série, 7 derniers jours) restent.
+- **Ingrédients non aimés et catégories à ne pas proposer retirés**, y compris de la génération de planning et de Découvrir. Le régime et les allergènes font ce travail.
+
+### Bibliothèque
+- **Barre de tri sur téléphone** : le nombre de recettes ne touche plus le bord de l'écran.
+
 ## v4.94.1 – Cardamome · Un tri et un badge qui disent vrai
 
 ### Bibliothèque
