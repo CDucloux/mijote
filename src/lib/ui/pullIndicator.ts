@@ -1,8 +1,9 @@
 /**
  * Géométrie de l'indicateur « tirer pour actualiser » : un arc qui se dessine au
  * fil du geste, plutôt qu'une icône figée qu'on ferait tourner. Pas de pointe de
- * flèche : à cette taille elle alourdit le trait sans rien apprendre. La progression du doigt EST le tracé : on lit d'un coup d'œil
- * combien il reste à tirer, et le seuil atteint se voit (état armé).
+ * flèche : à cette taille elle alourdit le trait sans rien apprendre. La progression
+ * du doigt EST le tracé : on lit d'un coup d'œil combien il reste à tirer, et le
+ * seuil atteint se voit (état armé).
  *
  * @module ui/pullIndicator
  */
