@@ -78,26 +78,34 @@ export const dirLabel = (key: SortKey, dir: SortDir): string =>
   (sortOption(key).dirs.find(d => d.dir === dir) || sortOption(key).dirs[0]).label;
 
 /**
- * L'horodatage ms encodé dans l'id (`"r"+Date.now()…`) départage les recettes du
- * même jour (`createdAt` est au jour près, et parfois absent).
+ * L'horodatage ms encodé dans l'id (`"r"+Date.now()…`), 0 s'il n'y en a pas. 13 chiffres
+ * exactement : un id d'import enchaîne sur `Math.random()`, dont le « 0 » s'y accolerait.
  */
-const idTimestamp = (id: string | undefined): number => { const m = /^r(\d{10,})/.exec(id || ""); return m ? Number(m[1]) : 0; };
+const idTimestamp = (id: string | undefined): number => { const m = /^r(\d{13})/.exec(id || ""); return m ? Number(m[1]) : 0; };
+
+const DAY_MS = 86_400_000;
 
 /**
- * Comparateur de récence décroissante (plus récent d'abord) : `createdAt` puis,
- * à égalité ou en son absence, l'horodatage encodé dans l'id. Sert aussi de
- * départage stable pour les autres tris.
+ * Instant d'ajout. Une recette importée d'un fichier n'a pas de `createdAt` : sans
+ * l'horodatage de son id, elle passerait pour la plus ancienne de toutes. Un
+ * `createdAt` au jour près est précisé par l'id quand celui-ci tombe le même jour.
+ */
+const addedAt = (recipe: Pick<SortRecipe, "id" | "createdAt">): number => {
+  const created = recipe.createdAt ? new Date(recipe.createdAt).getTime() : NaN;
+  const fromId = idTimestamp(recipe.id);
+  if (Number.isNaN(created)) return fromId;
+  return fromId >= created && fromId < created + DAY_MS ? fromId : created;
+};
+
+/**
+ * Comparateur de récence décroissante (plus récent d'abord), selon l'instant d'ajout.
+ * Sert aussi de départage stable pour les autres tris.
  *
  * @param a - Première recette.
  * @param b - Seconde recette.
  * @returns Un nombre négatif si `a` est plus récente, positif sinon.
  */
-export const byRecent = (a: SortRecipe, b: SortRecipe): number => {
-  const ta = a.createdAt ? new Date(a.createdAt).getTime() : 0;
-  const tb = b.createdAt ? new Date(b.createdAt).getTime() : 0;
-  const da = Number.isNaN(ta) ? 0 : ta, db = Number.isNaN(tb) ? 0 : tb;
-  return db !== da ? db - da : idTimestamp(b.id) - idTimestamp(a.id);
-};
+export const byRecent = (a: SortRecipe, b: SortRecipe): number => addedAt(b) - addedAt(a);
 
 const timeOf = (r: SortRecipe): number | null => { const t = (r.prepTime || 0) + (r.cookTime || 0); return t > 0 ? t : null; };
 

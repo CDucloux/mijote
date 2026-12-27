@@ -46,4 +46,21 @@ describe("isRecipeVegan", () => {
     const parent = { ingredients: [ing("Tomate"), ing("base", { recipeId: "bechamel" })] };
     expect(isRecipeVegan(parent, resolver, { recipes: [base] })).toBe(false);
   });
+
+  it("non-régression : une viande absente de la base ne donne pas un chili vegan", () => {
+    expect(isRecipeVegan({ ingredients: [ing("Tomate"), ing("Bœuf à braiser")] }, resolver)).toBe(false);
+  });
+
+  it("préparation de base introuvable ou au contenu inconnu : pas de badge", () => {
+    const parent = { ingredients: [ing("Tomate"), ing("base", { recipeId: "b" })] };
+    expect(isRecipeVegan(parent, resolver, { recipes: [] })).toBe(false);
+    expect(isRecipeVegan(parent, resolver, { recipes: [{ id: "b", ingredients: [ing("Mystère")] }] })).toBe(false);
+    expect(isRecipeVegan(parent, resolver, { recipes: [{ id: "b", ingredients: [ing("Basilic")] }] })).toBe(true);
+  });
+
+  it("produit animal rangé dans une catégorie neutre (miel, mayonnaise…)", () => {
+    const named = (name) => ({ id: name, name, category: "sauce" });
+    for (const name of ["Miel", "Mayonnaise", "Pesto", "Chocolat au lait"]) expect(isRecipeVegan({ ingredients: [ing(name)] }, named)).toBe(false);
+    expect(isRecipeVegan({ ingredients: [ing("Moutarde")] }, named)).toBe(true);
+  });
 });

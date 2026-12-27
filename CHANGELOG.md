@@ -1,5 +1,15 @@
 # Changelog – Cardamome
 
+## v4.94.1 – Cardamome · Un tri et un badge qui disent vrai
+
+### Bibliothèque
+- **Recettes importées à leur vraie date** : sans date de création, elles passaient pour les plus anciennes.
+- **Sens du tri affiché** : « Plus récent » ou « Plus ancien », au lieu de « Récent » dans les deux cas.
+
+### Badge Vegan
+- **Plus de badge au bénéfice du doute** : un seul ingrédient absent de la base suffit à ne plus l'afficher. Un chili dont la viande n'était pas reconnue passait pour vegan. Le filtre et le régime vegan suivent la même règle.
+- **Miel, mayonnaise, pesto, chocolats au lait et blanc, spaetzle** ne comptent plus comme vegan.
+
 ## v4.94.0 – Cardamome · Les recettes arrivent avec leur photo
 
 ### Import de recettes
