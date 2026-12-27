@@ -604,7 +604,6 @@ select {
 /* Actions de purge (zone de danger du profil) : au survol desktop, toutes virent au
    rouge (voile + libellé) ; « Tout effacer », plus grave, rougit plus franchement. */
 .purge-btn { color: var(--text2); transition: color 0.15s ease; }
-.purge-btn[data-grave] { color: var(--red); --veil-max: 24%; }
 @media (hover: hover) and (pointer: fine) {
   .purge-btn:hover { color: var(--red); }
 }

@@ -9,7 +9,7 @@ toujours avec vous.
 
 <br />
 
-![Version](https://img.shields.io/badge/version-4.92.1-6e9a3f?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-4.93.0-6e9a3f?style=for-the-badge)
 ![License](https://img.shields.io/badge/licence-propri%C3%A9taire-8fba7a?style=for-the-badge)
 ![PWA](https://img.shields.io/badge/PWA-installable-5b9cf6?style=for-the-badge)
 ![CI](https://img.shields.io/badge/CI-GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
@@ -321,6 +321,15 @@ npx firebase deploy --only firestore:rules,storage:rules,functions
 cd functions && npm run deploy
 ```
 
+**Protection des données** : les règles refusent les pertes en masse, et les fonctions
+`archive*Loss` copient la version précédente dans `dataHistory`. Pour les pannes plus larges,
+activer une fois la récupération à 7 jours et les sauvegardes quotidiennes :
+
+```shell
+npx firebase firestore:databases:update "(default)" --point-in-time-recovery ENABLED --delete-protection ENABLED
+npx firebase firestore:backups:schedules:create --recurrence DAILY --retention 30d
+```
+
 > [!TIP]
 > « User code failed to load… Timeout after 10000 » au premier déploiement :
 > la CLI n'attend que 10 s le chargement à froid des dépendances. `npm run deploy`
@@ -380,7 +389,9 @@ data/                # Données de référence en YAML : bases importées en con
                      #   types de recette, catégories, sources, repères nutritionnels)
                      #   + table Ciqual 2025 de l'ANSES
 scripts/             # Outils (seed de la base de référence, dessins des ingrédients :
-                     # `node scripts/ingredient-art/build.mjs`)
+                     # `node scripts/ingredient-art/build.mjs`,
+                     # import de recette sans API : `scripts/recipe-import.mjs`,
+                     # piloté par la commande Claude Code `/import-recipe`)
 ```
 
 La logique métier (calcul nutritionnel, rapprochement d'ingrédients, génération

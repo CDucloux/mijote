@@ -6,6 +6,7 @@
  * @module data/masterSync
  */
 import type { MasterDB } from "@/lib/firebase/masterDb.js";
+import { isMassLoss } from "@/lib/sync/massLoss.js";
 
 /** Un document de `master/*`. */
 export type MasterSlice = keyof MasterDB;
@@ -59,12 +60,35 @@ export interface MasterWritePlan {
  * @param next - Signatures de la base locale.
  * @param confirmed - Le serveur a-t-il livré la base pendant cette session ? Sinon,
  *   l'état local peut être périmé ou vide, et rien ne part.
- * @returns Les documents à écrire et ceux refusés (base non confirmée, ou liste de
- *   plusieurs éléments vidée d'un seul coup).
+ * @returns Les documents à écrire et ceux refusés (base non confirmée, ou liste
+ *   amputée de plus de la moitié d'un seul coup).
  */
 export function planMasterWrite(known: MasterSignatures, next: MasterSignatures, confirmed: boolean): MasterWritePlan {
   const changed = MASTER_SLICES.filter(slice => known[slice] !== next[slice]);
   if (!confirmed) return { write: [], refused: changed };
-  const emptied = (slice: MasterSlice): boolean => next[slice] === "[]" && (JSON.parse(known[slice]) as unknown[]).length > 1;
-  return { write: changed.filter(slice => !emptied(slice)), refused: changed.filter(emptied) };
+  const size = (signature: string): number => (JSON.parse(signature) as unknown[]).length;
+  const gutted = (slice: MasterSlice): boolean => slice !== "categories" && isMassLoss(size(known[slice]), size(next[slice]));
+  return { write: changed.filter(slice => !gutted(slice)), refused: changed.filter(gutted) };
+}
+
+/** Base reçue, complétée si besoin par la copie de l'appareil. */
+export interface RescuedMaster {
+  master: MasterDB;
+  /** Listes arrivées vides et conservées depuis la copie de l'appareil. */
+  rescued: MasterSlice[];
+}
+
+/**
+ * Conserve les listes que l'appareil connaît quand le serveur les livre vides : le
+ * serveur a pu être vidé par une ancienne version de l'app. L'app reste utilisable, et
+ * la prochaine modification de l'admin renvoie la liste conservée au serveur.
+ *
+ * @param local - Base actuellement en mémoire.
+ * @param fresh - Base reçue.
+ * @returns La base à appliquer et les listes conservées.
+ */
+export function rescueEmptied(local: Partial<MasterDB>, fresh: MasterDB): RescuedMaster {
+  const rescued = MASTER_SLICES.filter(slice => slice !== "categories"
+    && (local[slice]?.length ?? 0) > 1 && !fresh[slice]?.length);
+  return { master: { ...fresh, ...Object.fromEntries(rescued.map(slice => [slice, local[slice]])) }, rescued };
 }

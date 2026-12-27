@@ -7,8 +7,10 @@
 //   • Paiement Cardamome+ (Stripe maison) → subscriptions/
 //   • Quotas d'import IA → quota/ (utilisé par imports/)
 //   • Foyer partagé (création réservée à Cardamome+) → households/
+//   • Archivage des listes amputées → history/
 
 export { importRecipeFromUrl, importRecipeFromImages, importRecipeFromText, importRecipeFromPdf } from "./imports/recipeImport.js";
 export { createStripeCheckout, createStripePortal, stripeWebhook } from "./subscriptions/stripe.js";
 export { verifyPlayPurchase, playRtdnWebhook } from "./subscriptions/play.js";
 export { createHousehold } from "./households/household.js";
+export { archiveMasterLoss, archiveUserLoss, archiveHouseholdLoss } from "./history/lossArchive.js";

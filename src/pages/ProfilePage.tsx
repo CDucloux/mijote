@@ -54,14 +54,12 @@ type ListPrefKey = "allergens" | "excludedCategories" | "dislikes";
 interface PurgeOption {
   scope: PurgeScope;
   label: string;
-  danger?: boolean;
 }
 
 const PURGE_OPTIONS: PurgeOption[] = [
   { scope: "planning", label: "Vider le planning" },
   { scope: "shopping", label: "Vider les courses" },
   { scope: "stock", label: "Vider le stock" },
-  { scope: "all", label: "Tout effacer", danger: true },
 ];
 
 interface ProfilePageProps {
@@ -317,9 +315,9 @@ export function ProfilePage({ user, preferences = DEFAULT_PREFERENCES, setPrefer
             <p style={{ fontSize: 12, color: "var(--text3)", lineHeight: 1.5, margin: "0 0 14px" }}>Efface définitivement des données de ton espace. Ces actions sont irréversibles.</p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
               {PURGE_OPTIONS.map(o => (
-                <button key={o.scope} onClick={() => setPurgeScope(o)} className="pressable hover-danger purge-btn" data-grave={o.danger ? "" : undefined}
+                <button key={o.scope} onClick={() => setPurgeScope(o)} className="pressable hover-danger purge-btn"
                   style={{ flex: isDesktop ? "0 1 auto" : "1 1 calc(50% - 4px)", padding: "9px 14px", borderRadius: 999, fontSize: 12.5, fontWeight: 600, cursor: "pointer",
-                    background: o.danger ? "rgba(224,82,82,0.14)" : "var(--surface)", border: "none" }}>
+                    background: "var(--surface)", border: "none" }}>
                   {o.label}
                 </button>
               ))}
@@ -345,9 +343,7 @@ export function ProfilePage({ user, preferences = DEFAULT_PREFERENCES, setPrefer
           {(close) => (<>
             <h3 style={{ fontSize: 18, fontWeight: 600, marginBottom: 8 }}>{purgeScope.label} ?</h3>
             <p style={{ color: "var(--text2)", fontSize: 14, marginBottom: 20, lineHeight: 1.5 }}>
-              {purgeScope.scope === "all"
-                ? "Toutes tes recettes, carnets, planning, courses et stock seront définitivement effacés. Cette action est irréversible."
-                : "Ces données seront définitivement effacées. Cette action est irréversible."}
+              Ces données seront définitivement effacées, pour tout le foyer si tu en partages un. Cette action est irréversible.
             </p>
             <div style={{ display: "flex", gap: 10 }}>
               <button className="btn btn-ghost" style={{ flex: 1 }} onClick={() => close()}><Icon name="undo" size={15} /> Annuler</button>

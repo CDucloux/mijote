@@ -26,11 +26,10 @@ import { defineSecret, defineString } from "firebase-functions/params";
 // dynamique (`await import`) dans les fonctions, mais ses types sont disponibles.
 import type Anthropic from "@anthropic-ai/sdk";
 import {
-  htmlToText, imageUrlsInText, extractOgImage,
-  assignIdsAndLink, collectUtensils, filterUtensilsToKnown, CUISINE_LABELS,
-  parseApplianceInfos, formatAppliancesForPrompt, sanitizeCut, sanitizeChef, sanitizeStepTiming, parseJsonLoose, modelText,
-  type Intermediate, type ApplianceInfo,
+  htmlToText, imageUrlsInText, extractOgImage, parseApplianceInfos, parseJsonLoose, modelText,
+  type Intermediate, type ApplianceInfo, type Recipe,
 } from "./recipeExtract.js";
+import { finalizeDraft, llmToIntermediate, renderExtractionPrompt, type LlmDraft } from "./recipeDraft.js";
 import { assertImportAllowed } from "../quota/access.js";
 import { assertHostAllowed, BlockedHostError } from "./urlGuard.js";
 import { readFreshImport, writeImportCache } from "./importCache.js";
@@ -77,12 +76,10 @@ const VISION_MODEL = "claude-sonnet-5";
 /**
  * Prompt système d'extraction, chargé depuis le Markdown éditable
  * `prompts/recipeExtract.md`. Ce fichier reste à la racine `functions/` alors que
- * le code compilé vit dans `lib/imports/`, d'où les deux « .. ». La liste des
- * cuisines est injectée au démarrage ; les ustensiles connus le sont par appel.
+ * le code compilé vit dans `lib/imports/`, d'où les deux « .. ». Il est rempli à
+ * chaque appel (cf. {@link renderExtractionPrompt}).
  */
-const PROMPT_TEMPLATE = fs
-  .readFileSync(path.join(__dirname, "..", "..", "prompts", "recipeExtract.md"), "utf-8")
-  .replace("{{CUISINE_LIST}}", CUISINE_LABELS.join(", "));
+const PROMPT_TEMPLATE = fs.readFileSync(path.join(__dirname, "..", "..", "prompts", "recipeExtract.md"), "utf-8");
 
 /**
  * Addendum spécifique à l'import PHOTO (mise en page livre/magazine : colonne
@@ -230,107 +227,6 @@ async function fetchCoverImage(url: string): Promise<{ mediaType: string; data: 
   }
 }
 
-/** Brouillon JSON brut renvoyé par le LLM (données externes non fiables). */
-type LlmDraft = Record<string, unknown> & {
-  name?: string; prepTime?: number; cookTime?: number; servings?: number;
-  cuisine?: string; category?: string;
-  /** Chef qui signe la recette (borné ensuite par `sanitizeChef`). */
-  chef?: unknown;
-  ingredients?: { name?: string; amount?: unknown; unit?: unknown; raw?: string; group?: unknown; cut?: unknown }[];
-  utensils?: { name?: string }[];
-  steps?: { text?: string; tip?: string; image?: unknown; ingredients?: unknown[]; utensils?: unknown[]; utensilParams?: unknown; group?: unknown; duration?: unknown; activeTime?: unknown; durationEstimated?: unknown }[];
-  /** Numéro (1-based) de l'image qui est la photo du plat, 0/absent si aucune. */
-  coverPhoto?: unknown;
-  /** Préparation de base réutilisable (caramel, pâte, fond…) plutôt qu'un plat fini. */
-  isBase?: unknown;
-  /** Famille de base (fond, appareil, pâte…), validée côté `recipeExtract`. */
-  baseCategory?: unknown;
-  /** Rendement estimé de la base (montant + unité g/ml/pièce). */
-  yield?: { amount?: unknown; unit?: unknown };
-};
-
-/**
- * Normalise le brouillon LLM brut en forme INTERMÉDIAIRE (avant ids/liaisons) :
- * champs tronqués et bornés, `_raw` (ligne d'origine éditable) conservé, listes de
- * noms d'ingrédients/ustensiles par étape préservées pour la liaison ultérieure.
- *
- * @param d - Le brouillon brut du modèle.
- * @param sourceUrl - L'URL source (vide pour un import photo).
- * @returns Le brouillon intermédiaire prêt pour {@link assignIdsAndLink}.
- */
-/**
- * Borne structurellement les réglages d'appareils bruts du LLM (indexés par nom
- * d'appareil → réglages scalaires). Écarte tout ce qui n'est pas un scalaire
- * (nombre/booléen/chaîne courte), plafonne les tailles, et retourne `undefined`
- * si rien d'exploitable. La VALIDATION métier (bornes, choix, appareil réel) est
- * faite plus tard côté client contre le schéma de l'appareil.
- *
- * @param raw - La valeur `utensilParams` brute d'une étape (forme inconnue).
- * @returns Les réglages bornés (par nom), ou `undefined`.
- */
-function sanitizeUtensilParams(raw: unknown): Record<string, Record<string, unknown>> | undefined {
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
-  const out: Record<string, Record<string, unknown>> = {};
-  for (const [name, vals] of Object.entries(raw as Record<string, unknown>).slice(0, 12)) {
-    if (!vals || typeof vals !== "object" || Array.isArray(vals)) continue;
-    const clean: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(vals as Record<string, unknown>).slice(0, 12)) {
-      const key = String(k).slice(0, 40);
-      if (typeof v === "number" || typeof v === "boolean") clean[key] = v;
-      else if (typeof v === "string" && v.trim()) clean[key] = v.slice(0, 40);
-    }
-    if (Object.keys(clean).length) out[String(name).slice(0, 60)] = clean;
-  }
-  return Object.keys(out).length ? out : undefined;
-}
-
-function llmToIntermediate(d: LlmDraft, sourceUrl: string): Intermediate {
-  const num = (s: unknown): number | undefined => { const n = Number(String(s ?? "").replace(",", ".")); return Number.isFinite(n) && n > 0 ? n : undefined; };
-  const inter: Intermediate = {
-    name: (d.name || "").slice(0, 200),
-    prepTime: d.prepTime, cookTime: d.cookTime, servings: d.servings,
-    cuisine: d.cuisine || "",
-    category: d.category || "",
-    source: sourceUrl,
-    chef: sanitizeChef(d.chef),
-    ingredients: (d.ingredients || []).map((i) => {
-      const ing: Intermediate["ingredients"][number] = { name: (i.name || "").slice(0, 120), _raw: (i.raw || "").slice(0, 160) };
-      const a = num(i.amount); if (a != null) ing.amount = a;
-      if (i.unit) ing.unit = String(i.unit).slice(0, 30);
-      const group = (typeof i.group === "string" ? i.group : "").trim(); if (group) ing.group = group.slice(0, 80);
-      const cut = sanitizeCut(i.cut); if (cut) ing.cut = cut;
-      return ing;
-    }).filter((i) => i.name),
-    utensils: (d.utensils || []).map((u) => ({ name: (u.name || "").slice(0, 60) })).filter((u) => u.name),
-    steps: (d.steps || []).map((s) => {
-      const step: Intermediate["steps"][number] = {
-        text: (s.text || "").slice(0, 2000),
-        tip: (s.tip && s.tip.trim()) ? s.tip.slice(0, 500) : "",
-        image: (s.image || "").toString().slice(0, 500),
-        ingredients: Array.isArray(s.ingredients) ? s.ingredients.map((x) => String(x)) : [],
-        utensils: Array.isArray(s.utensils) ? s.utensils.map((x) => String(x)) : [],
-      };
-      const params = sanitizeUtensilParams(s.utensilParams); if (params) step.utensilParams = params;
-      const group = (typeof s.group === "string" ? s.group : "").trim(); if (group) step.group = group.slice(0, 80);
-      Object.assign(step, sanitizeStepTiming(s.duration, s.activeTime, s.durationEstimated));
-      return step;
-    }).filter((s) => s.text),
-  };
-  // Base réutilisable : on transmet le marqueur, la famille et le rendement estimé
-  // au brut ; la validation (famille connue, unité, montant) est faite en aval par
-  // `assignIdsAndLink` (mêmes garanties que pour la catégorie de plat).
-  if (d.isBase === true) {
-    inter.isComponent = true;
-    if (typeof d.baseCategory === "string") inter.baseCategory = d.baseCategory;
-    const y = (d.yield && typeof d.yield === "object" ? d.yield : {}) as { amount?: unknown; unit?: unknown };
-    inter.yield = {
-      amount: typeof y.amount === "number" || typeof y.amount === "string" ? y.amount : undefined,
-      unit: typeof y.unit === "string" ? y.unit : undefined,
-    };
-  }
-  return inter;
-}
-
 /** Une image fournie par le client (base64 + type MIME). */
 interface InputImage {
   mediaType: string;
@@ -357,10 +253,7 @@ const MAX_IMG_B64 = 6_000_000;
 async function extractFromImages(images: InputImage[], knownUtensils: string[], applianceInfos: ApplianceInfo[]): Promise<{ inter: Intermediate; coverIndex: number }> {
   const key = ANTHROPIC_API_KEY.value();
   if (!key || !key.startsWith("sk-ant-")) throw new HttpsError("failed-precondition", "L'extraction IA n'est pas encore configurée (clé API Anthropic à renseigner).");
-  const system = PROMPT_TEMPLATE
-    .replace("{{UTENSILS}}", knownUtensils.length ? knownUtensils.join(", ") : "(aucun)")
-    .replace("{{APPLIANCES}}", formatAppliancesForPrompt(applianceInfos))
-    .replace("depuis le texte brut d'une page web", "depuis une ou plusieurs photos (pages d'un livre ou magazine de cuisine)")
+  const system = renderExtractionPrompt(PROMPT_TEMPLATE, { knownUtensils, appliances: applianceInfos, origin: "depuis une ou plusieurs photos (pages d'un livre ou magazine de cuisine)" })
     + "\n\n" + IMG_PROMPT_ADDENDUM;
   const { default: Anthropic } = await import("@anthropic-ai/sdk");
   const client = new Anthropic({ apiKey: key });
@@ -404,9 +297,7 @@ async function extractFromImages(images: InputImage[], knownUtensils: string[], 
 async function extractWithLlm(text: string, sourceUrl: string, knownUtensils: string[], applianceInfos: ApplianceInfo[]): Promise<Intermediate> {
   const key = ANTHROPIC_API_KEY.value();
   if (!key || !key.startsWith("sk-ant-")) throw new HttpsError("failed-precondition", "Cette page n'a pas de données structurées et l'extraction IA n'est pas encore configurée (clé API Anthropic à renseigner).");
-  const system = PROMPT_TEMPLATE
-    .replace("{{UTENSILS}}", knownUtensils.length ? knownUtensils.join(", ") : "(aucun)")
-    .replace("{{APPLIANCES}}", formatAppliancesForPrompt(applianceInfos));
+  const system = renderExtractionPrompt(PROMPT_TEMPLATE, { knownUtensils, appliances: applianceInfos });
   const { default: Anthropic } = await import("@anthropic-ai/sdk");
   const client = new Anthropic({ apiKey: key });
   const body = text.slice(0, 24_000); // borne le coût (entrée)
@@ -442,10 +333,7 @@ async function extractWithLlm(text: string, sourceUrl: string, knownUtensils: st
 async function extractFromText(text: string, knownUtensils: string[], applianceInfos: ApplianceInfo[], originPhrase = "depuis le texte brut d'une recette collée par l'utilisateur", traceKind = "text"): Promise<Intermediate> {
   const key = ANTHROPIC_API_KEY.value();
   if (!key || !key.startsWith("sk-ant-")) throw new HttpsError("failed-precondition", "L'extraction IA n'est pas encore configurée (clé API Anthropic à renseigner).");
-  const system = PROMPT_TEMPLATE
-    .replace("depuis le texte brut d'une page web", originPhrase)
-    .replace("{{UTENSILS}}", knownUtensils.length ? knownUtensils.join(", ") : "(aucun)")
-    .replace("{{APPLIANCES}}", formatAppliancesForPrompt(applianceInfos));
+  const system = renderExtractionPrompt(PROMPT_TEMPLATE, { knownUtensils, appliances: applianceInfos, origin: originPhrase });
   const { default: Anthropic } = await import("@anthropic-ai/sdk");
   const client = new Anthropic({ apiKey: key });
   const body = text.slice(0, 24_000); // borne le coût (entrée)
@@ -553,16 +441,14 @@ async function readSocialPost(url: string, platform: SocialPlatform): Promise<{ 
  * @throws HttpsError `failed-precondition` (motif {@link SOCIAL_CAPTION_REASON})
  *   si la légende ne contient pas de recette.
  */
-async function importSocialPost(uid: string, requestId: unknown, url: string, platform: SocialPlatform, post: { caption: string; image: string }, knownUtensils: string[], applianceInfos: ApplianceInfo[]): Promise<{ recipe: ReturnType<typeof assignIdsAndLink>; method: string; cover: { mediaType: string; data: string } | null }> {
+async function importSocialPost(uid: string, requestId: unknown, url: string, platform: SocialPlatform, post: { caption: string; image: string }, knownUtensils: string[], applianceInfos: ApplianceInfo[]): Promise<{ recipe: Recipe; method: string; cover: { mediaType: string; data: string } | null }> {
   const label = PLATFORM_LABEL[platform];
   const [inter, cover] = await Promise.all([
     extractFromText(post.caption, knownUtensils, applianceInfos, `depuis la légende d'une vidéo ${label}`, "social"),
     fetchCoverImage(post.image),
   ]);
   inter.source = url;
-  inter.image = post.image;
-  inter.utensils = filterUtensilsToKnown(collectUtensils(inter), knownUtensils);
-  const recipe = assignIdsAndLink(inter, knownUtensils);
+  const recipe = finalizeDraft(inter, knownUtensils, { cover: post.image });
   if (!recipe.name || !recipe.ingredients.length) {
     throw socialCaptionError(platform, `La légende de ce post ne contient pas la recette. Si elle est dans la vidéo ou les commentaires, copie-la dans l'onglet Texte.`);
   }
@@ -614,13 +500,7 @@ export const importRecipeFromUrl = onCall(
       const text = htmlToText(html);
       if (text.length < 200) throw new HttpsError("invalid-argument", "Page sans contenu exploitable (site protégé ou vide).");
       const inter = await extractWithLlm(text, url, knownUtensils, applianceInfos);
-      inter.image = ogImage;
-      inter.utensils = filterUtensilsToKnown(collectUtensils(inter), knownUtensils);
-      // Anti-hallucination : on ne garde que des URLs présentes dans la page, et
-      // jamais l'image principale du plat.
-      const pageImages = imageUrlsInText(text);
-      for (const s of inter.steps) s.image = (s.image && s.image !== ogImage && pageImages.has(s.image)) ? s.image : "";
-      const recipe = assignIdsAndLink(inter, knownUtensils);
+      const recipe = finalizeDraft(inter, knownUtensils, { cover: ogImage, page: imageUrlsInText(text) });
       if (!recipe.name || !recipe.ingredients.length) throw new HttpsError("not-found", "Aucune recette détectée sur cette page.");
       const result = { recipe, method: "llm" };
       await writeImportCache(request.auth.uid, requestId, result).catch(() => { /* best-effort */ });
@@ -667,10 +547,7 @@ export const importRecipeFromImages = onCall(
 
     try {
       const { inter, coverIndex } = await extractFromImages(images, knownUtensils, applianceInfos);
-      inter.image = "";
-      inter.utensils = filterUtensilsToKnown(collectUtensils(inter), knownUtensils);
-      for (const s of inter.steps) s.image = ""; // pas d'URL d'image exploitable depuis une photo
-      const recipe = assignIdsAndLink(inter, knownUtensils);
+      const recipe = finalizeDraft(inter, knownUtensils);
       if (!recipe.name || !recipe.ingredients.length) throw new HttpsError("not-found", "Aucune recette détectée sur la photo.");
       const result = { recipe, method: "image", coverIndex };
       await writeImportCache(request.auth.uid, requestId, result).catch(() => { /* best-effort */ });
@@ -710,10 +587,7 @@ export const importRecipeFromText = onCall(
 
     try {
       const inter = await extractFromText(text, knownUtensils, applianceInfos);
-      inter.image = "";
-      inter.utensils = filterUtensilsToKnown(collectUtensils(inter), knownUtensils);
-      for (const s of inter.steps) s.image = ""; // aucune URL d'image dans un texte collé
-      const recipe = assignIdsAndLink(inter, knownUtensils);
+      const recipe = finalizeDraft(inter, knownUtensils);
       if (!recipe.name || !recipe.ingredients.length) throw new HttpsError("not-found", "Aucune recette détectée dans ce texte.");
       const result = { recipe, method: "text" };
       await writeImportCache(request.auth.uid, requestId, result).catch(() => { /* best-effort */ });
@@ -752,10 +626,7 @@ export const importRecipeFromPdf = onCall(
 
     try {
       const inter = await extractFromText(text, knownUtensils, applianceInfos, "depuis le texte brut d'une recette extraite d'un fichier PDF", "pdf");
-      inter.image = "";
-      inter.utensils = filterUtensilsToKnown(collectUtensils(inter), knownUtensils);
-      for (const s of inter.steps) s.image = ""; // aucune URL d'image dans un PDF texte
-      const recipe = assignIdsAndLink(inter, knownUtensils);
+      const recipe = finalizeDraft(inter, knownUtensils);
       if (!recipe.name || !recipe.ingredients.length) throw new HttpsError("not-found", "Aucune recette détectée dans ce PDF.");
       const result = { recipe, method: "pdf" };
       await writeImportCache(request.auth.uid, requestId, result).catch(() => { /* best-effort */ });

@@ -8,7 +8,8 @@ import {
   subscribeHouseholdPointer,
 } from "@/lib/firebase/households.js";
 import { keepSubscribed } from "@/lib/sync/keepSubscribed.js";
-import { reconcileHouseholdPointer, type PointerState } from "@/lib/household/pointerSync.js";
+import { readCachedHid } from "@/lib/household/activeHousehold.js";
+import { pickHousehold, reconcileHouseholdPointer, type PointerState } from "@/lib/household/pointerSync.js";
 
 // ─── HOOK FOYER ───────────────────────────────────────────────────────────────
 // Abonnements temps réel : mon foyer actif (membre par uid) + mes invitations en
@@ -52,23 +53,31 @@ export function useHousehold() {
     // en ref le dernier pointeur et la dernière appartenance connus, et on ne (ré)écrit
     // le pointeur qu'en cas de divergence réelle (jamais d'écrasement d'un `migrated:true`
     // sain, qui relancerait une fusion à chaque snapshot).
-    let memberHid: string | null = null;
+    let members: (DocumentData & { id: string })[] = [];
     let pointer: PointerState | null = null;
-    // Tant que l'appartenance n'a pas livré son 1er snapshot, `memberHid === null`
+    // Tant que l'appartenance n'a pas livré son 1er snapshot, `members` vide
     // signifie « inconnu », pas « aucun foyer » : réconcilier maintenant effacerait à
     // tort le pointeur (puis le reposerait, déclenchant une fusion parasite à chaque
     // chargement). On attend donc la confirmation de l'appartenance avant d'agir.
     let memberLoaded = false;
     let pointerLoaded = false;
+    const currentHid = (): string | null => pickHousehold(members.map(m => m.id), pointer?.id ?? null, readCachedHid(uid));
+    const showCurrent = (): void => {
+      const hid = currentHid();
+      const h = members.find(m => m.id === hid) ?? null;
+      hhCache = { ...hhCache, uid, household: h };
+      setHousehold(h);
+    };
     const reconcile = (): void => {
       if (!memberLoaded || !pointerLoaded) return;
-      const action = reconcileHouseholdPointer(memberHid, pointer);
+      const action = reconcileHouseholdPointer(currentHid(), pointer);
       if (action.kind === "set") setHouseholdPointer(uid, action.hid, action.migrated);
       else if (action.kind === "clear") clearHouseholdPointer(uid);
     };
     const unsubPointer = subscribeHouseholdPointer(uid, p => {
       pointer = p && typeof p.id === "string" ? { id: p.id, migrated: !!p.migrated } : null;
       pointerLoaded = true;
+      if (members.length) showCurrent();
       reconcile();
     });
     const unsubMember = keepSubscribed((alive, failed) => onSnapshot(householdMemberQuery(uid), { includeMetadataChanges: true }, snap => {
@@ -78,13 +87,10 @@ export function useHousehold() {
       if (snap.metadata.fromCache && !snap.docs.length) return;
       // `.data()` ne porte JAMAIS l'id du document : on le rattache ici, sinon les
       // actions serveur (invitation, dissolution…) reçoivent `hid = undefined`.
-      const d = snap.docs[0];
-      const h = d ? { id: d.id, ...d.data() } : null;
-      hhCache = { ...hhCache, uid, household: h };
-      setHousehold(h);
+      members = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      showCurrent();
       setLoading(false);
       if (snap.metadata.fromCache) return; // affichable, mais seul le serveur fait réécrire le pointeur
-      memberHid = h ? h.id : null;
       memberLoaded = true;
       // Ramène le pointeur de workspace en phase avec l'appartenance (pose à l'adhésion,
       // efface sur foyer dissous par autrui, corrige un pointeur perdu/périmé).

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { subscribeHouseholdPointer } from "@/lib/firebase/households.js";
-import { readCachedHid } from "./useFirestoreSync.js";
+import { readCachedHid } from "@/lib/household/activeHousehold.js";
 
 /** Foyer actif de l'utilisateur, tel que pointé par `users/{uid}/meta/household`. */
 export interface HouseholdPointer {

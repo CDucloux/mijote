@@ -1,5 +1,20 @@
 import { describe, it, expect } from "vitest";
-import { reconcileHouseholdPointer } from "../pointerSync.js";
+import { pickHousehold, reconcileHouseholdPointer } from "../pointerSync.js";
+
+describe("pickHousehold", () => {
+  it("plusieurs foyers : garde celui du pointeur, quel que soit l'ordre (non-régression)", () => {
+    expect(pickHousehold(["a", "b"], "b", null)).toBe("b");
+    expect(pickHousehold(["b", "a"], "b", "a")).toBe("b");
+  });
+  it("pointeur perdu ou périmé : dernier foyer chargé, sinon le premier", () => {
+    expect(pickHousehold(["a", "b"], null, "b")).toBe("b");
+    expect(pickHousehold(["a", "b"], "parti", "b")).toBe("b");
+    expect(pickHousehold(["a", "b"], null, "parti")).toBe("a");
+  });
+  it("aucun foyer : null", () => {
+    expect(pickHousehold([], "a", "a")).toBeNull();
+  });
+});
 
 describe("reconcileHouseholdPointer", () => {
   it("ne fait rien quand on n'est membre d'aucun foyer et qu'aucun pointeur n'existe", () => {

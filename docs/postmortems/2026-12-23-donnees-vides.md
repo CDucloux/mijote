@@ -82,9 +82,32 @@ symptôme, aucun n'a posé la règle générale.
 | Catalogue : seul le serveur peut dire « vide », écoute relancée, écritures protégées | Fait, v4.91.1 |
 | Foyer : absence établie exigée, squelette tant que l'état est inconnu | Fait, v4.91.2 |
 | Aucune écriture d'un document partagé jamais lu | Fait, v4.91.2 |
-| Lecture serveur obligatoire avant une réécriture en bloc | Codé et testé, à mettre en prod |
+| Lecture serveur obligatoire avant une réécriture en bloc | Fait |
 | Relever dates et contenu des documents `meta`, puis restaurer | À faire, prioritaire |
 | Activer le PITR et des sauvegardes planifiées Firestore | À faire |
 | Bloquer les anciennes versions (`minimumVersion` dans `config/app`) | À faire, après mise à jour de l'app Android |
 | Un type commun « inconnu / vide confirmé / présent » pour toutes les lectures partagées | À faire, correctif de fond |
-| Refuser à l'écriture le passage d'une liste remplie à vide sans action explicite | À faire |
+| Refuser à l'écriture la perte de plus de la moitié d'une liste (app et règles Firestore) | Codé et testé, à déployer |
+| Plusieurs foyers : suivre le pointeur, plus l'ordre des identifiants | Codé et testé, à mettre en prod |
+| « Tout effacer » retiré du profil | Codé, à mettre en prod |
+| Archive serveur des pertes (`dataHistory`, 90 jours, avec heure et compte) | Codé et testé, à déployer |
+
+## Récidive du 27 décembre 2026
+Ustensiles et techniques signalés disparus. État du serveur non vérifié au moment d'écrire.
+La relecture de tous les chemins d'écriture a trouvé ce que l'analyse du 23 avait manqué :
+
+1. **Les anciennes versions installées écrivent toujours.** Avant la v4.91.1, une édition
+   admin réécrit les cinq documents Master. Corriger l'app ne les arrête pas : il faut une
+   protection sur le serveur.
+2. **Plusieurs foyers** : l'app prenait le premier par identifiant, puis réécrivait le
+   pointeur vers lui. Les carnets de l'autre foyer semblaient perdus.
+3. **« Tout effacer »** vidait carnets, planning, courses et stock de tout le foyer, mais
+   aucune recette sur le serveur : la trace exacte observée le 23.
+4. **En solo**, un appareil resté ouvert réécrivait ses vieilles listes sur les récentes.
+
+Aucun de ces chemins n'est prouvé comme déclencheur : rien n'enregistrait qui écrit quoi.
+C'est le rôle de `dataHistory`.
+
+### Limite connue
+Les listes restent écrites en bloc : deux modifications simultanées hors ligne gardent la
+dernière arrivée. Les éléments perdus sont archivés, pas fusionnés.

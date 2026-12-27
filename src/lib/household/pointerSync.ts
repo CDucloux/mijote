@@ -25,6 +25,21 @@ export interface PointerState {
   migrated?: boolean;
 }
 
+/**
+ * Choisit LE foyer d'un utilisateur parmi ceux dont il est membre. L'ordre de la
+ * réponse Firestore (par identifiant) n'a aucun sens métier : prendre le premier
+ * redirigeait vers un autre foyer dès qu'il en existait plusieurs, et les carnets
+ * semblaient perdus.
+ *
+ * @param memberHids - Les foyers dont l'utilisateur est membre.
+ * @param pointerHid - Le foyer visé par le pointeur serveur.
+ * @param lastHid - Le dernier foyer chargé sur l'appareil.
+ * @returns Le foyer pointé s'il est valide, sinon le dernier chargé, sinon le premier.
+ */
+export function pickHousehold(memberHids: readonly string[], pointerHid: string | null, lastHid: string | null): string | null {
+  return [pointerHid, lastHid].find(hid => hid !== null && memberHids.includes(hid)) ?? memberHids[0] ?? null;
+}
+
 /** Action à appliquer au pointeur pour le remettre en phase avec l'appartenance. */
 export type PointerAction =
   | { kind: "none" }

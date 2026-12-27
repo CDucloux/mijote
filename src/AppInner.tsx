@@ -232,7 +232,7 @@ export function AppInner({ user, isDark, toggleTheme }: AppInnerProps) {
   };
 
   const { handleSignOut, purgeData, deleteAccount } = useAccount({
-    user, setUser: NOOP, notify, setMealPlan, setShoppingLists, setStock, setLowStock, setRecipes, setCollections,
+    user, setUser: NOOP, notify, setMealPlan, setShoppingLists, setStock, setLowStock,
   });
 
   // Console admin réservée aux admins, SAUF la fiche ingrédient, publique.

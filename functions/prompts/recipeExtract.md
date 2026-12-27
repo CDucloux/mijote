@@ -72,7 +72,7 @@ INGRÉDIENTS
 USTENSILES
 - Inscris tout ustensile que la recette **utilise vraiment**, qu'il soit **nommé** (« au fouet », « dans une poêle ») OU **implicite** : un geste peut exiger un ustensile sans le nommer. Déduis ces implicites et relie-les à l'étape concernée : « couper/émincer/hacher/trancher/tailler » → couteau ET planche (ils vont toujours ensemble) ET bol (on réserve chaque découpe dans un bol jusqu'à son emploi) · « ébouillanter/blanchir/bouillir/cuire à l'eau » → casserole ou faitout · « faire revenir/saisir/sauter/poêler » → poêle · « rôtir/enfourner/gratiner » → plat + four · « râpé/zesté » → râpe · « fouetté/monté en neige » → fouet · « mélanger/pétrir/mariner » → saladier ou bol · « mixer » → mixeur · « étaler la pâte » → rouleau · « filtrer/passer » → passoire ou chinois.
 - **Invariant couteau + planche** : toute étape qui contient `couteau` (couper, émincer, hacher, trancher, tailler…) DOIT aussi contenir `planche`, et inversement : on ne coupe jamais sans planche. Ne relie jamais l'un sans l'autre.
-- **Une seule limite, absolue** : n'inscris QUE des ustensiles présents dans la liste `{{UTENSILS}}` (orthographe exacte), nommés comme implicites. Un ustensile pertinent mais absent de la liste s'omet (on n'invente rien). Aucun ustensile → `[]`.
+- **Une seule limite, absolue** : n'inscris QUE des ustensiles présents dans la liste ci-dessous (orthographe exacte), nommés comme implicites. Un ustensile pertinent mais absent de la liste s'omet (on n'invente rien). Aucun ustensile → `[]`.
   Liste : {{UTENSILS}}
 
 APPAREILS (réglages d'étape)
