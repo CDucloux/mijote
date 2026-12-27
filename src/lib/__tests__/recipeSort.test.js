@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { makeComparator, defaultDirFor, dirLabel } from "@/lib/recipes/recipeSort.js";
+import { byRecent, makeComparator, defaultDirFor, dirLabel } from "@/lib/recipes/recipeSort.js";
 
 const sortIds = (recipes, sortBy, sortDir) =>
   [...recipes].sort(makeComparator({ sortBy, sortDir, techniques: [], techIndex: {}, recipes })).map(r => r.id);
@@ -42,5 +42,22 @@ describe("makeComparator", () => {
     expect(defaultDirFor("time")).toBe("asc");
     expect(dirLabel("name", "asc")).toBe("A → Z");
     expect(dirLabel("time", "desc")).toBe("Plus long");
+  });
+});
+
+describe("byRecent : recettes importées sans createdAt (non-régression)", () => {
+  const imported = { id: "r17953415609960.8485595728295096", name: "Risotto" };        // 22 novembre 2026
+  const older = { id: "r1790000000000", name: "Ancienne", createdAt: "2026-09-21" };
+  const newer = { id: "r1798300000000", name: "Neuve", createdAt: "2026-12-26" };
+
+  it("se classent à leur date d'import, dans les deux sens", () => {
+    const sorted = (sortDir) => [imported, older, newer].sort(makeComparator({ sortBy: "date", sortDir })).map(r => r.name);
+    expect(sorted("desc")).toEqual(["Neuve", "Risotto", "Ancienne"]);
+    expect(sorted("asc")).toEqual(["Ancienne", "Risotto", "Neuve"]);
+  });
+
+  it("le même jour, l'heure départage une recette importée et une recette créée", () => {
+    const createdEarlier = { id: "r1795330000000", name: "Matin", createdAt: "2026-11-22" };
+    expect([createdEarlier, imported].sort(byRecent).map(r => r.name)).toEqual(["Risotto", "Matin"]);
   });
 });
