@@ -37,3 +37,6 @@ serviceAccount*.json
 secrets/
 # Documentation TypeDoc générée (publiée via GitHub Pages, cf. .github/workflows/docs.yml)
 docs/api/
+
+# Recettes produites par scripts/recipe-import.mjs (contenu tiers, dépôt public)
+recettes-json/

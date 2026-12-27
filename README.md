@@ -380,7 +380,9 @@ data/                # Données de référence en YAML : bases importées en con
                      #   types de recette, catégories, sources, repères nutritionnels)
                      #   + table Ciqual 2025 de l'ANSES
 scripts/             # Outils (seed de la base de référence, dessins des ingrédients :
-                     # `node scripts/ingredient-art/build.mjs`)
+                     # `node scripts/ingredient-art/build.mjs`,
+                     # import de recette sans API : `scripts/recipe-import.mjs`,
+                     # piloté par la commande Claude Code `/import-recipe`)
 ```
 
 La logique métier (calcul nutritionnel, rapprochement d'ingrédients, génération

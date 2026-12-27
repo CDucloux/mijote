@@ -1,13 +1,10 @@
-import { prepareRecipeImport } from "@/lib/recipes/recipeImport.js";
+import { finalizeImportedDraft, type ImportUtensil } from "@/lib/recipes/importedDraft.js";
 import type { NutriDbItem } from "@/lib/recipes/nutriscore.js";
 import { importRecipeFromUrl, importRecipeFromImages, importRecipeFromText, importRecipeFromPdf, type ImagePart } from "@/lib/recipes/recipeUrlImport.js";
 import { uploadImage } from "@/lib/firebase/storage.js";
-import { applianceImportInfos, sanitizeStepUtensilParams } from "@/lib/utensils/appliances.js";
+import { applianceImportInfos } from "@/lib/utensils/appliances.js";
 import { GIFT_RECIPE } from "@/lib/onboarding/giftRecipe.js";
-import { canonicalChef } from "@/lib/recipes/chefs.js";
-import { CHEFS } from "@/constants/chefs.js";
-import type { Recipe, UtensilDbItem } from "@/lib/types.js";
-import type { DbEntry } from "@/lib/food/nameMatcher.js";
+import type { Recipe } from "@/lib/types.js";
 
 /** base64 (sans préfixe) → Blob, pour ré-uploader une photo importée vers Storage. */
 function base64ToBlob(b64: string, type: string): Blob {
@@ -21,7 +18,7 @@ function base64ToBlob(b64: string, type: string): Blob {
 export interface RecipeImportDeps {
   ingredientDB: NutriDbItem[];
   /** Ustensiles nommés (vue fusionnée) : leurs noms sont transmis à l'extraction. */
-  utensilDB: (Pick<DbEntry, "id" | "name"> & Pick<UtensilDbItem, "appliance">)[];
+  utensilDB: ImportUtensil[];
   openEditor: (draft: Recipe) => void;
 }
 
@@ -46,35 +43,7 @@ export function useRecipeImport({ ingredientDB, utensilDB, openEditor }: RecipeI
   // Recette brute extraite (URL ou image) → brouillon prêt pour l'éditeur.
   // `coverUrl` (optionnel) : image de couverture déjà uploadée (import photo).
   const openImportedDraft = (recipe: Recipe, coverUrl = ""): void => {
-    // Complète dbId + Nutri-Score via le pipeline d'import existant (schéma toléré).
-    const res = prepareRecipeImport(JSON.stringify(recipe), { ingredientDB, utensilDB });
-    let draft: Recipe = ("prepared" in res ? res.prepared[0] : undefined) || recipe;
-    // Ustensiles : ne garder QUE ceux réellement en base master (dbId résolu), et
-    // purger les liens d'étapes qui pointaient vers un ustensile écarté.
-    const keptUt = (draft.utensils || []).filter(u => u.dbId);
-    const keptIds = new Set(keptUt.map(u => u.id));
-    // Appareil de chaque ustensile conservé (résolu via la base master par dbId) :
-    // sert à valider les réglages déduits à l'import contre le bon schéma.
-    const applianceByUtId = new Map<string, unknown>();
-    for (const u of keptUt) {
-      const row = utensilDB.find(d => d.id === u.dbId);
-      if (row?.appliance) applianceByUtId.set(u.id ?? "", row.appliance);
-    }
-    draft = {
-      ...draft,
-      utensils: keptUt,
-      steps: (draft.steps || []).map(s => {
-        const params = sanitizeStepUtensilParams(s.utensilParams, id => applianceByUtId.get(id));
-        const step = { ...s, utensils: (s.utensils || []).filter(id => keptIds.has(id)) };
-        if (Object.keys(params).length) step.utensilParams = params;
-        else delete step.utensilParams;
-        return step;
-      }),
-    };
-    // Chef : graphie de la liste de l'éditeur quand le nom extrait la désigne.
-    const chef = canonicalChef(CHEFS, draft.chef);
-    if (chef) draft.chef = chef;
-    else delete draft.chef;
+    const draft = finalizeImportedDraft(recipe, { ingredientDB, utensilDB });
     if (coverUrl) draft.image = coverUrl;
     openEditor(withItemIds(draft));
   };
