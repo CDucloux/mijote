@@ -44,7 +44,15 @@ service cloud.firestore {
     // admin. Pas de `list` : la base d'ingrédients n'est pas énumérable en masse.
     match /master/{doc} {
       allow get: if hasVerifiedEmail();
-      allow write: if isAdmin();
+      allow create: if isAdmin();
+      // Une liste remplie ne se vide jamais d'un coup : une ancienne version encore
+      // installée réécrit les cinq documents, y compris ceux qu'elle a mal chargés.
+      allow update: if isAdmin() && (
+        !('items' in resource.data)
+        || resource.data.items.size() <= 1
+        || request.resource.data.items.size() > 0
+      );
+      allow delete: if false;
     }
 
     // Config d'admission (garde-fou anti-client périmé) : lecture par tout connecté
