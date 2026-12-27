@@ -42,14 +42,6 @@ describe("isEligible – régimes", () => {
   });
 });
 
-describe("isEligible – catégories exclues", () => {
-  it("exclut une recette contenant une catégorie d'ingrédient bannie", () => {
-    const p = { excludedCategories: ["meat"] };
-    expect(isEligible(R("Steak", ["Bœuf"]), p, { resolver })).toBe(false);
-    expect(isEligible(R("Salade", ["Carotte"]), p, { resolver })).toBe(true);
-  });
-});
-
 describe("isEligible – allergènes (heuristique)", () => {
   it("gluten via mot-clé (farine de blé), pas via la catégorie grain (riz OK)", () => {
     const p = { allergens: ["Gluten"] };

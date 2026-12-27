@@ -1,29 +1,24 @@
-import { useState, useRef, type Dispatch, type ReactNode, type SetStateAction } from "react";
+import { useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { useNavigate } from "react-router-dom";
 import type { User } from "firebase/auth";
 import { Icon, type IconName } from "../components/ui/Icon.jsx";
 import { ProfileAvatar } from "../components/user/ProfileAvatar.jsx";
 import { SwipeableSheet } from "../components/ui/SwipeableSheet.jsx";
 import { ConfirmDialog } from "../components/ui/ConfirmDialog.jsx";
-import { CookingHeatmap } from "../components/user/CookingHeatmap.jsx";
 import { PlusBadge } from "../components/badges/PlusBadge.jsx";
 import { AdminBadge } from "../components/badges/AdminBadge.jsx";
 import { Row } from "../components/ui/primitives.jsx";
-import { TagInput } from "../components/ui/TagInput.jsx";
-import { buildHeatmap } from "@/lib/planning/cookingActivity.js";
+import { cookingStats } from "@/lib/planning/cookingActivity.js";
 import { recipeQuotaCount, FREE_RECIPE_LIMIT } from "@/lib/recipes/plan.js";
 import { DEFAULT_PREFERENCES, DIETS, COMMON_ALLERGENS, type Preferences } from "../constants/preferences.js";
-import { DEFAULT_CATEGORIES, sortedCategoryEntries } from "../constants/categories.js";
 import { useIsDesktop } from "../hooks/useIsDesktop.js";
 import { useAppShell } from "../context/AppShellContext.jsx";
 import type { PurgeScope } from "../hooks/useAccount.js";
-import type { IngredientCategories } from "@/lib/data/referenceData.js";
-import type { DbEntry } from "@/lib/food/nameMatcher.js";
 import type { Recipe } from "@/lib/types.js";
 
 // ─── PROFIL ───────────────────────────────────────────────────────────────────
 // Page dédiée (accès depuis le menu avatar) : identité, plan, activité cuisine
-// (heatmap façon GitHub) et zone de danger (purges + suppression de compte).
+// et zone de danger (purges + suppression de compte).
 
 // Carte flottante sans bordure : surface + ombre légère, comme la barre de recherche.
 const CARD = { background: "var(--float-surface)", boxShadow: "var(--float-shadow)", borderRadius: 18 };
@@ -47,9 +42,6 @@ function SectionTitle({ icon, children, color = "var(--accent)", tint = "rgba(va
   );
 }
 
-/** Préférences stockées sous forme de liste, basculées élément par élément. */
-type ListPrefKey = "allergens" | "excludedCategories" | "dislikes";
-
 /** Une action de purge proposée dans la zone de danger. */
 interface PurgeOption {
   scope: PurgeScope;
@@ -70,26 +62,21 @@ interface ProfilePageProps {
   onPurge?: (scope: PurgeScope) => void;
   /** Résout `true` si le compte a bien été supprimé. */
   onDeleteAccount?: () => Promise<boolean>;
-  ingredientDB?: DbEntry[];
-  categories?: IngredientCategories;
   onExportAll?: () => void;
-  /** Importe le contenu texte d'un fichier JSON ; lève si le fichier est invalide. */
-  onImport?: (json: string) => void;
 }
 
-export function ProfilePage({ user, preferences = DEFAULT_PREFERENCES, setPreferences, recipes = [], onPurge, onDeleteAccount, ingredientDB = [], categories = DEFAULT_CATEGORIES, onExportAll, onImport }: ProfilePageProps) {
+export function ProfilePage({ user, preferences = DEFAULT_PREFERENCES, setPreferences, recipes = [], onPurge, onDeleteAccount, onExportAll }: ProfilePageProps) {
   const navigate = useNavigate();
   const isDesktop = useIsDesktop();
   const { isPlus, isAdmin } = useAppShell();
   const recipeCount = recipeQuotaCount(recipes);
   const prefs = preferences || DEFAULT_PREFERENCES;
   const currentName = prefs.displayName || user?.displayName || "";
-  const importInputRef = useRef<HTMLInputElement>(null);
-  const [importError, setImportError] = useState<string | null>(null);
-  // Préférences : setter mutateur + bascule d'appartenance à une liste (allergènes…).
+  // Préférences : setter mutateur + bascule d'un allergène.
   const setPref = (patch: Partial<Preferences>) => setPreferences?.(p => ({ ...DEFAULT_PREFERENCES, ...(p || {}), ...patch }));
-  const togglePref = (key: ListPrefKey, value: string) => setPref({
-    [key]: (prefs[key] || []).includes(value) ? prefs[key].filter(v => v !== value) : [...(prefs[key] || []), value],
+  const allergens = prefs.allergens || [];
+  const toggleAllergen = (allergen: string) => setPref({
+    allergens: allergens.includes(allergen) ? allergens.filter(a => a !== allergen) : [...allergens, allergen],
   });
   const [nameInput, setNameInput] = useState<string | null>(null);
   const [purgeScope, setPurgeScope] = useState<PurgeOption | null>(null);
@@ -107,7 +94,7 @@ export function ProfilePage({ user, preferences = DEFAULT_PREFERENCES, setPrefer
   // Activité cuisine = plats RÉELLEMENT cuisinés (mode pas à pas mené au bout),
   // consignés dans le journal de cuisine, et non les repas simplement planifiés.
   const cookLog = prefs.cookLog || {};
-  const stats = buildHeatmap(cookLog, { weeks: 26 });
+  const stats = cookingStats(cookLog);
   const STAT: { label: string; value: number | string; icon: IconName }[] = [
     { label: "Plats cuisinés", value: stats.total, icon: "fire" },
     { label: "Jours actifs", value: stats.activeDays, icon: "calendar" },
@@ -202,10 +189,7 @@ export function ProfilePage({ user, preferences = DEFAULT_PREFERENCES, setPrefer
                 </div>
               ))}
             </div>
-            <div style={{ ...CARD, padding: "16px 14px" }}>
-              <CookingHeatmap mealPlan={cookLog} weeks={26} />
-            </div>
-            <div style={{ fontSize: 11, color: "var(--text3)", marginTop: 8 }}>D'après les plats cuisinés en mode pas à pas sur les 6 derniers mois.</div>
+            <div style={{ fontSize: 11, color: "var(--text3)" }}>D'après les plats cuisinés en mode pas à pas sur les 6 derniers mois.</div>
           </div>
 
           {/* ── Préférences ── */}
@@ -236,42 +220,15 @@ export function ProfilePage({ user, preferences = DEFAULT_PREFERENCES, setPrefer
                 <div className="field-label" style={{ marginBottom: 9 }}>Allergènes à éviter</div>
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                   {COMMON_ALLERGENS.map(a => {
-                    const active = (prefs.allergens || []).includes(a);
+                    const active = allergens.includes(a);
                     return (
-                      <button key={a} className="pressable" onClick={() => togglePref("allergens", a)} style={{ padding: "7px 13px", borderRadius: 22, fontSize: 13, fontWeight: 500, cursor: "pointer", background: active ? "rgba(224,82,82,0.16)" : "var(--surface2)", color: active ? "var(--red)" : "var(--text2)", border: "none" }}>
+                      <button key={a} className="pressable" onClick={() => toggleAllergen(a)} style={{ padding: "7px 13px", borderRadius: 22, fontSize: 13, fontWeight: 500, cursor: "pointer", background: active ? "rgba(224,82,82,0.16)" : "var(--surface2)", color: active ? "var(--red)" : "var(--text2)", border: "none" }}>
                         {active ? "✕ " : ""}{a}
                       </button>
                     );
                   })}
                 </div>
               </div>
-
-              {/* Catégories exclues */}
-              <div>
-                <div className="field-label" style={{ marginBottom: 9 }}>Catégories à ne pas proposer</div>
-                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                  {sortedCategoryEntries(categories).map(([key, cat]) => {
-                    const active = (prefs.excludedCategories || []).includes(key);
-                    return (
-                      <button key={key} className="pressable" onClick={() => togglePref("excludedCategories", key)} style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "7px 12px", borderRadius: 22, fontSize: 12.5, fontWeight: 500, cursor: "pointer", background: active ? cat.color + "26" : "var(--surface2)", color: active ? cat.color : "var(--text2)", border: "none" }}>
-                        <span style={{ fontSize: 14, lineHeight: 1 }}>{cat.icon}</span>{cat.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Ingrédients non aimés */}
-              <TagInput
-                label="Ingrédients que tu n'aimes pas"
-                tags={prefs.dislikes || []}
-                onChange={(tags) => setPref({ dislikes: tags })}
-                allTags={ingredientDB.map(i => i.name).filter(Boolean)}
-                placeholder="Coriandre, Olives…"
-                inputId="pref-dislikes"
-                commitOnBlur
-                dedupeInsensitive
-              />
             </div>
           </div>
 
@@ -280,7 +237,7 @@ export function ProfilePage({ user, preferences = DEFAULT_PREFERENCES, setPrefer
             <SectionTitle icon="download" color="#5b9cf6" tint="rgba(91,156,246,0.14)">Mes données</SectionTitle>
             <div style={{ ...CARD, padding: 18 }}>
               <p style={{ fontSize: 12, color: "var(--text3)", lineHeight: 1.5, margin: "0 0 14px" }}>
-                Exporte toutes tes recettes dans un fichier JSON, ou importe-en depuis un fichier.
+                Exporte toutes tes recettes dans un fichier JSON.
               </p>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                 {onExportAll && (
@@ -288,24 +245,7 @@ export function ProfilePage({ user, preferences = DEFAULT_PREFERENCES, setPrefer
                     <Icon name="download" size={15} color="#fff" /> Exporter mes recettes
                   </button>
                 )}
-                {onImport && (
-                  <>
-                    <button className="pressable" onClick={() => importInputRef.current?.click()} style={{ flex: isDesktop ? "0 1 auto" : "1 1 calc(50% - 4px)", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7, padding: "10px 16px", borderRadius: 999, fontSize: 13, fontWeight: 600, cursor: "pointer", background: "var(--surface2)", color: "var(--text2)", border: "none" }}>
-                      <Icon name="forward" size={15} color="var(--text2)" /> Importer un JSON
-                    </button>
-                    <input ref={importInputRef} type="file" accept="application/json,.json" multiple style={{ display: "none" }}
-                      onChange={e => {
-                        Array.from(e.target.files ?? []).forEach(f => {
-                          const r = new FileReader();
-                          r.onload = () => { try { if (typeof r.result !== "string") throw new Error("lecture vide"); onImport(r.result); setImportError(null); } catch { setImportError("Fichier invalide : " + f.name); } };
-                          r.readAsText(f);
-                        });
-                        e.target.value = "";
-                      }} />
-                  </>
-                )}
               </div>
-              {importError && <p style={{ color: "var(--red)", fontSize: 12, marginTop: 10 }}>{importError}</p>}
             </div>
           </div>
 

@@ -38,7 +38,7 @@ export function LibraryToolbar({ search, onSearch, nActiveFilters, onOpenFilters
         <div className="sort-control">
           <button className="toolbar-pill sort-cycle ripple" onClick={onCycleSort} title="Changer le critère de tri">
             <Icon name="updown" size={15} color="currentColor" />
-            <span style={{ color: "var(--text3)", fontWeight: 500 }}>Trié par :</span>
+            <span className="sort-prefix">Trié par :</span>
             <strong style={{ fontWeight: 600 }}>{sortBy === "date" ? dir : sortOption(sortBy).label}</strong>
           </button>
           <button className="toolbar-pill sort-dir ripple" onClick={onToggleSortDir} aria-label={`Sens : ${dir}`} title={`Sens : ${dir} (inverser)`}>

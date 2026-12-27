@@ -55,7 +55,7 @@ export function useRecipeActions({ recipes, setRecipes, setCollections, setMealP
   }, [setMealPlan, notify, logActivity]);
 
   // Journal de cuisine (préférences synchronisées) : c'est lui, et non le planning,
-  // qui alimente la heatmap d'activité du profil.
+  // qui alimente l'activité cuisine du profil.
   const logCooked = useCallback((recipeId: string) => {
     if (!recipeId) return;
     const day = new Date().toISOString().slice(0, 10);

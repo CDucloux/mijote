@@ -39,12 +39,6 @@ describe("scoreRecipe", () => {
     const hiver = R("hiver", { ingredients: [{ name: "Potiron" }] });
     expect(scoreRecipe(ete, ctx)).toBeGreaterThan(scoreRecipe(hiver, ctx));
   });
-  it("pénalise une aversion", () => {
-    const r = R("x", { ingredients: [{ name: "Bœuf" }] });
-    const withDislike = scoreRecipe(r, { ...ctx, preferences: { dislikes: ["Bœuf"] }, byId: new Map() });
-    const without = scoreRecipe(r, ctx);
-    expect(withDislike).toBeLessThan(without);
-  });
   it("bonus au stock disponible", () => {
     const r = R("s", { ingredients: [{ name: "Riz" }] });
     const inStock = scoreRecipe(r, { ...ctx, stockSet: new Set(["riz"]) });

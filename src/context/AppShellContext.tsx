@@ -44,6 +44,8 @@ export interface AppShell {
   importFromText: (text: string) => Promise<{ method: string }>;
   importFromPdf: (text: string) => Promise<{ method: string }>;
   importGift: () => void;
+  /** Ajoute les recettes d'un fichier JSON à la bibliothèque (réservé à Cardamome+). */
+  importRecipesJson: (json: string) => Promise<void>;
   logActivity: (input: ActivityInput) => void;
 }
 

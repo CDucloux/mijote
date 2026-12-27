@@ -218,7 +218,7 @@ export function DiscoverSection({ ingredientDB = [], preferences, recipes = [], 
                 {c.label}
               </button>
             ))}
-            {!!((preferences?.diet && preferences.diet !== "omnivore") || preferences?.allergens?.length || preferences?.excludedCategories?.length) && (
+            {!!((preferences?.diet && preferences.diet !== "omnivore") || preferences?.allergens?.length) && (
               <button className="ripple float-pill" onClick={() => setUsePrefs(v => !v)} title="Selon mes préférences alimentaires"
                 style={{ flex: "0 0 auto", display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 14px", borderRadius: 999, fontSize: 12.5, fontWeight: 600, cursor: "pointer", whiteSpace: "nowrap", background: usePrefs ? TINT : undefined, color: usePrefs ? "var(--accent)" : "var(--text2)" }}>
                 <Icon name="heart" size={13} color="currentColor" /> Mes préférences

@@ -1,8 +1,8 @@
 /**
  * Éligibilité d'une recette selon les contraintes DURES (logique pure). Prédicat
  * binaire partagé par le générateur de planning et le « selon mes préférences » de
- * Découvrir : régime, catégories d'ingrédients exclues, allergènes filtrent le
- * vivier, jamais un score. Les préférences douces (aversions, saison, variété…)
+ * Découvrir : régime et allergènes filtrent le
+ * vivier, jamais un score. Les préférences douces (saison, variété…)
  * relèvent du scoring (voir mealPlanner), pas d'ici.
  *
  * Limite assumée : la base ingrédients ne porte pas (encore) de tags allergènes.
@@ -32,7 +32,6 @@ export interface EligibilityContext {
 /** Préférences alimentaires (contraintes dures uniquement). */
 export interface DietPreferences {
   diet?: string;
-  excludedCategories?: string[];
   allergens?: string[];
 }
 
@@ -119,10 +118,10 @@ const hasAllergen = (allergen: string, sig: IngredientSignals): boolean => {
 
 /**
  * Une recette est-elle éligible au regard des préférences (contraintes dures :
- * régime, catégories exclues, allergènes) ?
+ * régime, allergènes) ?
  *
  * @param recipe - La recette à tester.
- * @param preferences - Préférences alimentaires (régime, catégories exclues, allergènes).
+ * @param preferences - Préférences alimentaires (régime, allergènes).
  * @param ctx - Résolveur d'ingrédients + liste/index des recettes (pour les bases).
  * @returns `true` si la recette respecte toutes les contraintes dures.
  */
@@ -137,9 +136,6 @@ export function isEligible(
 
   const diet = preferences.diet || "omnivore";
   if (!dietOk(diet, sig, recipe, { ...ctx, byId })) return false;
-
-  const excluded = preferences.excludedCategories || [];
-  if (excluded.some(c => sig.categories.has(c))) return false;
 
   const allergens = preferences.allergens || [];
   if (allergens.some(a => hasAllergen(a, sig))) return false;

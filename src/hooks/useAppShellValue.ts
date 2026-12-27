@@ -4,7 +4,7 @@ import type { AppShell } from "../context/AppShellContext.jsx";
 /** Fonctions du shell, relayées à identité stable. */
 export type ShellApi = Pick<AppShell,
   "signOut" | "toggleTheme" | "getSharedData" | "loadDirectory" | "importFromUrl" | "importFromImages"
-  | "importFromText" | "importFromPdf" | "importGift" | "logActivity">;
+  | "importFromText" | "importFromPdf" | "importGift" | "importRecipesJson" | "logActivity">;
 
 /** Valeurs du shell (tout sauf les fonctions relayées). */
 export type ShellState = Omit<AppShell, keyof ShellApi>;
@@ -34,6 +34,7 @@ export function useAppShellValue(state: ShellState, api: ShellApi): AppShell {
     importFromText: (text) => apiRef.current.importFromText(text),
     importFromPdf: (text) => apiRef.current.importFromPdf(text),
     importGift: () => apiRef.current.importGift(),
+    importRecipesJson: (json) => apiRef.current.importRecipesJson(json),
     logActivity: (input) => apiRef.current.logActivity(input),
   }), []);
   const { user, householdId, syncStatus, isDark, notify, techniques, sources, directory, isAdmin, isPlus, subscription, giftImportUsed, markGiftImportUsed } = state;

@@ -134,12 +134,11 @@ export function useRecipeCrud({
   };
 
   const importJSON = async (json: string): Promise<void> => {
+    if (!isPlus) { notify("L'import de fichiers est réservé à Cardamome+.", "warning"); navigate("/plan"); return; }
     const result = prepareRecipeImport(json, { ingredientDB, utensilDB });
     if ("error" in result) { notify(result.error, "error"); return; }
     const { prepared, linked, rejected } = result;
-    // Quota du plan : seules les recettes réellement ajoutées comptent.
     const plan = mergeImportedRecipes(recipes, prepared);
-    if (plan.added.length && !guardQuota(plan.added.filter(r => !r.isComponent).length)) return;
     const photosNeeded = new Set([...plan.added, ...plan.completed].map(r => r.image).filter(isEmbeddedImage));
     if (photosNeeded.size) notify("Envoi des photos…", "info");
     const { recipes: incoming, failed } = await hostEmbeddedPhotos(prepared, r => photosNeeded.has(r.image ?? ""), photo => uploadImage(photo, "recipes"));
