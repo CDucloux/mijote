@@ -67,7 +67,7 @@ interface AppTabContentProps {
   onClonePublic: ComponentProps<typeof HomePage>["onClonePublic"];
   onNewRecipe: (seed?: { name: string }) => void;
   library: Pick<ComponentProps<typeof RecipesPage>, "onSearchCommunity" | "onDeleteRecipe" | "onDuplicate" | "onAddToShopping" | "onToggleCollection" | "onPlanRecipe" | "onShareRecipe">;
-  profile: Pick<ComponentProps<typeof ProfilePage>, "onPurge" | "onDeleteAccount" | "onExportAll" | "onImport">;
+  profile: Pick<ComponentProps<typeof ProfilePage>, "onPurge" | "onDeleteAccount" | "onExportAll">;
   ingredientDetail: { dismissing: boolean; onBack: () => void; onDismissEnd: () => void };
 }
 
@@ -105,7 +105,7 @@ export function AppTabContent(props: AppTabContentProps) {
           {tab === "admin" && (isAdmin || ingredientFiche) && <ConfigPage ingredientDB={ingredientDB} setIngredientDB={master.setIngredientDB} utensilDB={utensilDB} setUtensilDB={master.setUtensilDB} isAdmin={isAdmin}
             categories={categories} setCategories={master.setCategories} techniques={techniques} setTechniques={master.setTechniques} sources={sources} setSources={master.setSources}
             detailDismissing={props.ingredientDetail.dismissing && ingredientFiche} onDetailBack={props.ingredientDetail.onBack} onDetailDismissEnd={props.ingredientDetail.onDismissEnd} />}
-          {tab === "profile" && <ProfilePage user={user} preferences={preferences} setPreferences={setPreferences} recipes={recipes} ingredientDB={ingredientDB} categories={categories} {...props.profile} />}
+          {tab === "profile" && <ProfilePage user={user} preferences={preferences} setPreferences={setPreferences} recipes={recipes} {...props.profile} />}
           {tab === "legal" && <LegalPage />}
           {tab === "guide" && <GuidePage />}
           {tab === "notifications" && <NotificationsPage activities={props.activities} loading={props.activitiesLoading} />}

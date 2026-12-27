@@ -8,7 +8,7 @@
 //   node scripts/recipe-import.mjs prepare <dossier> --photo            (photo de livre)
 //   -> écrit prompt.md, source.txt et meta.json ; Claude écrit ensuite draft.json
 //   node scripts/recipe-import.mjs build <dossier…>
-//   -> écrit recettes-json/<nom>.json, à importer depuis Profil
+//   -> écrit recettes-json/<nom>.json, à importer depuis « Nouvelle »
 //      <dossier>/cover.jpg (photo du plat, recadrée) devient la photo de couverture
 //      plusieurs dossiers : un fichier unique lot.json en plus
 //

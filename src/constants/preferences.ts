@@ -7,8 +7,6 @@ export interface Preferences {
   displayName: string;
   diet: string;
   allergens: string[];
-  excludedCategories: string[];
-  dislikes: string[];
   /** Jour `YYYY-MM-DD` → ids des recettes cuisinées ce jour-là. */
   cookLog: Record<string, string[]>;
   giftImportUsed: boolean;
@@ -25,10 +23,8 @@ export const DEFAULT_PREFERENCES: Preferences = {
   displayName: "",
   diet: "omnivore",
   allergens: [],
-  excludedCategories: [],
-  dislikes: [],
   // Journal de cuisine : jour `YYYY-MM-DD` → liste d'ids de recettes RÉELLEMENT
-  // cuisinées (mode pas à pas mené jusqu'au bout). Alimente la heatmap du profil.
+  // cuisinées (mode pas à pas mené jusqu'au bout). Alimente l'activité cuisine du profil.
   cookLog: {},
   // Recette découverte offerte (non-abonné, 1er import) déjà consommée : garde-fou
   // « une seule fois », synchronisé multi-appareils via meta/preferences.
@@ -55,8 +51,6 @@ export function normalizePreferences(raw: unknown): Preferences {
     displayName: typeof src.displayName === "string" ? src.displayName.slice(0, 40) : "",
     diet: typeof src.diet === "string" ? src.diet : DEFAULT_PREFERENCES.diet,
     allergens: stringList(src.allergens),
-    excludedCategories: stringList(src.excludedCategories),
-    dislikes: stringList(src.dislikes),
     cookLog: normalizeCookLog(src.cookLog),
     giftImportUsed: src.giftImportUsed === true,
   };

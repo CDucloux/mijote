@@ -1,6 +1,6 @@
 /* ── Feuille « Nouvelle recette » (cf. NewRecipeSheet) ─────────────────────────
    Trois blocs, aucune carte : champ lien (seule action en accent), bande des
-   autres sources, ligne d'écriture manuelle. */
+   autres sources, lignes d'écriture manuelle et d'import de fichier. */
 .nr { display: flex; flex-direction: column; }
 
 .nr-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
@@ -105,11 +105,12 @@
 
 /* Écriture manuelle : ligne sans carte ni filet, détachée par le blanc ; au survol
    desktop, voile neutre arrondi (hover-neutral) qui déborde des marges du contenu. */
+.nr-rows { margin: 18px -10px 0; }
 .nr-manual {
   display: flex;
+  width: 100%;
   align-items: center;
   gap: 12px;
-  margin: 18px -10px 0;
   padding: 10px;
   border: 0;
   border-radius: 18px;

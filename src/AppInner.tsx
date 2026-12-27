@@ -255,7 +255,7 @@ export function AppInner({ user, isDark, toggleTheme }: AppInnerProps) {
 
   const shellValue = useAppShellValue(
     { user, householdId: householdPointer?.id || null, syncStatus, isDark, notify, techniques, sources, directory, isAdmin, isPlus, subscription, giftImportUsed, markGiftImportUsed },
-    { signOut: handleSignOut, toggleTheme, getSharedData, loadDirectory, importFromUrl, importFromImages, importFromText, importFromPdf, importGift, logActivity },
+    { signOut: handleSignOut, toggleTheme, getSharedData, loadDirectory, importFromUrl, importFromImages, importFromText, importFromPdf, importGift, importRecipesJson: importJSON, logActivity },
   );
 
   const tabContent = (
@@ -273,7 +273,7 @@ export function AppInner({ user, isDark, toggleTheme }: AppInnerProps) {
         onAddToShopping: (r) => addToShopping(r, undefined), onToggleCollection: toggleRecipeCollection,
         onPlanRecipe: (r) => openRecipeWithIntent(r.id, "plan"), onShareRecipe: (r) => openRecipeWithIntent(r.id, "share"),
       }}
-      profile={{ onPurge: purgeData, onDeleteAccount: deleteAccount, onImport: importJSON, onExportAll: () => exportTextFile("all_recipes.json", JSON.stringify(recipes.map(cleanRecipeForExport), null, 2), "application/json")
+      profile={{ onPurge: purgeData, onDeleteAccount: deleteAccount, onExportAll: () => exportTextFile("all_recipes.json", JSON.stringify(recipes.map(cleanRecipeForExport), null, 2), "application/json")
         .then(o => { if (o === "downloaded") notify("Export complet téléchargé"); })
         .catch(e => { reportError(e, { action: "export", filename: "all_recipes.json" }); notify("Export impossible", "error"); }) }}
       ingredientDetail={{ dismissing, onBack: () => dismissDetail(() => navigate(-1)), onDismissEnd: finishDismiss }} />

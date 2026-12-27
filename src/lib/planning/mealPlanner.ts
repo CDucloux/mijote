@@ -2,8 +2,8 @@
  * Générateur de planning (logique pure, testable). Deux étages : le VIVIER est
  * filtré par les contraintes DURES (`isEligible`, voir dietFilter) ; ici on ne fait
  * que du SCORING DOUX.
- * - `scoreRecipe` : note intrinsèque d'une recette (saison, santé, stock, effort,
- *   aversions), indépendante de la semaine.
+ * - `scoreRecipe` : note intrinsèque d'une recette (saison, santé, stock,
+ *   effort), indépendante de la semaine.
  * - `generateWeek` : remplit la semaine créneau par créneau en argmax(score −
  *   pénalités de niveau semaine) pour éviter « 7× la recette la mieux notée » :
  *   variété (recette/catégorie/cuisine), effort étalé, et bonus d'affinité batch
@@ -12,7 +12,7 @@
  * @module planning/mealPlanner
  */
 import { recipeSeasonScore, currentMonth } from "@/lib/food/seasonality.js";
-import { collectIngredientSignals, isEligible, type DietPreferences } from "@/lib/food/dietFilter.js";
+import { isEligible, type DietPreferences } from "@/lib/food/dietFilter.js";
 import { normalizeStr } from "@/lib/food/parseIngredient.js";
 import type { IngredientResolver } from "@/lib/food/nameMatcher.js";
 import { roleForCategory, newGroupId, platNeedsSide, type RoleId } from "@/lib/planning/composedMeal.js";
@@ -26,7 +26,7 @@ export type PlannerRecipe = Pick<Recipe, "id" | "isComponent" | "category" | "cu
 /** Pondérations du scoring doux. */
 export interface Weights {
   season: number; health: number; stock: number; effort: number;
-  dislike: number; difficulty: number; simple: number; dishSeason: number;
+  difficulty: number; simple: number; dishSeason: number;
 }
 
 /** Contexte de scoring / génération. */
@@ -35,7 +35,7 @@ export interface PlannerContext {
   byId?: Map<string, PlannerRecipe>;
   month?: number;
   stockSet?: Set<string>;
-  preferences?: DietPreferences & { dislikes?: string[] };
+  preferences?: DietPreferences;
   weights?: Weights;
 }
 
@@ -70,7 +70,7 @@ export function eligibleForSlot(recipe: PlannerRecipe | null | undefined, slot: 
   return !NON_MAIN_TYPES.has(cat);
 }
 
-export const DEFAULT_WEIGHTS: Weights = { season: 0.9, health: 0.5, stock: 0.6, effort: 0.4, dislike: 2, difficulty: 0, simple: 0, dishSeason: 0.5 };
+export const DEFAULT_WEIGHTS: Weights = { season: 0.9, health: 0.5, stock: 0.6, effort: 0.4, difficulty: 0, simple: 0, dishSeason: 0.5 };
 
 /** Affinité saisonnière du TYPE de plat (indépendante des ingrédients). */
 const HEARTY_DISHES = new Set(["gratin", "soupe", "tarte"]);   // hivernaux
@@ -160,18 +160,10 @@ export function stockAffinity(recipe: PlannerRecipe, ctx: PlannerContext): numbe
   return total ? have / total : 0;
 }
 
-/** La recette contient-elle un ingrédient non aimé (aversion douce, pas un filtre) ? */
-function hasDislike(recipe: PlannerRecipe, ctx: PlannerContext): boolean {
-  const dislikes = (ctx.preferences?.dislikes || []).map(normalizeStr).filter(Boolean);
-  if (!dislikes.length) return false;
-  const { names } = collectIngredientSignals(recipe, { resolver: ctx.resolver, byId: ctx.byId });
-  return dislikes.some(d => names.some(n => n.includes(d)));
-}
-
 /**
  * Note intrinsèque d'une recette (indépendante de la semaine) : combinaison pondérée
  * de la saison, du Nutri-Score, de l'affinité stock, de l'effort, de la simplicité,
- * de la difficulté et de la saison du type de plat, moins une pénalité d'aversion.
+ * de la difficulté et de la saison du type de plat.
  *
  * @param recipe - La recette à noter.
  * @param ctx - Contexte de scoring (`resolver`, `byId`, `month`, `stockSet`,
@@ -188,11 +180,9 @@ export function scoreRecipe(recipe: PlannerRecipe, ctx: PlannerContext = {}): nu
   const simple = simplicityScore(recipe);
   const difficulty = difficultyScore(recipe);
   const dishSeason = dishSeasonScore(recipe, ctx.month ?? currentMonth());
-  const dislike = hasDislike(recipe, ctx) ? 1 : 0;
   return w.season * season + w.health * health + w.stock * stock
     + w.effort * effort + (w.simple || 0) * simple + (w.difficulty || 0) * difficulty
-    + (w.dishSeason || 0) * dishSeason
-    - w.dislike * dislike;
+    + (w.dishSeason || 0) * dishSeason;
 }
 
 /**

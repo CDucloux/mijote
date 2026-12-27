@@ -774,6 +774,9 @@ html.light .recipe-search.recipe-search--filled {
   padding-right: 12px;
   color: var(--accent);
 }
+/* Sur téléphone, le critère seul suffit : le nombre de recettes doit tenir sur la ligne. */
+.sort-prefix { color: var(--text3); font-weight: 500; }
+@media (max-width: 480px) { .sort-prefix { display: none; } }
 /* La flèche garde son accent au survol : c'est l'état du tri, pas le survol. */
 @media (hover: hover) and (pointer: fine) {
   .sort-control .sort-dir:hover { color: var(--accent); }

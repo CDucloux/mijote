@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Icon, type IconName } from "../ui/Icon.jsx";
 import { SwipeableSheet } from "../ui/SwipeableSheet.jsx";
@@ -16,7 +16,8 @@ import "../../styles/new-recipe.css";
 //
 // Hiérarchie : le lien (cas le plus fréquent) est un champ prêt à coller, seul
 // élément en accent ; photo / texte / PDF tiennent sur une bande ; l'écriture
-// manuelle reste à un tap, en ligne discrète. Aucune carte empilée.
+// manuelle et l'import d'un fichier JSON (Cardamome+) restent à un tap, en lignes
+// discrètes. Aucune carte empilée.
 
 // Exemples qui défilent dans le champ lien : rappelle ce qu'on peut y coller.
 const LINK_HINTS = ["Colle le lien d'une recette", "marmiton.org/recettes/…", "un blog, une vidéo de chef…"];
@@ -26,6 +27,25 @@ const SOURCES: { icon: IconName; label: string; hint: string; path: string }[] =
   { icon: "paste", label: "Texte", hint: "mail, note", path: "/recipes/import-from-text" },
   { icon: "pdf", label: "PDF", hint: "fiche, livre", path: "/recipes/import-from-pdf" },
 ];
+
+interface SheetRowProps {
+  icon: IconName;
+  title: string;
+  hint: string;
+  /** Réservé à Cardamome+ : l'étiquette remplace la flèche. */
+  locked?: boolean;
+  onClick: () => void;
+}
+
+function SheetRow({ icon, title, hint, locked = false, onClick }: SheetRowProps) {
+  return (
+    <button type="button" className="nr-manual hover-neutral" onClick={onClick}>
+      <span className="nr-manual__ic"><Icon name={icon} size={17} color="var(--text2)" /></span>
+      <span className="nr-manual__txt"><b>{title}</b><small>{hint}</small></span>
+      {locked ? <PlusBadge /> : <span className="nr-manual__go"><Icon name="forward" size={15} color="currentColor" /></span>}
+    </button>
+  );
+}
 
 /**
  * Feuille de choix « Nouvelle recette » (import intelligent lien/photo/texte/pdf,
@@ -42,7 +62,8 @@ interface NewRecipeSheetProps {
 }
 
 export function NewRecipeSheet({ onClose, onManual }: NewRecipeSheetProps) {
-  const { isPlus } = useAppShell();
+  const { isPlus, notify, importRecipesJson } = useAppShell();
+  const fileInput = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
 
   const goManual = () => { onClose(); onManual(); };
@@ -52,6 +73,16 @@ export function NewRecipeSheet({ onClose, onManual }: NewRecipeSheetProps) {
   // « Coller » : même intention que le widget d'import, l'écran lien colle tout
   // seul le lien du presse-papiers (état `launcher`, cf. ImportPage).
   const pasteLink = () => { onClose(); navigate("/recipes/import-from-url", { state: { launcher: true } }); };
+
+  const importFiles = async (files: File[]) => {
+    if (!files.length) return;
+    onClose();
+    for (const file of files) {
+      const json = await file.text().catch(() => null);
+      if (json === null) notify(`Impossible de lire ${file.name}`, "error");
+      else await importRecipesJson(json);
+    }
+  };
 
   return (
     <SwipeableSheet onClose={onClose}>
@@ -86,11 +117,13 @@ export function NewRecipeSheet({ onClose, onManual }: NewRecipeSheetProps) {
           ))}
         </div>
 
-        <button type="button" className="nr-manual hover-neutral" onClick={goManual}>
-          <span className="nr-manual__ic"><Icon name="edit" size={17} color="var(--text2)" /></span>
-          <span className="nr-manual__txt"><b>Écrire la recette moi-même</b><small>Ingrédients et étapes, à la main</small></span>
-          <span className="nr-manual__go"><Icon name="forward" size={15} color="currentColor" /></span>
-        </button>
+        <div className="nr-rows">
+          <SheetRow icon="edit" title="Écrire la recette moi-même" hint="Ingrédients et étapes, à la main" onClick={goManual} />
+          <SheetRow icon="import" title="Importer un fichier JSON" hint="Une ou plusieurs recettes, sans crédit" locked={!isPlus}
+            onClick={isPlus ? () => fileInput.current?.click() : () => goImport("/plan")} />
+          <input ref={fileInput} type="file" accept="application/json,.json" multiple hidden
+            onChange={e => { void importFiles(Array.from(e.target.files ?? [])); }} />
+        </div>
       </div>
     </SwipeableSheet>
   );

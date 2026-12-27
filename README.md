@@ -9,7 +9,7 @@ toujours avec vous.
 
 <br />
 
-![Version](https://img.shields.io/badge/version-4.94.1-6e9a3f?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-4.95.0-6e9a3f?style=for-the-badge)
 ![License](https://img.shields.io/badge/licence-propri%C3%A9taire-8fba7a?style=for-the-badge)
 ![PWA](https://img.shields.io/badge/PWA-installable-5b9cf6?style=for-the-badge)
 ![CI](https://img.shields.io/badge/CI-GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
@@ -178,9 +178,10 @@ toujours avec vous.
   « Import intelligent » (photo, lien copié collé tout seul, texte ou PDF).
 - 🖨️ **Export** : impression PDF propre (texte sélectionnable, étapes non
   coupées, badges vegan / cuisine (drapeau compris) / difficulté, chef sous le
-  titre, pied de page signé de la gousse) et JSON (import / export).
-- 👤 **Profil** : nom d'affichage, heatmap d'activité cuisine façon GitHub, et
-  zone de danger (purge ciblée, **suppression de compte** RGPD).
+  titre, pied de page signé de la gousse) et JSON (export ; import
+  réservé à Cardamome+, depuis « Nouvelle recette »).
+- 👤 **Profil** : nom d'affichage, chiffres d'activité cuisine, régime et
+  allergènes, et zone de danger (purge ciblée, **suppression de compte** RGPD).
 - 📜 **Informations légales** : mentions légales, confidentialité, CGU, CGV
   (abonnement Cardamome+) et cookies (Markdown), présentées en sommaire avec
   temps de lecture, consultables même déconnecté.
