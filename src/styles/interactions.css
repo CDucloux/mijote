@@ -162,3 +162,19 @@ html.light, .light {
 }
 /* Parité clavier : le focus visible reçoit le même voile que le survol. */
 :focus-visible { --veil-on: 1; }
+
+/* ── Appui sans saut ──────────────────────────────────────────────────────────
+   Tout ce qui rétrécit sous le doigt garde son calque GPU EN PERMANENCE. Créé au
+   seul moment de l'appui, ce calque recale le texte sur la grille de pixels, puis le
+   rend à sa position d'origine en disparaissant : d'où un saut en fin d'animation.
+   `will-change` (et non `translateZ(0)`) évite aussi que le texte soit redessiné à
+   l'échelle réduite pendant un appui long.
+   Un nouveau `:active { transform: scale(…) }` s'inscrit ici.
+   Garde-fou : src/lib/ui/__tests__/pressRules.test.ts. */
+:where(
+  .btn, .btn-pill, .pressable, .tap, .tap-soft, .tap-stepper,
+  .recipe-card, .notebook-card, .discover-card,
+  .timer-btn, .cook-timers-toggle, .cook-timer-chip, .editor-add, .onb-cta,
+  .action-dock-btn, .mp-add-btn, .mp-remove-btn, .fav-heart, .time-stepper__btn,
+  .imp-cta, .lp-cta, .load-more, .svc-g__bar
+) { will-change: transform; }

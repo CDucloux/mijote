@@ -4946,10 +4946,7 @@ html.light .sheet-sticky-head::after {
    globale (opacity 0.62) là où elle est appliquée : une chute d'opacité
    délave les surfaces colorées (pills accent) et se lit comme un bug. */
 .tap {
-  /* translateZ(0) : promeut l'élément sur son propre calque GPU de façon
-     PERMANENTE. Le scale d'appui garde ce translateZ (voir :active) : le calque
-     n'est jamais détruit, donc le texte n'est pas re-rasterisé au retour à
-     scale(1) → plus de micro-décalage en fin d'animation. */
+  /* Calque GPU permanent : voir « Appui sans saut » (interactions.css). */
   transform: translateZ(0);
   backface-visibility: hidden;
   transition:
