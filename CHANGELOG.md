@@ -1,5 +1,12 @@
 # Changelog – Cardamome
 
+## v4.95.1 – Cardamome · Des gestes plus nets
+
+### Interface
+- **Appui sur un bouton** : le texte ne saute plus à la fin de l'animation. Tout élément qui rétrécit sous le doigt garde un calque graphique permanent, et un test contrôle toutes les feuilles de style.
+- **Écran de chargement** : la pointe de la gousse n'est plus coupée quand elle pulse.
+- **Tirer pour actualiser** : un arc simple, sans pointe de flèche.
+
 ## v4.95.0 – Cardamome · Un profil plus léger
 
 ### Import JSON
