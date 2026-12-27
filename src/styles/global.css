@@ -5024,8 +5024,20 @@ html.light .sheet-sticky-head::after {
 @keyframes rippleInk {
   to { transform: scale(1); opacity: 0; }
 }
+@keyframes rippleFade {
+  to { opacity: 0; }
+}
+/* Animations réduites (réglage du téléphone) : l'onde devient une teinte qui
+   s'efface sur place, jamais rien du tout, sinon seul le rétrécissement resterait.
+   L'animation est aussi ce qui retire l'encre du DOM (`animationend`, ripple.ts). */
 @media (prefers-reduced-motion: reduce) {
-  .ripple-ink { animation: none; display: none; }
+  .ripple-ink { border-radius: 0; transform: none; animation: rippleFade 0.5s ease-out forwards; }
+  .btn:active,
+  .recipe-card:active,
+  .notebook-card:active,
+  .discover-card:active,
+  .pressable:active,
+  .tap:active { transform: none !important; }
 }
 
 /* Opt-in générique de l'onde tactile (délégation globale, cf. installGlobalRipple) :

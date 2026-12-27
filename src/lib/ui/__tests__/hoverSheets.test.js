@@ -55,4 +55,14 @@ describe("feuilles de l'app", () => {
     expect(rules.filter((r) => /:active/.test(r.selector) && /scale/.test(r.body)).length).toBeGreaterThan(10);
     expect(auditPressRules(rules).map((v) => `${v.line} ${v.kind} ${v.selector}`)).toEqual([]);
   });
+
+  // Masquée en animations réduites, l'onde laissait le rétrécissement comme seul retour,
+  // et son encre restait dans le DOM faute d'`animationend`.
+  it("l'onde tactile reste visible et animée quand les animations sont réduites", () => {
+    const inks = sheets.flatMap(([, css]) => parseCssRules(css)).filter((r) => selectorMembers(r.selector).includes(".ripple-ink"));
+    const reduced = inks.filter((r) => r.atRules.some((at) => at.includes("prefers-reduced-motion")));
+    expect(reduced).toHaveLength(1);
+    expect(reduced[0].body).toContain("animation: rippleFade");
+    expect(inks.filter((r) => /display:\s*none|animation:\s*none/.test(r.body))).toEqual([]);
+  });
 });
