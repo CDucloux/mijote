@@ -1,5 +1,5 @@
 /**
- * Garde-fou du retour d'appui (cf. « Appui sans saut » dans `src/styles/interactions.css`).
+ * Garde-fou du retour d'appui (cf. « Appui sans saut » dans `src/styles/global.css`).
  *
  * Un élément qui rétrécit sous le doigt est dessiné sur un calque à part, où son texte
  * se cale sur la grille de pixels. Si ce calque n'existe que pendant l'animation, le

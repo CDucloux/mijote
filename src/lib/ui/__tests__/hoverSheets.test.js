@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { auditHoverRules, parseCssRules, selectorMembers } from "../hoverRules.js";
+import { auditPressRules } from "../pressRules.js";
 
 // Lecture disque (et non `import.meta.glob` + `?raw`) : Vitest vide le contenu des
 // CSS par défaut, ce qui ferait passer ces contrôles à vide.
@@ -46,5 +47,12 @@ describe("feuilles de l'app", () => {
       .filter((value) => !value.split(/[\s,()]+/).some((word) => keyframes.has(word)));
     expect(keyframes.size).toBeGreaterThan(10);
     expect(nameless).toEqual([]);
+  });
+
+  // Un bouton qui rétrécit sans calque permanent voit son texte sauter en fin d'animation.
+  it("aucun texte ne saute quand on presse un bouton", () => {
+    const rules = sheets.flatMap(([, css]) => parseCssRules(css));
+    expect(rules.filter((r) => /:active/.test(r.selector) && /scale/.test(r.body)).length).toBeGreaterThan(10);
+    expect(auditPressRules(rules).map((v) => `${v.line} ${v.kind} ${v.selector}`)).toEqual([]);
   });
 });

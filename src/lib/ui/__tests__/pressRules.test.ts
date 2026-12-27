@@ -1,6 +1,4 @@
 import { describe, it, expect } from "vitest";
-import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
 import { parseCssRules } from "../hoverRules.js";
 import { auditPressRules } from "../pressRules.js";
 
@@ -33,17 +31,5 @@ describe("auditPressRules", () => {
   it("teinte à l'appui, icône d'un parent pressé, feuille vide → rien à signaler", () => {
     expect(kinds(".a:active { background: red; }\n.a:active svg { transform: scale(1.1); }")).toEqual([]);
     expect(kinds("")).toEqual([]);
-  });
-});
-
-describe("feuilles de l'app", () => {
-  // Lecture disque : Vitest vide le contenu des CSS importées.
-  const dir = join(process.cwd(), "src/styles");
-  const rules = readdirSync(dir).filter(file => file.endsWith(".css"))
-    .flatMap(file => parseCssRules(readFileSync(join(dir, file), "utf8")).map(rule => ({ ...rule, file })));
-
-  it("aucun texte ne saute quand on presse un bouton", () => {
-    expect(rules.filter(rule => /:active/.test(rule.selector) && /scale/.test(rule.body)).length).toBeGreaterThan(10);
-    expect(auditPressRules(rules).map(v => `${rules.find(rule => rule.line === v.line && rule.selector.includes(v.selector))?.file}:${v.line} ${v.kind} ${v.selector}`)).toEqual([]);
   });
 });
