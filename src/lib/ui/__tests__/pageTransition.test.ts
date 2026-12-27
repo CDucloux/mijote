@@ -3,7 +3,8 @@ import { createElement, StrictMode, type ReactElement } from "react";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TabStage } from "@/components/layout/TabStage.jsx";
-import { slideOut, tabSlideDirection } from "@/lib/ui/tabSlide.js";
+import { PageStage } from "@/components/ui/PageStage.jsx";
+import { playLeavingPage, stepTurnDirection, tabSlideDirection } from "@/lib/ui/pageTransition.js";
 
 const ORDER = ["home", "recipes", "stock"];
 
@@ -21,14 +22,23 @@ describe("tabSlideDirection", () => {
   });
 });
 
-describe("slideOut", () => {
+describe("stepTurnDirection", () => {
+  it("tourne vers la suite, revient en arrière, reste immobile sinon", () => {
+    expect(stepTurnDirection(0, 1)).toBe("forward");
+    expect(stepTurnDirection(4, 1)).toBe("backward");
+    expect(stepTurnDirection(null, 3)).toBeNull();
+    expect(stepTurnDirection(2, 2)).toBeNull();
+  });
+});
+
+describe("playLeavingPage", () => {
   afterEach(() => { vi.useRealTimers(); });
 
   it("remplace la sortie en cours et se retire même sans animationend", () => {
     vi.useFakeTimers();
     const stage = document.createElement("div");
-    slideOut(stage, { node: document.createElement("p"), scrolls: [] }, "forward");
-    slideOut(stage, { node: document.createElement("section"), scrolls: [] }, "backward");
+    playLeavingPage(stage, { node: document.createElement("p"), scrolls: [] }, "forward", "tab");
+    playLeavingPage(stage, { node: document.createElement("section"), scrolls: [] }, "backward", "tab");
     expect(Array.from(stage.children, child => child.tagName)).toEqual(["SECTION"]);
     vi.runAllTimers();
     expect(stage.children).toHaveLength(0);
@@ -68,5 +78,31 @@ describe("TabStage", () => {
     view.rerender(stage("profile"));
     expect(view.container.querySelector(".tab-ghost")).toBeNull();
     expect(view.container.querySelector(".page-enter")?.textContent).toBe("profile");
+  });
+});
+
+describe("PageStage entre deux étapes", () => {
+  afterEach(cleanup);
+  const step = (index: number): ReactElement =>
+    createElement(PageStage<number>, { pageKey: index, transition: "step", directionOf: stepTurnDirection, children: createElement("div", { "data-testid": "page" }, `Étape ${index}`) });
+
+  it("tourne la page quittée, défilée là où on la lisait, et ouvre la suivante en haut", () => {
+    const view = render(step(1));
+    expect(view.container.querySelector("[class*=step-]")).toBeNull();
+    view.getByTestId("page").scrollTop = 90;
+    view.rerender(step(2));
+
+    const ghost = view.container.querySelector<HTMLElement>(".step-ghost--forward");
+    expect(ghost?.textContent).toBe("Étape 1");
+    expect(ghost?.firstElementChild?.scrollTop).toBe(90);
+    const page = view.container.querySelector(".step-page--forward");
+    expect(page?.textContent).toBe("Étape 2");
+    expect(page?.firstElementChild?.scrollTop).toBe(0);
+    if (ghost) fireEvent.animationEnd(ghost);
+    expect(view.container.querySelector(".step-ghost")).toBeNull();
+
+    view.rerender(step(1));
+    expect(view.container.querySelector(".step-ghost--backward")?.textContent).toBe("Étape 2");
+    expect(view.container.querySelector(".step-page--backward")?.textContent).toBe("Étape 1");
   });
 });

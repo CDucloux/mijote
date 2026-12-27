@@ -24,6 +24,8 @@ import { useWakeLock } from "../hooks/useWakeLock.js";
 import { useStepGestures } from "../hooks/useStepGestures.js";
 import { CookTimersStack } from "../components/cookMode/CookTimersStack.jsx";
 import { CookDoneScreen } from "../components/cookMode/CookDoneScreen.jsx";
+import { PageStage } from "../components/ui/PageStage.jsx";
+import { stepTurnDirection } from "@/lib/ui/pageTransition.js";
 import { CookContent } from "../components/cookMode/CookContent.jsx";
 import { CookSidebar } from "../components/cookMode/CookSidebar.jsx";
 import { CookBottomNav } from "../components/cookMode/CookBottomNav.jsx";
@@ -117,7 +119,6 @@ function CookModeInner({ recipe, mult, ingredientDB, utensilDB, categories = DEF
   // Itération de fin de cuisson : alimente le carnet d'itérations depuis l'écran final.
   const [iterOpen, setIterOpen] = useState(false);
   const [voiceHelpOpen, setVoiceHelpOpen] = useState(false);
-  const [navDir, setNavDir] = useState(1); // sens de navigation (animation d'étape)
   const canIterate = !isNested && !!onUpdateRecipe;
   const saveIteration = (rating: number | null, notes: string) => {
     if (!onUpdateRecipe) return;
@@ -226,13 +227,10 @@ function CookModeInner({ recipe, mult, ingredientDB, utensilDB, categories = DEF
     .filter(({ comp }) => (comp.steps?.length ?? 0) > 0)
     .every(({ comp }) => doneComponents.has(comp.id));
 
-  // Navigation entre pages, en mémorisant le sens pour l'animation d'expansion :
-  // en avant le contenu monte depuis le bas, en arrière il descend depuis le haut.
   const goTo = (idx: number) => {
     const next = Math.max(0, Math.min(totalSteps - 1, idx));
     if (next === stepIdx) return;
     if (isBases && next > stepIdx && !allComponentsDone) return; // bases à finir avant d'avancer
-    setNavDir(next >= stepIdx ? 1 : -1);
     setStepIdx(next);
   };
   // À deux, quitter une étape vers l'avant la marque faite pour les deux.
@@ -410,10 +408,10 @@ function CookModeInner({ recipe, mult, ingredientDB, utensilDB, categories = DEF
           {/* Desktop sidebar */}
           <CookSidebar pages={pages} stepIdx={stepIdx} onGoTo={goTo} others={together.others} />
 
-          {/* Step content */}
-          <div ref={stepScrollRef} style={{ flex: 1, overflowY: "auto", padding: "24px 20px" }}>
-            <div ref={stepElasticRef} style={{ maxWidth: 640, margin: "0 auto" }}>
-              <div key={stepIdx} className={navDir >= 0 ? "cook-step-rise" : "cook-step-drop"}>
+          {/* Step content : une page de livre par étape, qui se tourne à chaque changement */}
+          <PageStage pageKey={stepIdx} transition="step" directionOf={stepTurnDirection} stageClass="step-stage">
+            <div ref={stepScrollRef} style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "24px 20px" }}>
+              <div ref={stepElasticRef} style={{ maxWidth: 640, margin: "0 auto" }}>
                 <CookContent
                   isOverview={isOverview} isBases={isBases} step={step} realIdx={realIdx} stepIdx={stepIdx}
                   overviewIngs={overviewIngs} overviewUts={overviewUts} overviewIngGroups={overviewIngGroups} postesDecoupe={postesDecoupe}
@@ -428,7 +426,7 @@ function CookModeInner({ recipe, mult, ingredientDB, utensilDB, categories = DEF
                 />
               </div>
             </div>
-          </div>
+          </PageStage>
         </div>
 
         {/* Minuteurs actifs : pile repliable ancrée à droite, au-dessus de la nav. */}

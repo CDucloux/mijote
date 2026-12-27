@@ -7,6 +7,8 @@ const P = "#efc76a", P2 = "#f7dc95", PD = "#cf9f42";
 const ear = (c, { beard = 0, len = 44 } = {}) => S(`M0 0V-${len - 8}`, dk(c, 0.15), 1.900) + (beard ? S([-14, -9, -4, 4, 9, 14].map(x => `M${x / 4} -${len - 12}L${x} -${len + 12}`).join(""), lt(c, 0.2), 1) : "")
   + [0, 1, 2, 3, 4].map(k => [-1, 1].map(m => at(m * 2.500, -(len - 34) - k * 6.500, m * 32, 1, F("M0 1C-4-2-4-8 0-11C4-8 4-2 0 1Z", m < 0 ? c : dk(c, 0.14)))).join("")).join("") + at(0, -(len - 2), 0, 1, F("M0 1C-4-2-4-8 0-11C4-8 4-2 0 1Z", c));
 const behind = (c, o) => at(47, 48, 16, 0.92, ear(c, o));
+/** Châtaigne : coque brune luisante, pointe et base claire. */
+const chestnut = B("M0-17C2-13 5-12 9-10C17-6 18 4 14 10C9 16-9 16-14 10C-18 4-17-6-9-10C-5-12-2-13 0-17Z", "#7a3f22", { dx: -5, i: F("M-18 8C-8 3 8 3 18 8V18H-18Z", "#d2ab7c") + S("M4-11C9-6 10-1 9 4", "#582a15", 1.200), hl: [-7, -4, 1.800, 4, 28] });
 const rice = (c, o, b) => bowl(c, { step: 5.500, ...o }, { b });
 /** Nid de pâtes longues : boucles concentriques. */
 const nest = (w, c = P) => { const loops = "M8 36C8 22 20 14 33 14S57 22 57 34S46 54 32 54S8 48 8 36M16 37C15 27 23 21 33 21S49 27 49 35S42 47 32 47S17 45 16 37M24 36C24 30 28 28 33 28S41 31 41 35S37 40 32 40S24 40 24 36M12 46C6 50 8 56 16 57M50 48C56 50 58 56 50 58"; return E(33, 37, 26, 21, dk(c, 0.42)) + S(loops, dk(c, 0.25), w + 1.800, 'transform="translate(.8 1.200)"') + S(loops, c, w) + S("M14 28C18 20 26 16 34 16M20 33C22 27 27 24 33 24", lt(c, 0.5), w * 0.3); };
@@ -46,6 +48,7 @@ export const grainArt = {
   "Crozets": () => pile(F("M-7-4L3-7L9-1L-1 3Z", "#c9a576") + F("M-7-4L-1 3V8L-7 1Z", "#a88356") + F("M-1 3L9-1V4L-1 8Z", "#8f6c42") + dots([[0, -3], [3, -2], [-3, -4]], 0.700, "#7d5c36"), [[16, 18, 0], [34, 13, 20], [52, 22, -12], [24, 32, 24], [43, 34, 0], [14, 45, -16], [33, 50, 8], [51, 48, 24]], 1.050),
   "Farfalle": () => pile(farfalle, [[21, 18, -18], [43, 32, 22], [21, 48, -8]], 1.050),
   "Farine de blé": () => bowl("#fffaf0", "powder", { back: behind("#dba63f"), s: "#b99d6c" }),
+  "Farine de châtaigne": () => bowl("#e6d0ae", "powder", { back: at(45, 17, 16, 0.92, chestnut) + at(20, 19, -20, 0.72, chestnut), s: "#a07c52" }),
   "Fécule de maïs": () => bowl("#ffffff", "powder", { b: BOWL.bleu, s: "#a9b4b8", back: at(49, 24, 24, 0.6, B("M0-24C-9-22-11-6-9 8C-8 16-4 20 0 20S8 16 9 8C11-6 9-22 0-24Z", "#f3c23a", { dx: -4, i: dots([[-6, -10], [0, -10], [6, -10], [-6, -3], [0, -3], [6, -3], [-6, 4], [0, 4], [6, 4], [0, -17]], 2, "#ffdc6b") })) }),
   "Flocon d'avoine": () => bowl("#ecd7ae", { step: 7, w: 4.700, len: 2.600, alt: "#f8ead0", s: "#b98f58" }),
   "Fusilli": () => pile(fusillo, [[24, 16, -20], [41, 33, 18], [22, 49, -10]], 1.080),
