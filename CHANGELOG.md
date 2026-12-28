@@ -1,5 +1,16 @@
 # Changelog – Cardamome
 
+## v4.95.5 – Cardamome · Chaque ingrédient a son dessin
+
+### Ingrédients
+- **24 nouvelles fiches dessinées** : lasagne, bucatini, ziti, riz carnaroli, bouquet garni, citron confit, sumac, vergeoise, cuisse de canard confit, bœuf à braiser… La base passe à 371 ingrédients.
+- **« Bœuf » reconnu avec sa ligature** : « Bœuf haché » retrouve sa fiche, son dessin et ses valeurs nutritionnelles.
+- **Alias ajoutés** pour les noms courants des recettes : passata, blancs de poulet, céleri, girofle moulue, muscade…
+
+### Régimes
+- **Sans gluten** : les farines de châtaigne, de riz ou de noisette ne font plus écarter une recette ; les pâtes nommées (spaghetti, penne…), le couscous, la bière et la sauce soja sont désormais détectés.
+- **Sans œuf et vegan** : le biscuit à la cuillère est pris en compte.
+
 ## v4.95.4 – Cardamome · Des courses qui se synchronisent
 
 ### Courses
