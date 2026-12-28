@@ -374,22 +374,26 @@ export function sortPostesByStep(
 }
 
 /**
- * Libellé de check-list d'un poste : geste impératif, calibre entre parenthèses, puis
- * la quantité et le légume accordés (« Ciseler : 3 oignons », « Râper : 200 g carotte »).
+ * Sépare le geste de ce qu'on découpe, pour qu'un écran étroit les empile au lieu de
+ * tronquer la fin. Les quantités à la pièce s'écrivent en fraction (« ½ », jamais « 0.5 »).
+ *
+ * @param poste - Le poste de découpe.
+ * @returns Le geste et son calibre (« Tailler en dés (fin) »), l'aliment et sa quantité (« ½ poivron rouge »).
+ */
+export function posteLabelParts(poste: PosteDecoupe): { gesture: string; item: string } {
+  const gesture = FORME_LABEL[poste.forme] + (poste.calibre ? ` (${poste.calibre})` : "");
+  if (poste.amount == null) return { gesture, item: poste.name };
+  const name = poste.unit ? poste.name : pluralizeName(poste.amount, poste.name);
+  return { gesture, item: `${fmtQtyUnit(poste.amount, poste.unit)} ${name}` };
+}
+
+/**
+ * Libellé d'un poste en une phrase (« Ciseler : 3 oignons »), pour la lecture vocale.
  *
  * @param poste - Le poste de découpe.
  * @returns Le libellé prêt à afficher.
  */
 export function posteLabel(poste: PosteDecoupe): string {
-  const geste = FORME_LABEL[poste.forme];
-  const cal = poste.calibre ? ` (${poste.calibre})` : "";
-  let quoi: string;
-  if (poste.amount != null) {
-    quoi = poste.unit
-      ? `${fmtQtyUnit(poste.amount, poste.unit)} ${poste.name}`
-      : `${poste.amount} ${pluralizeName(poste.amount, poste.name)}`;
-  } else {
-    quoi = poste.name;
-  }
-  return `${geste}${cal} : ${quoi}`;
+  const { gesture, item } = posteLabelParts(poste);
+  return `${gesture} : ${item}`;
 }

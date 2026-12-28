@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
 import {
-  parseCut, buildPostesDecoupe, findDecoupeStepIndex, posteLabel, sortPostesByStep, formeInText, mentionsCutGesture,
+  parseCut, buildPostesDecoupe, findDecoupeStepIndex, posteLabel, posteLabelParts, sortPostesByStep, formeInText, mentionsCutGesture,
 } from "@/lib/recipes/decoupe.js";
+import type { PosteDecoupe } from "@/lib/recipes/decoupe.js";
 import type { IngredientLine, Step } from "@/lib/types.js";
 
 const ing = (over: Partial<IngredientLine> = {}): IngredientLine => ({
@@ -95,6 +96,24 @@ describe("findDecoupeStepIndex", () => {
     expect(findDecoupeStepIndex(p, [ing({ id: "c", name: "carotte", cut: { forme: "rape" } })], [
       step({ text: "Préchauffer le four." }),
     ])).toBe(-1);
+  });
+});
+
+describe("posteLabelParts", () => {
+  const poste = (over: Partial<PosteDecoupe>): PosteDecoupe => ({ key: "k", forme: "des", calibre: null, name: "poivron rouge", amount: 0.5, unit: "", ingredientIds: [], technique: null, ...over });
+
+  it("sépare le geste de l'aliment et écrit les demis en fraction", () => {
+    expect(posteLabelParts(poste({}))).toEqual({ gesture: "Tailler en dés", item: "½ poivron rouge" });
+    expect(posteLabel(poste({}))).toBe("Tailler en dés : ½ poivron rouge");
+  });
+
+  it("accorde les quantités mixtes et garde le décimal des mesures métriques", () => {
+    expect(posteLabelParts(poste({ amount: 2.5, name: "oignon" })).item).toBe("2 ½ oignons");
+    expect(posteLabelParts(poste({ amount: 0.5, unit: "kg", name: "tomate" })).item).toBe("0,5kg tomate");
+  });
+
+  it("reste lisible sans quantité, avec le calibre côté geste", () => {
+    expect(posteLabelParts(poste({ amount: null, calibre: "fin" }))).toEqual({ gesture: "Tailler en dés (fin)", item: "poivron rouge" });
   });
 });
 

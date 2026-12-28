@@ -7,7 +7,7 @@ import { ConvertBadge } from "../ingredient/QuantityConvertSheet.jsx";
 import { ToggleSwitch } from "./ToggleSwitch.jsx";
 import { CookStepView } from "./CookStepView.jsx";
 import { capitalize, fmtQtyUnit } from "@/lib/format.js";
-import { posteLabel } from "@/lib/recipes/decoupe.js";
+import { posteLabelParts } from "@/lib/recipes/decoupe.js";
 import type { IngredientLine, Recipe, Step, UsagePrecaution, Utensil, UtensilDbItem } from "@/lib/types.js";
 import type { IngredientGroup, PendingComponent } from "@/lib/cookSession/misEnPlace.js";
 import type { PosteDecoupe } from "@/lib/recipes/decoupe.js";
@@ -131,10 +131,11 @@ export function CookContent(props: CookContentProps) {
     );
   };
 
-  // Rendu d'un poste de découpe COCHABLE : geste impératif + quantité (« Émincer :
-  // 3 oignons »), même rangée cliquable que les ingrédients.
+  // Rendu d'un poste de découpe COCHABLE : le geste, puis la quantité dessous (rien
+  // n'est tronqué sur mobile), même rangée cliquable que les ingrédients.
   const renderPosteRow = (poste: PosteDecoupe) => {
     const done = checkedCutKeys.has(poste.key);
+    const { gesture, item } = posteLabelParts(poste);
     const toggle = () => toggleCutChecked(poste.key);
     // Image de l'ingrédient concerné, comme dans la mise en place « Ingrédients » :
     // dbId résolu depuis la première ligne du groupe (repli sur le nom du poste).
@@ -155,12 +156,13 @@ export function CookContent(props: CookContentProps) {
         <span style={{ flexShrink: 0, display: "inline-flex", opacity: done ? 0.5 : 1, transition: "opacity 0.15s" }}>
           <IngImage src={imgSrc} alt={poste.name} size={42} />
         </span>
-        {/* Barré progressif identique aux ingrédients (cohérence avec la page Courses). */}
-        <span style={{ flex: 1, minWidth: 0, display: "flex" }}>
-          <span style={{ position: "relative", display: "inline-block", maxWidth: "100%" }}>
-            <span style={{ display: "block", fontSize: 14, color: "var(--text)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", opacity: done ? 0.55 : 1, transition: "opacity 0.28s ease" }}>{posteLabel(poste)}</span>
-            <span style={{ position: "absolute", left: 0, top: "50%", transform: "translateY(-50%)", height: 1.5, background: "var(--text3)", width: done ? "100%" : "0%", transition: "width 0.28s ease" }} />
+        {/* Barré progressif sur le geste, comme les ingrédients ; la quantité s'estompe avec lui. */}
+        <span style={{ flex: 1, minWidth: 0, lineHeight: 1.35, opacity: done ? 0.55 : 1, transition: "opacity 0.28s ease" }}>
+          <span style={{ position: "relative", display: "inline-block", maxWidth: "100%", fontSize: 14, fontWeight: 600, color: "var(--text)" }}>
+            {gesture}
+            <span aria-hidden="true" style={{ position: "absolute", left: 0, top: "50%", transform: "translateY(-50%)", height: 1.5, background: "var(--text3)", width: done ? "100%" : "0%", transition: "width 0.28s ease" }} />
           </span>
+          <span style={{ display: "block", fontSize: 13, color: "var(--text2)", overflowWrap: "anywhere" }}>{item}</span>
         </span>
         {srcStepIdx >= 0 && (
           <button type="button" title="Voir l'étape d'origine de cette découpe"
