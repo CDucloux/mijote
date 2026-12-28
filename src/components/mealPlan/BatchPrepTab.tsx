@@ -16,7 +16,7 @@ interface BatchPrepTabProps {
 /** Une ligne de la découpe groupée : case, vignette, quantité, geste, recettes, gain. */
 function PrepRow({ item, geste, checked, onToggle }: { item: PrepItem; geste: string | null; checked: boolean; onToggle: () => void }) {
   const gain = prepGain(item);
-  const qty = item.unit ? fmtQtyUnit(item.amount, item.unit) : `${item.amount}`;
+  const qty = fmtQtyUnit(item.amount, item.unit);
   return (
     <button type="button" className={`bt-prep${checked ? " is-done" : ""}`} aria-pressed={checked} onClick={onToggle}>
       <span className="bt-check">{checked && <Icon name="check" size={12} color="#fff" />}</span>

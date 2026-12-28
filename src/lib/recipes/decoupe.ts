@@ -14,7 +14,7 @@
  */
 
 import type { Calibre, Cut, FormeDecoupe, IngredientLine, Step } from "@/lib/types.js";
-import { fmtQtyUnit, pluralizeName } from "@/lib/format.js";
+import { ingredientPhrase } from "@/lib/food/ingredientPhrase.js";
 import { normalizeStr } from "@/lib/food/parseIngredient.js";
 import { normTech, type TechniqueEntry, type TechniqueIndex } from "@/lib/recipes/techniques.js";
 
@@ -374,22 +374,24 @@ export function sortPostesByStep(
 }
 
 /**
- * Libellé de check-list d'un poste : geste impératif, calibre entre parenthèses, puis
- * la quantité et le légume accordés (« Ciseler : 3 oignons », « Râper : 200 g carotte »).
+ * Sépare le geste de ce qu'on découpe, pour qu'un écran étroit les empile au lieu de
+ * tronquer la fin. Les quantités à la pièce s'écrivent en fraction (« ½ », jamais « 0.5 »).
+ *
+ * @param poste - Le poste de découpe.
+ * @returns Le geste et son calibre (« Tailler en dés (fin) »), l'aliment et sa quantité (« ½ poivron rouge »).
+ */
+export function posteLabelParts(poste: PosteDecoupe): { gesture: string; item: string } {
+  const gesture = FORME_LABEL[poste.forme] + (poste.calibre ? ` (${poste.calibre})` : "");
+  return { gesture, item: ingredientPhrase(poste.amount, poste.unit, poste.name) };
+}
+
+/**
+ * Libellé d'un poste en une phrase (« Ciseler : 3 oignons »), pour la lecture vocale.
  *
  * @param poste - Le poste de découpe.
  * @returns Le libellé prêt à afficher.
  */
 export function posteLabel(poste: PosteDecoupe): string {
-  const geste = FORME_LABEL[poste.forme];
-  const cal = poste.calibre ? ` (${poste.calibre})` : "";
-  let quoi: string;
-  if (poste.amount != null) {
-    quoi = poste.unit
-      ? `${fmtQtyUnit(poste.amount, poste.unit)} ${poste.name}`
-      : `${poste.amount} ${pluralizeName(poste.amount, poste.name)}`;
-  } else {
-    quoi = poste.name;
-  }
-  return `${geste}${cal} : ${quoi}`;
+  const { gesture, item } = posteLabelParts(poste);
+  return `${gesture} : ${item}`;
 }

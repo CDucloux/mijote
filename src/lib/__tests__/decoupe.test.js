@@ -202,7 +202,7 @@ describe("posteLabel", () => {
   });
 
   it("garde le nom au singulier avec une unité de masse", () => {
-    expect(posteLabel(poste({ forme: "rape", name: "carotte", amount: 200, unit: "g" }))).toBe("Râper : 200g carotte");
+    expect(posteLabel(poste({ forme: "rape", name: "carotte", amount: 200, unit: "g" }))).toBe("Râper : 200g de carottes");
   });
 
   it("mentionne le calibre entre parenthèses", () => {

@@ -147,23 +147,38 @@ function pluralWord(w: string): string {
   return w + "s";
 }
 
+/** Mots qui ouvrent un complément : après eux, plus rien ne s'accorde (« pommes de terre »). */
+const COMPLEMENT = /^(de|du|des|à|au|aux|en|et|pour|sans|avec|d['’].*|l['’].*)$/i;
+
+/** Adjectifs d'aliments à accorder avec le nom ; participes en -é/-ée compris. */
+const AGREEING = /^(jaune|rouge|verte?|noire?|blanc|blanche|rose|brune?|violett?e?|grise?|sec|sèche|doux|douce|grelot|frais|fraîche|confite?|cuite?|crue?|mûre?|entier|entière|moyen|moyenne|nouveau|nouvelle|\p{L}+ée?)$/iu;
+
+/** Adjectifs placés avant le nom : le nom qui les suit s'accorde aussi (« petits oignons »). */
+const LEADING = /^(petite?|gros|grosse|jeune|beau|belle|grande?)$/i;
+
 /**
  * Accorde un NOM d'ingrédient au pluriel selon la quantité (règle française :
- * pluriel dès |amount| ≥ 2). Seul le mot de tête porte l'accord (« pomme de terre »
- * → « pommes de terre », « blanc de poulet » → « blancs de poulet »). Le stockage
- * reste au singulier canonique ; c'est l'AFFICHAGE qui accorde. À n'appliquer qu'aux
- * ingrédients COMPTABLES (sans unité) : « 800 g tomate » reste au singulier.
+ * pluriel dès |amount| ≥ 2). S'accordent le nom et ses adjectifs connus (« oignon
+ * jaune » → « oignons jaunes ») ; les compléments restent invariables (« pomme de
+ * terre » → « pommes de terre »), de même que tout mot inconnu (« butternut »). Le
+ * stockage reste au singulier canonique ; c'est l'AFFICHAGE qui accorde. Une quantité
+ * AVEC unité relève de `ingredientPhrase`.
  *
  * @param amount - La quantité (accord dès |amount| ≥ 2).
  * @param name - Le nom d'ingrédient au singulier.
- * @returns Le nom accordé (seul le mot de tête change).
+ * @returns Le nom accordé.
  */
 export function pluralizeName(amount: NumLike, name: string | null | undefined): string {
   const s = (name || "").toString();
   if (!s) return "";
   const n = Number(amount);
   if (!Number.isFinite(n) || Math.abs(n) < 2) return s;
-  return s.replace(/^\S+/, pluralWord);
+  const words = s.split(" ");
+  const end = words.findIndex(word => COMPLEMENT.test(word));
+  return words.map((word, i) => {
+    if (end >= 0 && i >= end) return word;
+    return i === 0 || LEADING.test(words[i - 1]) || AGREEING.test(word) ? pluralWord(word) : word;
+  }).join(" ");
 }
 
 /**
