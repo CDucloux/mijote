@@ -1,5 +1,15 @@
 # Changelog – Cardamome
 
+## v4.95.7 – Cardamome · Labneh, mirin et châtaignes
+
+### Ingrédients
+- **9 nouvelles fiches dessinées** : labneh, mirin, vin de Shaoxing, châtaigne, crème de coco, sirop de datte, graines de carvi, poivre blanc et graisse d'oie. La base passe à 393 ingrédients.
+- **Alias ajoutés** : oignon vert, raisin rouge, noir ou blanc, mezze maniche.
+
+### Régimes
+- **Sans lactose** : les laits, crèmes et beurres végétaux (coco, amande, soja, cacahuète…) et la laitue ne font plus écarter une recette ; le labneh est détecté.
+- **Sans gluten** : le vin de Shaoxing, qui contient du blé, est détecté.
+
 ## v4.95.6 – Cardamome · Café, pistache et pétales de rose
 
 ### Ingrédients
