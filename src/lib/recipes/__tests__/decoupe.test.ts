@@ -109,7 +109,7 @@ describe("posteLabelParts", () => {
 
   it("accorde les quantités mixtes et garde le décimal des mesures métriques", () => {
     expect(posteLabelParts(poste({ amount: 2.5, name: "oignon" })).item).toBe("2 ½ oignons");
-    expect(posteLabelParts(poste({ amount: 0.5, unit: "kg", name: "tomate" })).item).toBe("0,5kg tomate");
+    expect(posteLabelParts(poste({ amount: 0.5, unit: "kg", name: "tomate" })).item).toBe("0,5kg de tomates");
   });
 
   it("reste lisible sans quantité, avec le calibre côté geste", () => {
@@ -120,7 +120,7 @@ describe("posteLabelParts", () => {
 describe("posteLabel", () => {
   it("compose geste impératif, quantité et légume accordés", () => {
     const [p] = buildPostesDecoupe([ing({ id: "a", name: "carotte", amount: 200, unit: "g", cut: { forme: "rape" } })]);
-    expect(posteLabel(p)).toBe("Râper : 200g carotte");
+    expect(posteLabel(p)).toBe("Râper : 200g de carottes");
   });
 });
 

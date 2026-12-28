@@ -98,6 +98,14 @@ describe("pluralizeName", () => {
     expect(pluralizeName(2, "pomme de terre")).toBe("pommes de terre");
     expect(pluralizeName(3, "blanc de poulet")).toBe("blancs de poulet");
   });
+  it("accorde les adjectifs, pas les mots inconnus ni les compléments", () => {
+    expect(pluralizeName(3, "oignon jaune")).toBe("oignons jaunes");
+    expect(pluralizeName(2, "petit oignon blanc")).toBe("petits oignons blancs");
+    expect(pluralizeName(4, "tomate pelée")).toBe("tomates pelées");
+    expect(pluralizeName(2, "courge butternut")).toBe("courges butternut");
+    expect(pluralizeName(2, "cuisse de canard confit")).toBe("cuisses de canard confit");
+    expect(pluralizeName(4, "jaune d'œuf")).toBe("jaunes d'œuf");
+  });
   it("reste au singulier sous 2, et laisse les -s/-x/-z invariables", () => {
     expect(pluralizeName(1, "oignon")).toBe("oignon");
     expect(pluralizeName(0.5, "citron")).toBe("citron");

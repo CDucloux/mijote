@@ -14,7 +14,7 @@
  */
 
 import type { Calibre, Cut, FormeDecoupe, IngredientLine, Step } from "@/lib/types.js";
-import { fmtQtyUnit, pluralizeName } from "@/lib/format.js";
+import { ingredientPhrase } from "@/lib/food/ingredientPhrase.js";
 import { normalizeStr } from "@/lib/food/parseIngredient.js";
 import { normTech, type TechniqueEntry, type TechniqueIndex } from "@/lib/recipes/techniques.js";
 
@@ -382,9 +382,7 @@ export function sortPostesByStep(
  */
 export function posteLabelParts(poste: PosteDecoupe): { gesture: string; item: string } {
   const gesture = FORME_LABEL[poste.forme] + (poste.calibre ? ` (${poste.calibre})` : "");
-  if (poste.amount == null) return { gesture, item: poste.name };
-  const name = poste.unit ? poste.name : pluralizeName(poste.amount, poste.name);
-  return { gesture, item: `${fmtQtyUnit(poste.amount, poste.unit)} ${name}` };
+  return { gesture, item: ingredientPhrase(poste.amount, poste.unit, poste.name) };
 }
 
 /**
