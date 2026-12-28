@@ -1,5 +1,15 @@
 # Changelog – Cardamome
 
+## v4.95.11 – Cardamome · Une gousse d'ail, comme on le dit
+
+### Mode cuisine
+- **Découpes lisibles en entier** : le geste sur une ligne, la quantité et l'aliment en dessous. Plus rien n'est coupé sur mobile.
+- **Quantités en bon français** : « 1 gousse d'ail », « 800g de tomates », « 300g d'oignons », à l'écran comme en lecture vocale.
+
+### Quantités
+- **Fractions** : « ½ » remplace « 0.5 » dans les découpes, la liste de courses et la préparation du batch.
+- **Accords** : les adjectifs suivent le nom (« 3 oignons jaunes »).
+
 ## v4.95.10 – Cardamome · Chaque grain à sa forme
 
 ### Ingrédients
