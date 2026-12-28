@@ -1,9 +1,9 @@
-# Base d'ingrédients Cardamome (393) – généré, réimportable. Valeurs pour 100 g.
+# Base d'ingrédients Cardamome (394) – généré, réimportable. Valeurs pour 100 g.
 # Valeurs nutritionnelles de référence : table Ciqual (data/ciqual/).
 
 schema_version: 1
 exported_at: 2026-12-28T11:34:11.863Z
-count: 393
+count: 394
 ingredients:
 
 - id: db_i1781044604989
@@ -9494,6 +9494,32 @@ ingredients:
     omega3: 0.02
     fiber: 0.75
     salt: 0.068
+
+- id: db_i1798455600010
+  name: Matcha
+  aliases:
+    - thé matcha
+    - thé vert matcha
+    - matcha en poudre
+    - poudre de matcha
+  category: other
+  tips:
+    - type: prep
+      text: Tamisez-le avant de l'incorporer, il fait vite des grumeaux.
+    - type: usage
+      text: Pour le boire, versez une eau à 70-80 °C ; bouillante, elle le rend amer.
+    - type: conservation
+      text: Au frais, dans une boîte opaque bien fermée ; la lumière et l'air ternissent son vert.
+  ciqual:
+    code: 18076
+    name: Thé, feuille
+  nutrition:
+    calories: 232
+    protein: 19.4
+    carbs: 6.3
+    fat: 2
+    fiber: 55.8
+    salt: 0.11
 
 - id: db_i1798390800029
   name: Thé noir

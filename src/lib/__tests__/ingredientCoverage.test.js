@@ -27,6 +27,7 @@ describe("base d'ingrédients : noms de recettes réels", () => {
     ["Beurre de cacao", "Beurre de cacao"], ["Biscuits à la cuillère", "Biscuit à la cuillère"], ["Vergeoise", "Vergeoise"],
     ["poivre blanc", "Poivre blanc"], ["graisse d'oie", "Graisse d'oie"], ["sirop de datte", "Sirop de datte"], ["graine de carvi", "Graines de carvi"], ["mirin", "Mirin"],
     ["crème de coco", "Crème de coco"], ["châtaigne", "Châtaigne"], ["marrons cuits", "Châtaigne"], ["vin de Shaoxing", "Vin de Shaoxing"], ["labneh", "Labneh"],
+    ["matcha", "Matcha"], ["thé matcha", "Matcha"], ["Poudre de matcha", "Matcha"], ["thé vert matcha", "Matcha"],
     ["oignon vert", "Cébette"], ["raisin rouge", "Raisin"], ["mezze maniche", "Rigatoni"],
   ])("« %s » trouve la fiche « %s »", (name, entry) => {
     expect(resolve(name)?.name).toBe(entry);

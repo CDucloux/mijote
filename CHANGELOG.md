@@ -1,5 +1,14 @@
 # Changelog – Cardamome
 
+## v4.95.9 – Cardamome · Un garde-manger redessiné
+
+### Ingrédients
+- **Tous les dessins refaits** : volumes, matières et lumière travaillés pour chaque aliment, des mûres aux fromages. Bols, bouteilles, bocaux et pots sont redessinés eux aussi.
+- **Matcha** : nouvelle fiche dessinée, reconnue sous « thé matcha » ou « poudre de matcha ». La base passe à 394 ingrédients.
+
+### Corrections
+- **Dessins incomplets** : deux découpes d'un même dessin ne peuvent plus se confondre et en effacer une partie.
+
 ## v4.95.8 – Cardamome · Des pastilles qui ne sautent plus
 
 ### Interface

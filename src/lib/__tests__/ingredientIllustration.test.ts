@@ -32,6 +32,18 @@ describe("illustrationFor", () => {
     }
   });
 
+  it("chaque découpe d'un dessin a son propre identifiant", () => {
+    for (const [path, svg] of Object.entries(DRAWINGS)) {
+      const ids = [...svg.matchAll(/ id="([^"]*)"/g)].map(match => match[1]);
+      expect(new Set(ids).size, path).toBe(ids.length);
+      expect(ids.every(id => id && svg.includes(`url(#${id})`)), path).toBe(true);
+    }
+  });
+
+  it("reste assez léger pour être gardé hors ligne", () => {
+    for (const [path, svg] of Object.entries(DRAWINGS)) expect(svg.length, path).toBeLessThan(50_000);
+  });
+
   it("couvre toute la base exportée", () => {
     const { items } = parseIngredientsYaml(BASE);
     expect(items.length).toBeGreaterThan(300);

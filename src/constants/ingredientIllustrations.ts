@@ -223,6 +223,7 @@ export const INGREDIENT_ILLUSTRATIONS: readonly string[] = [
   "maquereau",
   "margarine",
   "mascarpone",
+  "matcha",
   "mayonnaise",
   "melasse-de-grenade",
   "melon",

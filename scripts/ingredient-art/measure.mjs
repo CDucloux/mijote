@@ -5,14 +5,13 @@
  */
 import { writeFileSync } from "node:fs";
 import { Resvg } from "@resvg/resvg-js";
-import { resetIds } from "./kit.mjs";
+import { numberClips } from "./kit.mjs";
 import { slugOf } from "./slug.mjs";
 import { ART } from "./index.mjs";
 
 const PAD = 24, SCALE = 2, SIDE = 64 + 2 * PAD, fit = {};
 for (const [name, draw] of Object.entries(ART)) {
-  resetIds();
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-PAD} ${-PAD} ${SIDE} ${SIDE}" width="${SIDE * SCALE}" height="${SIDE * SCALE}">${draw()}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-PAD} ${-PAD} ${SIDE} ${SIDE}" width="${SIDE * SCALE}" height="${SIDE * SCALE}">${numberClips(draw())}</svg>`;
   const { pixels, width } = new Resvg(svg).render(), pts = [];
   for (let i = 3; i < pixels.length; i += 4) if (pixels[i] > 40) { const k = (i - 3) / 4; pts.push([(k % width) / SCALE - PAD, Math.floor(k / width) / SCALE - PAD]); }
   const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), range = v => v.reduce(([a, b], n) => [Math.min(a, n), Math.max(b, n)], [99, -99]);
