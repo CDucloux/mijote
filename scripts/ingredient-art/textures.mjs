@@ -51,8 +51,7 @@ export const sand = (c, { sand: size, alt = lt(c, 0.5), s = dk(c, 0.5), sparkle 
     const x = 7 + random() * 50, y = crest(x) + 0.6 + random() ** 1.2 * 24, right = x + (y - 20) * 0.4 > 42;
     sets[right ? (random() < 0.7 ? 1 : 0) : random() < 0.12 ? 3 : random() < 0.55 ? 2 : 0].push(`M${r1(x)} ${r1(y)}h.1`);
   }
-  const beaded = (color, width) => S(DUNE, color, r1(width), `stroke-dasharray="0.1 ${r1(size * 1.1)}"`);
-  return edge(DUNE, mix(c, s, 0.25)) + beaded(mix(c, s, 0.6), 1.5 + size * 0.7) + beaded(c, 0.4 + size * 0.7) + clip(DUNE, F(DUNE, c) + F("M33 12C38 18 36 23 41 28C45 32 44 37 40 43H62V12Z", mix(c, s, 0.16)) + F("M41 18C45 24 47 28 51 32C53 35 52 39 49 42H62V18Z", mix(c, s, 0.28)) + F("M26 15C20 21 15 27 10 33C15 31 18 28 21 27C24 23 27 21 29 16Z", lt(c, 0.35)) + S(sets[0].join(""), mix(c, s, 0.26), size) + S(sets[1].join(""), mix(c, s, 0.46), size) + S(sets[2].join(""), alt, size) + S(sets[3].join(""), sparkle, size * 0.9));
+  return edge(DUNE, mix(c, s, 0.25)) + clip(DUNE, F(DUNE, c) + F("M33 12C38 18 36 23 41 28C45 32 44 37 40 43H62V12Z", mix(c, s, 0.16)) + F("M41 18C45 24 47 28 51 32C53 35 52 39 49 42H62V18Z", mix(c, s, 0.28)) + F("M26 15C20 21 15 27 10 33C15 31 18 28 21 27C24 23 27 21 29 16Z", lt(c, 0.35)) + S(sets[0].join(""), mix(c, s, 0.26), size) + S(sets[1].join(""), mix(c, s, 0.46), size) + S(sets[2].join(""), alt, size) + S(sets[3].join(""), sparkle, size * 0.9));
 };
 /** Poudre : dune à deux versants, coulées et petits amas, sans texture mécanique. */
 export const powder = (c, s = dk(c, 0.5)) => {
