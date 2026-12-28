@@ -26,6 +26,10 @@ export function useHorizontalOverscroll<T extends HTMLElement = HTMLElement>({ m
     if (!el || !inner || disabled) return;
     if (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+    // Calque GPU gardé EN PERMANENCE, pas seulement pendant le geste : retiré au
+    // relâcher, il ferait redessiner la rangée à l'échelle 1, d'où un saut des icônes et du texte.
+    inner.style.willChange = "transform";
+
     const damp = (d: number, m: number): number => m * (1 - Math.exp(-d / m)); // résistance croissante
     // Pas d'effet si la rangée tient sans déborder (rien à « sur-défiler »).
     const scrollable = (): boolean => el.scrollWidth > el.clientWidth + 1;
@@ -74,6 +78,7 @@ export function useHorizontalOverscroll<T extends HTMLElement = HTMLElement>({ m
     el.addEventListener("touchend", onUp, { passive: true });
     el.addEventListener("touchcancel", onUp, { passive: true });
     return () => {
+      inner.style.willChange = "";
       el.removeEventListener("touchstart", onDown);
       el.removeEventListener("touchmove", onMove);
       el.removeEventListener("touchend", onUp);
