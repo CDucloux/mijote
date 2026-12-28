@@ -9,7 +9,7 @@ toujours avec vous.
 
 <br />
 
-![Version](https://img.shields.io/badge/version-4.95.5-6e9a3f?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-4.95.6-6e9a3f?style=for-the-badge)
 ![License](https://img.shields.io/badge/licence-propri%C3%A9taire-8fba7a?style=for-the-badge)
 ![PWA](https://img.shields.io/badge/PWA-installable-5b9cf6?style=for-the-badge)
 ![CI](https://img.shields.io/badge/CI-GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
@@ -122,7 +122,7 @@ toujours avec vous.
   export `.ics`.
 - 🛒 **Listes de courses** : ajout par collage, tri par rayon, gestes de swipe
   (→ j'achète, ← je supprime).
-- 🎨 **Aliments dessinés** : 371 ingrédients illustrés en SVG dans un même style,
+- 🎨 **Aliments dessinés** : 384 ingrédients illustrés en SVG dans un même style,
   disponibles hors ligne ; un ingrédient sans dessin affiche sa photo.
 - 📦 **Stock** : inventaire présenté en **mur d'étagères**, chaque ingrédient
   un bocal en verre dont le niveau de remplissage dit l'état (en stock / bientôt

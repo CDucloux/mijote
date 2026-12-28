@@ -1,5 +1,15 @@
 # Changelog – Cardamome
 
+## v4.95.6 – Cardamome · Café, pistache et pétales de rose
+
+### Ingrédients
+- **13 nouvelles fiches dessinées** : café, café instantané, thé noir, pétale et eau de rose, pâte de pistache, pâte à tartiner pistache, liqueur de pistache, cœur d'artichaut, mélasse de grenade, margarine, fromage et fromage frais. La base passe à 384 ingrédients.
+- **Alias ajoutés** : farine type 45, 55 ou 65, sucre semoule, petits oignons blancs, pistaches émondées, gousse de cardamome…
+
+### Régimes
+- **Sans gluten** : le sucre semoule et les pâtes de fruits secs (pistache, amande, sésame) ne font plus écarter une recette.
+- **Sans lactose et vegan** : la pâte à tartiner est prise en compte.
+
 ## v4.95.5 – Cardamome · Chaque ingrédient a son dessin
 
 ### Ingrédients

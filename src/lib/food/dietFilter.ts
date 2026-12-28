@@ -53,8 +53,11 @@ export interface AllergenSignals {
   safe?: RegExp;
 }
 
-/** Farines naturellement sans gluten et noms qui l'affirment ; « érable » contient « ble ». */
-const GLUTEN_SAFE = /.*\bsans gluten\b.*|\bfarines? (de |d )?(chataigne|noisette|amande|riz|mais|sarrasin|pois chiche|lentille|coco|quinoa|millet|manioc|teff|souchet|soja)s?\b|\berable\b/g;
+/**
+ * Noms sans gluten qui contiennent pourtant un mot-clé : farines d'autres plantes,
+ * pâtes de fruits secs ou de fruits, sucre semoule, mots finissant par « ble » (érable, comestible).
+ */
+const GLUTEN_SAFE = /.*\bsans gluten\b.*|\bfarines? (de |d )?(chataigne|noisette|amande|riz|mais|sarrasin|pois chiche|lentille|coco|quinoa|millet|manioc|teff|souchet|soja)s?\b|\bpates? (de |d )(pistache|amande|noisette|sesame|curry|datte|coing|piment|fruit|cacahuete|tomate)s?\b|\bpates? a tartiner\b|\bsucre semoule\b|\b[a-z]+bles?\b/g;
 
 /**
  * Signaux heuristiques par allergène : catégorie(s) d'ingrédient et/ou mots-clés
@@ -63,7 +66,7 @@ const GLUTEN_SAFE = /.*\bsans gluten\b.*|\bfarines? (de |d )?(chataigne|noisette
 export const ALLERGEN_SIGNALS: Record<string, AllergenSignals> = {
   "Gluten": { categories: [], keywords: ["ble", "farine", "gluten", "seigle", "orge", "epeautre", "pain", "pate", "pates", "semoule", "boulgour", "boulghour", "couscous", "chapelure", "panko", "biscuit", "boudoir", "crouton", "baguette", "brioche", "pita", "brick", "biere", "sauce soja",
     "spaghetti", "linguin", "penne", "tagliatelle", "fusilli", "farfalle", "rigatoni", "bucatini", "ziti", "lasagne", "macaroni", "conchiglie", "orecchiette", "orzo", "pappardelle", "trofie", "fettuccin", "cannelloni", "ravioli", "tortellini", "gnocchi", "udon", "spaetzle", "crozet"], safe: GLUTEN_SAFE },
-  "Lactose": { categories: ["dairy"], keywords: ["lait", "creme", "beurre", "fromage", "yaourt", "mozzarella", "parmesan", "ricotta", "mascarpone"] },
+  "Lactose": { categories: ["dairy"], keywords: ["lait", "creme", "beurre", "fromage", "yaourt", "mozzarella", "parmesan", "ricotta", "mascarpone", "pate a tartiner"] },
   "Œuf": { categories: ["egg"], keywords: ["oeuf", "jaune d", "blanc d", "meringue", "biscuits a la cuillere", "biscuit a la cuillere", "boudoir"] },
   "Arachide": { categories: [], keywords: ["arachide", "cacahu"] },
   "Fruits à coque": { categories: ["nuts_seeds"], keywords: ["amande", "noisette", "noix", "cajou", "pistache", "pecan", "macadamia", "praline"] },

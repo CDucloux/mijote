@@ -4,7 +4,7 @@ import { wedge, wheel, bottle, tub, jar, dish } from "./families.mjs";
 
 const crystals = c => S("M14 38l3-1M23 45l3-1M30 37l3-1M38 43l3-1M45 35l3-1M10 45l3 0M34 48l3-1", c, 1.500);
 /** Yeux ronds du fromage, avec leur ombre portée. */
-const holes = (pts, c) => pts.map(([x, y, a, b = a * 0.8]) => E(x, y, a, b, dk(c, 0.3)) + E(x + a * 0.2, y + b * 0.3, a * 0.72, b * 0.66, dk(c, 0.12))).join("");
+export const holes = (pts, c) => pts.map(([x, y, a, b = a * 0.8]) => E(x, y, a, b, dk(c, 0.3)) + E(x + a * 0.2, y + b * 0.3, a * 0.72, b * 0.66, dk(c, 0.12))).join("");
 /** Persillage : taches bleues irrégulières. */
 const milk = cap => bottle("milk", "#f7f4ea", { cap, label: "", air: [22, "#dfe8e4"] }) + F("M17 40H47V50H17Z", cap) + F("M41 40H47V50H41Z", dk(cap, 0.2)) + S("M22 45H36", "#fdf8ea", 2.200);
 /** Bloc parallélépipédique vu de trois quarts. */

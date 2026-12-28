@@ -25,7 +25,7 @@ type VeganResolver = Resolver<Pick<IngredientDbItem, "id" | "category"> & Partia
 export const ANIMAL_CATEGORIES: ReadonlySet<string> = new Set(["meat", "fish_seafood", "dairy", "egg"]);
 
 /** Produits d'origine animale rangés dans une catégorie qui ne le dit pas (sauces, sucres, féculents…). */
-const HIDDEN_ANIMAL: ReadonlySet<string> = new Set(["miel", "mayonnaise", "pesto", "chocolat au lait", "chocolat blanc", "spaetzle", "biscuit a la cuillere"]);
+const HIDDEN_ANIMAL: ReadonlySet<string> = new Set(["miel", "mayonnaise", "pesto", "chocolat au lait", "chocolat blanc", "spaetzle", "biscuit a la cuillere", "pate a tartiner pistache"]);
 
 interface ScanAcc { resolved: number; animal: boolean; unknown: boolean }
 
