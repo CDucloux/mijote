@@ -72,12 +72,16 @@ const cheddar = () => {
   const slice = (x, y, a) => place(x, y, a, 1, slabOf(t, [-34, -8, 62, 11, 18, 20], { front: line("M-30-2H20", t.light, 2) }));
   return slabOf(t, [24, 82, 104, 66, 40, 32], { front: cracks, top: line("M60 66C80 60 110 70 140 60", t.base, 3), side: line("M134 100L160 78M136 126L158 108", t.line, 2, ' opacity=".4"') }) + slice(132, 158, 6) + slice(124, 178, -3) + crumbs([[56, 168, 6], [72, 176, 4.5], [40, 172, 4]], "#f0982f");
 };
+/** Repère unique du beurre : x fuit vers la droite, y vers la gauche, z monte. Toutes les pièces y sont posées. */
+const plane = (x, y, z) => [84 + x * 0.82 - y * 0.74, 82 + x * 0.26 + y * 0.36 - z * 0.92];
+const face = (...points) => `M${points.map(p => plane(...p).map(n).join(" ")).join("L")}Z`;
+/** Pain posé dans ce repère : dessus, long côté éclairé, tranche à l'ombre. */
+const loafBox = (t, [x0, y0, z0, x1, y1, z1], { top = "", side = "", end = "" } = {}) => solid(face([x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]), t, side, 2) + solid(face([x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]), { ...t, base: t.shade }, end, 2) + solid(face([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]), { ...t, base: t.light }, top, 2) + line(`M${plane(x0 + 3, y1, z1 - 1).map(n).join(" ")}L${plane(x1 - 1, y1, z1 - 1).map(n).join(" ")}L${plane(x1, y0 + 3, z1 - 1).map(n).join(" ")}`, t.shine, 2.200);
 const butter = () => {
-  const t = tones("#fbdf73", "#a8701c", "#fffbd6"), foil = tones("#f3f3ee", "#6f7f8c", "#ffffff"), blue = tones("#4f7fae", "#1d2c52", "#dcecff");
-  return solid("M10 150L46 120H192L170 156C120 166 60 166 10 150Z", tones("#cfe0e4", "#5f7f8c", "#ffffff"), line("M24 150C70 158 120 158 164 150", "#ffffff", 2.4), 1.8)
-    + slabOf(foil, [92, 92, 66, 52, 26, 30], { front: fill("M88 108H162V128H88Z", blue.base) + line("M108 90C104 110 110 130 104 146M136 92C140 108 134 126 140 144", foil.shade, 2.4), side: fill("M156 108L186 78V98L156 128Z", blue.shade), top: line("M110 84L128 66M136 88L156 66", foil.shade, 2.4) })
-    + solid("M100 92L126 62L134 58L112 90L118 104L108 118L116 134L104 146L92 144V94Z", foil, fill("M108 92L128 62L140 58V150H112Z", foil.shade), 1.8)
-    + slabOf(t, [40, 94, 58, 50, 26, 30], { front: line("M44 130C60 126 74 134 92 128", t.shade, 3) }) + slabOf(t, [22, 100, 9, 46, 26, 30]) + crumbs([[28, 158, 5]], "#fbdf73");
+  const t = tones("#fbdc6c", "#a8701c", "#fffbd6"), p = (...q) => plane(...q).map(n).join(" ");
+  const block = loafBox(t, [0, 0, 0, 92, 58, 56], { side: line(`M${p(8, 58, 18)}L${p(40, 58, 16)}M${p(48, 58, 34)}L${p(80, 58, 33)}`, t.shade, 2.600), end: fill(face([92, 0, 0], [92, 58, 0], [92, 58, 12], [92, 0, 12]), t.dark, ' opacity=".5"'), top: line(`M${p(16, 14, 56)}L${p(56, 12, 56)}M${p(30, 40, 56)}L${p(74, 38, 56)}`, t.base, 3) });
+  const pat = loafBox(t, [18, 70, 0, 76, 118, 13], { top: line(`M${p(30, 84, 13)}L${p(60, 82, 13)}`, t.base, 3) }), second = loafBox(t, [30, 66, 13, 88, 114, 26], { top: line(`M${p(42, 80, 26)}L${p(70, 78, 26)}M${p(50, 98, 26)}L${p(78, 96, 26)}`, t.base, 3) });
+  return block + pat + second;
 };
 const feta = () => {
   const t = tones("#fcfaf3", "#7f8c84", "#ffffff"), random = rng(8), pits = box => chips(random, 15, box, 2.6, "#d9dccd");

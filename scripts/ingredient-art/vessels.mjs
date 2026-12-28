@@ -1,5 +1,6 @@
 /** Contenants : bols garnis, bouteilles, bocaux et pots, construits en rondeur (boîte de 64). */
-import { F, S, E, B, box, clip, edge, dk, lt, mix, mini, rng, r1 } from "./kit.mjs";
+import { F, S, E, B, box, clip, edge, dk, lt, mix, mini, r1 } from "./kit.mjs";
+import { pile, powder, sand } from "./textures.mjs";
 
 export const BOWL = { terre: "#c9794b", vert: "#7f9c5a", bleu: "#6f8fa6", creme: "#eadbbd", ardoise: "#5d655c", prune: "#8d5a63" };
 const BODY = "M4.500 34C4.500 38 17 41.500 32 41.500S59.500 38 59.500 34C59 47 50 55 41 57.500C40 60 24 60 23 57.500C14 55 5 47 4.500 34Z";
@@ -12,34 +13,8 @@ const dishFront = c => {
 };
 /** Bol rempli d'un liquide ou d'une crème : `content` se dessine entre le fond et la face avant. */
 export const filledDish = (c, content) => dishBack(c) + content + dishFront(c);
-/** Hauteur du tas à l'abscisse `x`. */
-const crest = x => 36 - 21 * Math.max(0, 1 - Math.abs((x - 31) / 25.5) ** 2.1);
-
-/** Grains rangée par rangée : chaque grain porte son ombre, sa couleur et son point de lumière. */
-const pile = (c, { step = 5, len = 0, w = 3, alt = c, s = dk(c, 0.42), seed = 3 }) => {
-  const random = rng(seed), rows = [], gap = step * 0.62;
-  for (let y = 15.5, k = 0; y < 41; y += gap, k++) {
-    const cells = [];
-    for (let x = 6 + (k % 2) * step / 2; x < 59; x += step * 0.92) {
-      const px = x + (random() - 0.5) * step * 0.42, py = y + (random() - 0.5) * step * 0.45, angle = random() * Math.PI, lx = Math.cos(angle) * len, ly = Math.sin(angle) * len * 0.7;
-      if (py < crest(px) + w * 0.42 || Math.abs(px - 32) > 25.5 || py > 33.500 + 6.5 * Math.sqrt(Math.max(0, 1 - ((px - 32) / 26) ** 2))) continue;
-      cells.push({ px: px - lx / 2, py: py - ly / 2, lx, ly, tone: px + (py - 20) * 0.5 > 45 ? 2 : random() < 0.34 ? 1 : 0 });
-    }
-    const draw = (list, color, width, dx = 0, dy = 0, k2 = 1) => list.length ? S(list.map(g => `M${r1(g.px + dx + g.lx * (1 - k2) / 2)} ${r1(g.py + dy + g.ly * (1 - k2) / 2)}l${r1(g.lx * k2) || 0.1} ${r1(g.ly * k2)}`).join(""), color, r1(width)) : "";
-    rows.push(draw(cells, mix(c, s, 0.72), w + 0.8, 0.1, 0.3) + draw(cells.filter(g => g.tone === 0), c, w - 0.1) + draw(cells.filter(g => g.tone === 1), alt, w - 0.1) + draw(cells.filter(g => g.tone === 2), mix(c, s, 0.26), w - 0.1) + draw(cells.filter(g => g.tone < 2), lt(alt, 0.62), w * 0.27, -w * 0.13, -w * 0.2, 0.5));
-  }
-  return F(HEART, mix(c, s, 0.62)) + rows.join("");
-};
-const HEART = "M8 35.500C13 30 15 25 20 21C24 17.500 39 17 43 21C48 26 51 31 56 35.500C52 39 44 40.500 32 40.500S12 39 8 35.500Z";
-const DUNE = "M6.500 35C10 31 13.500 27 18 22.500C20.500 20 22 18.500 25 16.500C28 14 33 13 36 15.500C39 17 41 19.500 44 23C48 27.500 53 31 57.500 35C54 39 44 41 32 41S10 39 6.500 35Z";
-/** Poudre : dune à deux versants, coulées et petits amas, sans texture mécanique. */
-const powder = (c, s = dk(c, 0.5)) => {
-  const random = rng(5), specks = Array.from({ length: 34 }, () => { const x = 10 + random() * 44; return `M${r1(x)} ${r1(crest(x) + 2.5 + random() * 15)}h.1`; });
-  return edge(DUNE, mix(c, s, 0.25)) + clip(DUNE, F(DUNE, c) + F("M33 12C38 18 36 23 41 28C45 32 44 37 40 43H62V12Z", mix(c, s, 0.2)) + F("M41 18C45 24 47 28 51 32C53 35 52 39 49 42H62V18Z", mix(c, s, 0.34)) + F("M26 15C20 21 15 27 10 33C15 31 18 28 21 27C24 23 27 21 29 16Z", lt(c, 0.42)) + S("M29 19C27 24 24 28 22 34M34 24C33 29 30 33 30 38M19 31C17 34 15 35 14 37", mix(c, s, 0.17), 1.3)
-    + S(specks.filter((_, i) => i % 2).join(""), mix(c, s, 0.4), 0.9) + S(specks.filter((_, i) => !(i % 2)).join(""), lt(c, 0.6), 0.9) + E(24, 31, 2, 1.3, lt(c, 0.35)) + E(38, 35, 2.2, 1.4, mix(c, s, 0.08)) + E(33, 20, 1.5, 1, lt(c, 0.3)));
-};
-/** Bol garni. `tex` : "powder" ou options de grains (`step`, `len`, `w`, `alt`, `s`). */
-export const bowl = (c, tex, { b = BOWL.terre, back = "", front = "", s } = {}) => back + dishBack(b) + (tex === "powder" ? powder(c, s) : pile(c, tex)) + dishFront(b) + front;
+/** Bol garni. `tex` : "powder", sable (`{ sand: finesse, alt, s }`) ou grains (`shape`, `step`, `len`, `w`, `alt`, `s`). */
+export const bowl = (c, tex, { b = BOWL.terre, back = "", front = "", s } = {}) => back + dishBack(b) + (tex === "powder" ? powder(c, s) : tex.sand ? sand(c, tex) : pile(c, tex)) + dishFront(b) + front;
 
 const SHAPES = {
   oil: "M26.500 11H37.500V18C37.500 25 48 25 48 35V55.500C48 59 46 61 42.500 61H21.500C18 61 16 59 16 55.500V35C16 25 26.500 25 26.500 18Z",
