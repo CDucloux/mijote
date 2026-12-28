@@ -1,9 +1,9 @@
-# Base d'ingrédients Cardamome (371) – généré, réimportable. Valeurs pour 100 g.
+# Base d'ingrédients Cardamome (384) – généré, réimportable. Valeurs pour 100 g.
 # Valeurs nutritionnelles de référence : table Ciqual (data/ciqual/).
 
 schema_version: 1
 exported_at: 2026-10-14T09:40:36.241Z
-count: 371
+count: 384
 ingredients:
 
 - id: db_i1781044604989
@@ -5515,6 +5515,16 @@ ingredients:
   name: Farine de blé
   aliases:
     - farine
+    - farine type 45
+    - farine type 55
+    - farine type 65
+    - farine T45
+    - farine T55
+    - farine T65
+    - farine 00
+    - farine type 00
+    - farine blanche
+    - farine fluide
   category: grain
   image: https://firebasestorage.googleapis.com/v0/b/mijote-b8a6d.firebasestorage.app/o/master%2Fingredients%2Fmqb9dyf5vdjyd4.png?alt=media&token=34a0efc8-88fe-4c5b-a071-a602ab00d5d3
   ciqual:
@@ -6419,6 +6429,30 @@ ingredients:
     fiber: 0
     salt: 0.03
 
+- id: db_i1798390800033
+  name: Margarine
+  aliases:
+    - margarine végétale
+  category: oil
+  tips:
+    - type: usage
+      text: Choisissez-la riche en matière grasse pour la pâtisserie, les versions allégées contiennent trop d'eau.
+    - type: conservation
+      text: Au frais et bien couverte, elle prend facilement les odeurs.
+  ciqual:
+    code: 16601
+    name: "Matière grasse tartinable, sans précision sur la teneur en matière grasse, doux, standard (aliment moyen)"
+  nutrition:
+    calories: 557
+    protein: 0.31
+    carbs: 0.43
+    sugar: 0.26
+    fat: 61.7
+    saturatedFat: 21.8
+    omega3: 2.39
+    fiber: 0.042
+    salt: 0.45
+
 - id: db_i1785309941146
   name: Jus de citron jaune
   aliases:
@@ -6765,6 +6799,9 @@ ingredients:
   name: Cardamome en poudre
   aliases:
     - cardamome
+    - gousse de cardamome
+    - cardamome verte
+    - graines de cardamome
   category: condiment
   image: https://firebasestorage.googleapis.com/v0/b/mijote-b8a6d.firebasestorage.app/o/master%2Fingredients%2Fmqay58x3awndhf.png?alt=media&token=184e6bf9-138e-4636-a3cb-2bd3d3108afb
   ciqual:
@@ -7747,6 +7784,10 @@ ingredients:
 
 - id: db_i1781281223444
   name: Pistaches
+  aliases:
+    - pistache émondée
+    - pistache non salée
+    - pistache décortiquée
   category: nuts_seeds
   image: https://firebasestorage.googleapis.com/v0/b/mijote-b8a6d.firebasestorage.app/o/master%2Fingredients%2Fmqb4ugyrmmxvlc.png?alt=media&token=c3cc9475-2670-4eb7-9477-9be0c8e97f30
   ciqual:
@@ -7823,6 +7864,34 @@ ingredients:
     omega3: 0
     fiber: 13.7
     salt: 0.076
+
+- id: db_i1798390800034
+  name: Pâte de pistache
+  aliases:
+    - pâte de pistache pure
+    - pâte de pistaches
+    - purée de pistache
+  category: nuts_seeds
+  tips:
+    - type: prep
+      text: Mélangez bien le pot avant usage, l'huile remonte à la surface.
+    - type: usage
+      text: "Très concentrée : une à deux cuillères suffisent à parfumer une crème."
+    - type: conservation
+      text: Au frais après ouverture, elle rancit à la chaleur.
+  ciqual:
+    code: 15044
+    name: "Pistache, grillée, sans sel ajouté"
+  nutrition:
+    calories: 631
+    protein: 18.4
+    carbs: 14.9
+    sugar: 7.75
+    fat: 51.6
+    saturatedFat: 6.45
+    omega3: 0.25
+    fiber: 10.2
+    salt: 0.012
 
 - id: db_i1781278892870
   name: Cassonade
@@ -7932,6 +8001,10 @@ ingredients:
   aliases:
     - sucre
     - sucre en poudre
+    - sucre semoule
+    - sucre cristal
+    - sucre cristallisé
+    - sucre fin
   category: sugar
   image: https://firebasestorage.googleapis.com/v0/b/mijote-b8a6d.firebasestorage.app/o/master%2Fingredients%2Fmqb3qj8f1bycvr.png?alt=media&token=b5b8e883-8c8c-490a-87dd-f60892db8faa
   ciqual:
@@ -8021,6 +8094,31 @@ ingredients:
     omega3: 0
     fiber: 0
     salt: 0.07
+
+- id: db_i1798390800035
+  name: Pâte à tartiner pistache
+  aliases:
+    - pâte à tartiner à la pistache
+    - crème de pistache
+  category: sugar
+  tips:
+    - type: usage
+      text: "Déjà sucrée, à ne pas confondre avec la pâte de pistache pure : réduisez le sucre de la recette."
+    - type: prep
+      text: Tiédissez-la quelques secondes au bain-marie pour la rendre nappante.
+  ciqual:
+    code: 31032
+    name: "Pâte à tartiner chocolat et noisette"
+  nutrition:
+    calories: 549
+    protein: 5.02
+    carbs: 57.9
+    sugar: 56.2
+    fat: 32.4
+    saturatedFat: 9.18
+    omega3: 0.41
+    fiber: 3.23
+    salt: 0.12
 
 - id: db_i1781961671451
   name: Amaretto
@@ -8213,6 +8311,30 @@ ingredients:
     fiber: 0
     salt: 0.006
 
+- id: db_i1798390800039
+  name: Liqueur de pistache
+  aliases:
+    - crème de liqueur de pistache
+  category: alcohol
+  tips:
+    - type: usage
+      text: Quelques millilitres dans le café d'imbibage suffisent à parfumer un tiramisu.
+    - type: conservation
+      text: Les versions crémeuses se gardent au frais après ouverture.
+  ciqual:
+    code: 1003
+    name: "Liqueur"
+  nutrition:
+    calories: 225
+    protein: 0.1
+    carbs: 25.4
+    sugar: 17.4
+    fat: 0.23
+    saturatedFat: 0.11
+    omega3: 0.045
+    fiber: 0
+    salt: 0.02
+
 - id: db_i17849415222922400
   name: Cacao en poudre
   category: other
@@ -8375,6 +8497,84 @@ ingredients:
     fiber: 0
     salt: 0.025
 
+- id: db_i1798390800027
+  name: Café
+  aliases:
+    - café noir
+    - café filtre
+    - café fort
+    - expresso
+    - espresso
+  category: other
+  tips:
+    - type: prep
+      text: Laissez-le refroidir avant d'y tremper des biscuits, chaud il les détrempe aussitôt.
+    - type: usage
+      text: Une cuillère de café corsé dans une ganache renforce le goût du chocolat.
+  ciqual:
+    code: 18004
+    name: "Café, non instantané, sans sucres ajoutés, prêt à boire"
+  nutrition:
+    calories: 5.78
+    protein: 0.25
+    carbs: 1.35
+    sugar: 0
+    fat: 0.018
+    saturatedFat: 0.002
+    omega3: 0
+    fiber: 0
+    salt: 0.007
+
+- id: db_i1798390800028
+  name: Café instantané
+  aliases:
+    - café soluble
+    - café lyophilisé
+  category: other
+  tips:
+    - type: prep
+      text: Diluez-le dans très peu d'eau chaude avant de l'ajouter à une crème, il ne laissera pas de grains.
+    - type: usage
+      text: "Fouetté avec du sucre et un fond d'eau froide, il monte en mousse épaisse : la base du frappé."
+    - type: conservation
+      text: Refermez bien le pot, il prend l'humidité et s'agglomère.
+  ciqual:
+    code: 18005
+    name: "Café, poudre soluble"
+  nutrition:
+    calories: 291
+    protein: 18.5
+    carbs: 41.9
+    sugar: 0
+    fat: 1.1
+    saturatedFat: 0.2
+    fiber: 20
+    salt: 0.2
+
+- id: db_i1798390800029
+  name: Thé noir
+  aliases:
+    - thé
+    - feuilles de thé noir
+  category: other
+  tips:
+    - type: prep
+      text: Trois à quatre minutes d'infusion suffisent, au-delà il devient amer.
+    - type: conservation
+      text: Dans une boîte opaque et fermée, loin des épices dont il prend l'odeur.
+  ciqual:
+    code: 18154
+    name: "Thé noir, infusé, sans sucres ajoutés"
+  nutrition:
+    calories: 1.26
+    protein: 0
+    carbs: 0.3
+    sugar: 0
+    fat: 0.007
+    saturatedFat: 0.002
+    fiber: 0
+    salt: 0.007
+
 - id: db_i1792000000006
   name: Ail en poudre
   aliases:
@@ -8453,6 +8653,8 @@ ingredients:
   aliases:
     - quatre-épices en poudre
     - 4 épices
+    - mélange 4 épices
+    - mélange quatre-épices
   category: condiment
   tips:
     - type: usage
@@ -8544,10 +8746,38 @@ ingredients:
     - type: usage
       text: Très salé, ajoutez-le avant de rectifier l'assaisonnement.
 
+- id: db_i1798390800036
+  name: Eau de rose
+  aliases:
+    - eau de roses
+  category: condiment
+  tips:
+    - type: usage
+      text: "Très parfumée, dosez au compte-gouttes et goûtez : trop de rose rappelle le savon."
+    - type: prep
+      text: Ajoutez-la hors du feu, son parfum s'envole à la cuisson.
+
+- id: db_i1798390800037
+  name: Pétale de rose
+  aliases:
+    - pétales de rose séchés
+    - pétales de rose comestibles
+    - bouton de rose
+  category: condiment
+  tips:
+    - type: usage
+      text: Prenez toujours des pétales alimentaires, les roses de fleuriste sont traitées.
+    - type: prep
+      text: Parsemez au dernier moment pour garder couleur et croquant.
+    - type: conservation
+      text: Séchés, à l'abri de la lumière qui les fait pâlir.
+
 - id: db_i1792000000009
   name: Oignon grelot
   aliases:
     - oignons grelots
+    - petit oignon blanc
+    - petit oignon
   category: vegetable
   months:
     - 5
@@ -8569,6 +8799,35 @@ ingredients:
     omega3: 0
     fiber: 1.7
     salt: 0.1
+
+- id: db_i1798390800032
+  name: Coeur d'artichaut
+  aliases:
+    - cœurs d'artichauts
+    - cœur d'artichaut à l'huile
+    - fond d'artichaut
+  category: vegetable
+  gramsPerPiece: 30
+  tips:
+    - type: prep
+      text: Égouttez-les et séchez-les bien, ils doreront au lieu de rendre leur eau.
+    - type: usage
+      text: En conserve ou surgelés, ils évitent de tourner les artichauts un à un.
+    - type: antigaspi
+      text: L'huile des cœurs marinés parfume une vinaigrette.
+  ciqual:
+    code: 20155
+    name: "Artichaut, coeur, appertisé, égoutté"
+  nutrition:
+    calories: 24.2
+    protein: 1.8
+    carbs: 2.31
+    sugar: 1.2
+    fat: 0
+    saturatedFat: 0
+    omega3: 0
+    fiber: 3.2
+    salt: 0.78
 
 - id: db_i1792000000010
   name: Lard
@@ -8711,6 +8970,56 @@ ingredients:
     fiber: 0
     salt: 1.28
 
+- id: db_i1798390800030
+  name: Fromage
+  category: dairy
+  tips:
+    - type: conservation
+      text: Emballé dans son papier d'origine, dans le bac à légumes.
+    - type: usage
+      text: Sortez-le une heure avant de servir, le froid éteint ses arômes.
+    - type: antigaspi
+      text: Les restes de plateau râpés ou en dés finissent très bien dans un gratin ou une quiche.
+  ciqual:
+    code: 12999
+    name: "Fromage (aliment moyen)"
+  nutrition:
+    calories: 324
+    protein: 21.1
+    carbs: 0.71
+    sugar: 0.42
+    fat: 26.3
+    saturatedFat: 18
+    omega3: 0.14
+    fiber: 0.015
+    salt: 1.44
+
+- id: db_i1798390800031
+  name: Fromage frais
+  aliases:
+    - fromage à tartiner
+    - fromage frais à tartiner
+    - cream cheese
+  category: dairy
+  tips:
+    - type: prep
+      text: Sortez-le à l'avance pour un appareil à cheesecake lisse, sans grumeaux.
+    - type: conservation
+      text: Une fois ouvert, à finir dans la semaine.
+  ciqual:
+    code: 12068
+    name: "Fromage frais ou spécialité fromagère non affinée, nature, à tartiner, en barquette, non allégée en matière grasse"
+  nutrition:
+    calories: 225
+    protein: 6.25
+    carbs: 3.31
+    sugar: 3.31
+    fat: 20.7
+    saturatedFat: 13
+    omega3: 0.096
+    fiber: 0
+    salt: 0.9
+
 - id: db_i1792000000012
   name: Miso
   aliases:
@@ -8729,6 +9038,31 @@ ingredients:
     omega3: 0
     fiber: 5.4
     salt: 9.32
+
+- id: db_i1798390800038
+  name: Mélasse de grenade
+  aliases:
+    - sirop de grenade épais
+    - mélasse de grenades
+  category: sauce
+  tips:
+    - type: usage
+      text: Aigre-douce, elle relève une vinaigrette, une aubergine rôtie ou une marinade d'agneau.
+    - type: prep
+      text: À défaut, faites réduire du jus de grenade avec un peu de citron jusqu'à consistance de sirop.
+  ciqual:
+    code: 31067
+    name: "Mélasse de canne"
+  nutrition:
+    calories: 300
+    protein: 0
+    carbs: 74.7
+    sugar: 74.7
+    fat: 0.1
+    saturatedFat: 0.018
+    omega3: 0
+    fiber: 0
+    salt: 0.093
 
 - id: db_i1792000000013
   name: Trofie

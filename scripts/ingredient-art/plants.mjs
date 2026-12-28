@@ -73,4 +73,4 @@ export const plants = {
   "Poudre d'amande": () => bowl("#f0dcb4", "powder", { b: BOWL.vert, front: at(49, 50, 34, 0.72, almond("#b9733c")) }),
   "Tahini": () => jar("#d9b57c", { lid: "#7f9c5a", em: `<g transform="translate(32 32) scale(1.900)">${[[-9, 2, -30], [0, -5, 0], [9, 2, 30], [0, 8, 0]].map(([x, y, r]) => at(x, y, r, 0.5, F("M0-10C6-4 6 6 0 9C-6 6-6-4 0-10Z", "#cfa35a"))).join("")}</g>` }),
 };
-export { walnut, peanut, almond, hazel };
+export { walnut, peanut, almond, hazel, pistachio };

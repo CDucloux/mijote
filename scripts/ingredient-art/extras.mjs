@@ -1,12 +1,13 @@
 /** Ingrédients ajoutés depuis les recettes : même style, tirés des familles existantes. */
-import { F, S, E, R, B, at, box, el, clip, ball, leaf, dk, lt, spread, dots, mini } from "./kit.mjs";
-import { bottle, jar, bowl, BOWL } from "./families.mjs";
-import { animals, minced, slab, FAT } from "./animals.mjs";
+import { F, S, E, R, B, at, box, el, ball, leaf, dk, lt, spread, dots, mini } from "./kit.mjs";
+import { bottle, jar, bowl, tub, wedge, BOWL } from "./families.mjs";
+import { holes } from "./dairy.mjs";
+import { minced, FAT } from "./animals.mjs";
 import { ear } from "./grains.mjs";
-import { slice } from "./fruits.mjs";
+import { fruits, slice } from "./fruits.mjs";
 import { bunch, spice, seedOne, sprig, coco, pantry } from "./pantry.mjs";
 import { chili } from "./vegetables.mjs";
-import { hazel } from "./plants.mjs";
+import { hazel, pistachio } from "./plants.mjs";
 
 const PASTA = "#efc76a";
 /** Pâtes longues creuses en botte : le trou se voit au bout de chaque brin. */
@@ -22,6 +23,19 @@ const lasagnaSheet = (y, c) => F(`M8 ${y + 14}Q5 ${y + 9} 11 ${y + 7}Q12 ${y + 2
 const fingerBiscuit = B(box(-8, -27, 16, 54, 8), "#ecbf79", { dx: -3, dy: -2, i: dots(spread(-6, -22, 7, 22, 5, 4), 1.1, "#fffaf0") + S("M-3-22C-5-8-5 8-3 22", "#f8dca8", 1.8) });
 const cocoaBean = (x, y, r, s = 1) => at(x, y, r, s, B(el(0, 0, 7, 10), "#7a4228", { dx: -2, i: S("M-2-9C-4-3-4 3-2 9M3-8C4-3 4 3 3 8", "#542a17", 1.1) }));
 const braisingCube = (x, y, s = 1) => at(x, y, 0, s, F("M-13-6L-1-12L13-7L1 0Z", "#cf5a50") + F("M-13-6L1 0V14L-13 7Z", "#b03a36") + F("M13-7L1 0V14L13 6Z", "#7d2426") + S("M-9-1C-5 1-4 4 0 5M-7-7C-2-8 2-5 7-7", FAT, 1.7));
+
+/** Grain de café, sillon clair. */
+const coffeeBean = (x, y, r, s = 1) => at(x, y, r, s, B(el(0, 0, 7, 10), "#6b4028", { dx: -2, i: S("M0-10C4-4-4 4 0 10", "#3c2114", 1.8) }));
+/** Rose épanouie, centrée sur l'origine. */
+const rose = (c = "#d9718a") => [0, 72, 144, 216, 288].map((a, k) => at(0, 0, a, 1, F("M0 3C-15 1-15-17 0-20C15-17 15 1 0 3Z", k % 2 ? c : dk(c, 0.12)))).join("")
+  + ball(0, 0, 11, 11, lt(c, 0.12), { hl: 0 }) + S("M-6 2C-6-7 6-8 6 0C6 6-2 6-2 1C-2-2 2-2 2 0", dk(c, 0.35), 1.8);
+const petal = (x, y, r, s, c) => at(x, y, r, s, B("M0 11C-12 5-12-8-4-11C-2-9 2-9 4-11C12-8 12 5 0 11Z", c, { dx: -2, dy: -2, i: S("M0 8C-1 2-1-3 0-6", dk(c, 0.16), 1.1) }));
+const pistachioEm = at(32, 32, -14, 1.7, pistachio);
+const nutTrio = [[42, 53, -20, 0.62], [54, 47, 30, 0.56]].map(([x, y, r, s]) => at(x, y, r, s, pistachio)).join("");
+/** Coeur d'artichaut coupé en deux : feuilles tendres emboîtées, foin pâle. */
+const artichokeHeart = at(0, 0, 0, 1, F("M-5 20H5L4 29H-4Z", "#c3cf94") + B("M0-28C10-20 22-8 20 6C18 18 10 23 0 23S-18 18-20 6C-22-8-10-20 0-28Z", "#9db873", { dx: -4, dy: 0 })
+  + F("M0-22C8-14 16-5 15 6C13 15 7 19 0 19S-13 15-15 6C-16-5-8-14 0-22Z", "#d6dfa6") + F("M0-14C6-8 11-1 10 7C9 13 5 15 0 15S-9 13-10 7C-11-1-6-8 0-14Z", "#eef0cd")
+  + S("M-5 12C-5 6-3 1 0-4C3 1 5 6 5 12M0 13V3", "#c2b67c", 1.5) + S("M-17 3C-15-6-9-14-3-20M17 3C15-6 9-14 3-20", "#7f9c5a", 1.4));
 
 export const extras = {
   "Boeuf à braiser": () => braisingCube(22, 21, 1.15) + braisingCube(45, 27, 1.05) + braisingCube(29, 45, 1.15),
@@ -50,4 +64,17 @@ export const extras = {
   "Vergeoise": () => bowl("#a5672f", { step: 4.2, w: 2.9, len: 0.6, alt: "#bd8145", s: "#6d3f1a" }, { b: BOWL.creme, front: at(41, 25, 38, 1, S("M0-4V-22", "#c9995c", 3.6) + B(el(0, 4, 7, 9.5), "#d9ab6c", { dx: -2 }) + E(0, 3, 5, 7, "#8f5626")) }),
   "Cognac": () => S("M32 44V56", "#c9d6d6", 3.6) + E(32, 58, 14, 3.4, "#aebcbc") + E(31, 57, 13, 2.8, "#dfe8e6") + B("M20 8H44C52 20 54 32 46 41C40 47 24 47 18 41C10 32 12 20 20 8Z", "#dbe5e3", { dx: -7, dy: 0, i: F("M0 25H64V60H0Z", "#c8741f") + F("M42 25H64V60H36C44 48 46 36 42 25Z", "#9c4f12") + E(32, 25, 20, 3.2, "#eba552") + S("M19 15C15 24 16 32 20 38", "#ffffff", 2.2) }) + E(32, 8, 12, 2.4, "#eef4f2"),
   "Vin jaune": () => bottle("square", "#d9a52c", { cap: "#7a2f2a", em: bunch("#c9b83e"), es: 0.26 }),
+  "Café": () => S("M46 27C60 24 60 43 45 42", "#e8dcc4", 4.4) + E(29, 54, 25, 5, "#cdbf9f") + E(29, 52.500, 25, 4.600, "#f1e8d2") + B("M8 22H50C50 38 45 51 35 51H23C13 51 8 38 8 22Z", "#f6eedb", { dx: -9, dy: 0 }) + E(29, 22, 21, 5.600, "#fffaf0") + E(29, 22.600, 18, 4.200, "#4a2a1a") + E(25, 22, 10, 1.700, "#7d4c2c") + coffeeBean(54, 55, 60, 0.7),
+  "Café instantané": () => jar("#6f432a", { lid: "#b3372c", em: mini(32, 32, 1, coffeeBean(22, 30, -24, 1.7) + coffeeBean(43, 35, 18, 1.7)), es: 0.27, i: dots(spread(14, 21, 50, 58, 4.2, 5), 0.9, "#9a6540") }),
+  "Thé noir": () => bowl("#5a3b2a", { step: 5, w: 2.1, len: 4.4, alt: "#8a5a38", s: "#27170f" }, { b: BOWL.vert, front: at(43, 57, 38, 0.72, leaf("#6b9a48", 8)) + at(43, 57, 82, 0.62, leaf("#7fae58", 8)) }),
+  "Fromage": () => wedge("#f3c94f", "#d98f35", { h: 23, rw: 6, i: holes([[21, 40, 4], [39, 42, 5], [30, 50, 2.6]], "#efbf45"), topI: holes([[37, 20, 4, 1.9]], "#f7d978") }),
+  "Fromage frais": () => tub("#8fb3c4", "#fffaf0", { band: R(8, 37, 50, 13, 0, "#fbf4df") + R(43, 37, 20, 13, 0, "#dfd5bd"), em: at(26, 49, 32, 0.42, leaf("#6b9a48", 8)) + at(33, 49, -4, 0.42, leaf("#7fae58", 8)) }),
+  "Coeur d'artichaut": () => at(20, 30, -14, 0.92, artichokeHeart) + at(45, 37, 16, 0.86, artichokeHeart),
+  "Margarine": () => B("M6 34H58L53 54C52.500 57 51 58 48 58H16C13 58 11.500 57 11 54Z", "#e9b93c", { dx: -10, dy: 0, i: R(8, 41, 50, 10, 0, "#fbf4df") + R(44, 41, 20, 10, 0, "#dfd5bd") }) + R(4, 31, 56, 5, 2.5, "#f3d071") + F("M9 31C10 21 20 24 26 19C33 13 45 17 47 23C53 24 55 27 55 31Z", "#fae79c") + S("M18 28C25 30 39 29 43 24C39 20 32 21 29 24", "#e0c054", 1.7) + mini(30, 46, 0.2, [0, 60, 120, 180, 240, 300].map(a => at(32, 32, a, 1, E(0, -16, 8, 13, "#e0a23e"))).join("") + E(32, 32, 9, 9, "#6b4526")),
+  "Pâte de pistache": () => jar("#93ad4c", { lid: "#5a3f2b", em: pistachioEm, es: 0.3 }),
+  "Pâte à tartiner pistache": () => tub("#f1e6cc", "#a9bf62", { band: R(8, 38, 50, 12, 0, "#7f9c4a") + R(43, 38, 20, 12, 0, "#66803a"), em: mini(30, 44, 0.24, pistachioEm) }) + at(47, 13, 34, 1, S("M0 4V-14", "#c9d1cf", 3)),
+  "Eau de rose": () => bottle("carafe", "#f3c3cb", { label: "", air: [24, "#eef0e8"] }) + at(43, 47, 0, 0.72, rose()) + at(29, 57, -70, 0.42, leaf("#6b9a48", 9)),
+  "Pétale de rose": () => petal(16, 24, -30, 1.05, "#dd7a92") + petal(47, 19, 38, 1, "#e796a8") + petal(52, 45, 100, 0.95, "#d2647f") + petal(16, 49, -110, 0.95, "#e796a8") + at(33, 37, 0, 0.95, rose("#d2647f")),
+  "Mélasse de grenade": () => bottle("slim", "#6e1f2c", { cap: "#2b2422", label: "" }) + mini(45, 46, 0.52, fruits["Grenade"]()),
+  "Liqueur de pistache": () => bottle("flute", "#b9c870", { cap: "#8a6a35", em: pistachioEm, es: 0.24 }),
 };

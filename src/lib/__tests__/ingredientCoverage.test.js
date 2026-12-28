@@ -20,13 +20,22 @@ describe("base d'ingrédients : noms de recettes réels", () => {
     ["Coriandre en poudre", "Coriandre en poudre"], ["Flocons de piment", "Flocons de piment"], ["Sumac", "Sumac"], ["Bouquet garni", "Bouquet garni"],
     ["Citron confit", "Citron confit"], ["Datte medjool", "Datte"], ["Noix de coco râpée", "Noix de coco râpée"], ["Jus de pamplemousse", "Jus de pamplemousse"],
     ["Huile", "Huile de tournesol"], ["Vinaigre de xérès", "Vinaigre de xérès"], ["Vin jaune", "Vin jaune"], ["Cognac", "Cognac"],
+    ["Pétale de rose", "Pétale de rose"], ["Eau de rose", "Eau de rose"], ["Café", "Café"], ["Café instantané", "Café instantané"], ["Thé noir", "Thé noir"],
+    ["Pâte à tartiner pistache", "Pâte à tartiner pistache"], ["Pâte de pistache pure", "Pâte de pistache"], ["Liqueur de pistache", "Liqueur de pistache"], ["Pistaches émondées non salées", "Pistaches"],
+    ["Farine type 45", "Farine de blé"], ["Cœurs d'artichauts", "Coeur d'artichaut"], ["Mélange 4 épices", "Quatre-épices"], ["Mélasse de grenade", "Mélasse de grenade"],
+    ["fromage", "Fromage"], ["petits oignons blancs", "Oignon grelot"], ["margarine", "Margarine"], ["sucre semoule", "Sucre Blanc"],
     ["Beurre de cacao", "Beurre de cacao"], ["Biscuits à la cuillère", "Biscuit à la cuillère"], ["Vergeoise", "Vergeoise"],
   ])("« %s » trouve la fiche « %s »", (name, entry) => {
     expect(resolve(name)?.name).toBe(entry);
   });
 
   it("les alias ne débordent pas sur des ingrédients voisins", () => {
-    expect(resolve("fromage frais")).toBeNull();
+    expect(resolve("fromage frais")?.name).toBe("Fromage frais");
+    expect(resolve("fromages râpés")?.name).toBe("Emmental");
+    expect(resolve("fromage de chèvre")?.name).toBe("Fromage de chèvre");
+    expect(resolve("artichauts")?.name).toBe("Artichaut");
+    expect(resolve("thé vert")).toBeNull();
+    expect(resolve("farine complète")).toBeNull();
     expect(resolve("céleri rave")?.name).toBe("Céleri rave");
     expect(resolve("coriandre fraîche")?.name).toBe("Coriandre");
     expect(resolve("citron")?.name).toBe("Citron Jaune");
@@ -47,14 +56,20 @@ describe("base d'ingrédients : noms de recettes réels", () => {
 describe("régimes sur la base réelle", () => {
   const eligible = (allergen, ...names) => isEligible(recipe(...names), { allergens: [allergen] }, { resolver: resolve });
   it("garde les farines sans gluten", () => {
-    expect(eligible("Gluten", "farine de châtaigne", "Farine de noisettes", "farine de riz", "farine de maïs", "Farine de pois chiches", "Pâtes sans gluten", "Sirop d'érable")).toBe(true);
+    expect(eligible("Gluten", "farine de châtaigne", "Farine de noisettes", "farine de riz", "farine de maïs", "Farine de pois chiches", "Pâtes sans gluten", "Sirop d'érable", "sucre semoule", "Pâte de pistache pure", "Pâte à tartiner pistache", "Pétales de rose comestibles")).toBe(true);
   });
-  it.each(["farine", "farine de blé", "farine complète", "mélange farine de riz et farine de blé", "Spaghetti", "Pâtes bucatini", "Lasagne", "Biscuits à la cuillère", "Sauce soja"])("écarte « %s » sans gluten", (name) => {
+  it.each(["farine", "farine de blé", "farine complète", "mélange farine de riz et farine de blé", "Spaghetti", "Pâtes bucatini", "Lasagne", "Biscuits à la cuillère", "Sauce soja", "Farine type 45", "Pâte feuilletée", "Pâtes fraîches", "semoule de blé"])("écarte « %s » sans gluten", (name) => {
     expect(eligible("Gluten", name)).toBe(false);
   });
   it("le biscuit à la cuillère contient de l'œuf : ni vegan, ni sans œuf", () => {
     expect(isRecipeVegan(recipe("Biscuits à la cuillère", "Fraise"), resolve)).toBe(false);
     expect(eligible("Œuf", "Biscuits à la cuillère")).toBe(false);
+  });
+  it("la pâte à tartiner contient du lait, la margarine non", () => {
+    expect(isRecipeVegan(recipe("Pâte à tartiner pistache"), resolve)).toBe(false);
+    expect(eligible("Lactose", "Pâte à tartiner pistache")).toBe(false);
+    expect(isRecipeVegan(recipe("margarine"), resolve)).toBe(true);
+    expect(eligible("Lactose", "margarine")).toBe(true);
   });
   it("reconnaît « œuf » avec sa ligature même sans fiche", () => {
     expect(isEligible(recipe("Œufs"), { allergens: ["Œuf"] }, {})).toBe(false);
