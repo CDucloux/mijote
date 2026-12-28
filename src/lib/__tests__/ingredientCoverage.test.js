@@ -25,6 +25,9 @@ describe("base d'ingrédients : noms de recettes réels", () => {
     ["Farine type 45", "Farine de blé"], ["Cœurs d'artichauts", "Coeur d'artichaut"], ["Mélange 4 épices", "Quatre-épices"], ["Mélasse de grenade", "Mélasse de grenade"],
     ["fromage", "Fromage"], ["petits oignons blancs", "Oignon grelot"], ["margarine", "Margarine"], ["sucre semoule", "Sucre Blanc"],
     ["Beurre de cacao", "Beurre de cacao"], ["Biscuits à la cuillère", "Biscuit à la cuillère"], ["Vergeoise", "Vergeoise"],
+    ["poivre blanc", "Poivre blanc"], ["graisse d'oie", "Graisse d'oie"], ["sirop de datte", "Sirop de datte"], ["graine de carvi", "Graines de carvi"], ["mirin", "Mirin"],
+    ["crème de coco", "Crème de coco"], ["châtaigne", "Châtaigne"], ["marrons cuits", "Châtaigne"], ["vin de Shaoxing", "Vin de Shaoxing"], ["labneh", "Labneh"],
+    ["oignon vert", "Cébette"], ["raisin rouge", "Raisin"], ["mezze maniche", "Rigatoni"],
   ])("« %s » trouve la fiche « %s »", (name, entry) => {
     expect(resolve(name)?.name).toBe(entry);
   });
@@ -39,6 +42,13 @@ describe("base d'ingrédients : noms de recettes réels", () => {
     expect(resolve("céleri rave")?.name).toBe("Céleri rave");
     expect(resolve("coriandre fraîche")?.name).toBe("Coriandre");
     expect(resolve("citron")?.name).toBe("Citron Jaune");
+    expect(resolve("poivre")?.name).toBe("Poivre Noir");
+    expect(resolve("farine de châtaigne")?.name).toBe("Farine de châtaigne");
+    expect(resolve("lait de coco")?.name).toBe("Lait de coco");
+    expect(resolve("vin blanc")?.name).toBe("Vin Blanc");
+    expect(resolve("vin jaune")?.name).toBe("Vin jaune");
+    expect(resolve("datte")?.name).toBe("Datte");
+    expect(resolve("graines de cumin")?.name).toBe("Graines de cumin");
   });
 
   it("aucun nom ni alias n'est revendiqué par deux fiches", () => {
@@ -70,6 +80,21 @@ describe("régimes sur la base réelle", () => {
     expect(eligible("Lactose", "Pâte à tartiner pistache")).toBe(false);
     expect(isRecipeVegan(recipe("margarine"), resolve)).toBe(true);
     expect(eligible("Lactose", "margarine")).toBe(true);
+  });
+  it("le vin de Shaoxing contient du blé, pas le mirin", () => {
+    expect(eligible("Gluten", "vin de Shaoxing")).toBe(false);
+    expect(eligible("Gluten", "mirin")).toBe(true);
+  });
+  it("les laits et crèmes végétaux restent sans lactose, le labneh non", () => {
+    expect(eligible("Lactose", "crème de coco", "Lait de coco", "lait d'amande", "beurre de cacahuète", "crème de marrons", "laitue")).toBe(true);
+    expect(isRecipeVegan(recipe("crème de coco"), resolve)).toBe(true);
+    expect(isRecipeVegan(recipe("labneh"), resolve)).toBe(false);
+    expect(isEligible(recipe("labneh"), { allergens: ["Lactose"] }, {})).toBe(false);
+    expect(eligible("Lactose", "lait de coco et crème liquide")).toBe(false);
+  });
+  it("la graisse d'oie n'est pas végétarienne, la châtaigne n'est pas un fruit à coque", () => {
+    expect(isEligible(recipe("graisse d'oie"), { diet: "vegetarien" }, { resolver: resolve })).toBe(false);
+    expect(eligible("Fruits à coque", "châtaigne")).toBe(true);
   });
   it("reconnaît « œuf » avec sa ligature même sans fiche", () => {
     expect(isEligible(recipe("Œufs"), { allergens: ["Œuf"] }, {})).toBe(false);

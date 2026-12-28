@@ -1,9 +1,9 @@
-# Base d'ingrédients Cardamome (384) – généré, réimportable. Valeurs pour 100 g.
+# Base d'ingrédients Cardamome (393) – généré, réimportable. Valeurs pour 100 g.
 # Valeurs nutritionnelles de référence : table Ciqual (data/ciqual/).
 
 schema_version: 1
 exported_at: 2026-12-28T11:34:11.863Z
-count: 384
+count: 393
 ingredients:
 
 - id: db_i1781044604989
@@ -291,6 +291,7 @@ ingredients:
   aliases:
     - ciboule
     - oignon nouveau
+    - oignon vert
   category: vegetable
   months:
     - 3
@@ -2439,6 +2440,10 @@ ingredients:
 
 - id: db_i1784941283081214
   name: Raisin
+  aliases:
+    - raisin rouge
+    - raisin noir
+    - raisin blanc
   category: fruit
   months:
     - 8
@@ -2511,6 +2516,41 @@ ingredients:
     omega3: 0.019
     fiber: 1.8
     salt: 0.007
+
+- id: db_i1798455600007
+  name: Châtaigne
+  aliases:
+    - marron
+    - châtaigne cuite
+    - marron cuit
+    - châtaigne sous vide
+  category: fruit
+  months:
+    - 9
+    - 10
+    - 11
+    - 12
+  gramsPerPiece: 15
+  tips:
+    - type: prep
+      text: Incisez l'écorce sur la face bombée avant de les cuire, sinon elles éclatent.
+    - type: prep
+      text: Épluchez-les encore chaudes, la petite peau brune part avec l'écorce.
+    - type: conservation
+      text: Au réfrigérateur dans un sac en papier, elles sèchent vite à température ambiante.
+  ciqual:
+    code: 15024
+    name: "Châtaigne, crue"
+  nutrition:
+    calories: 189
+    protein: 2.02
+    carbs: 36.8
+    sugar: 7.92
+    fat: 1.76
+    saturatedFat: 0.33
+    omega3: 0.062
+    fiber: 8.1
+    salt: 0.006
 
 - id: db_i1781961105602
   name: Beurre de baratte
@@ -3393,6 +3433,34 @@ ingredients:
     omega3: 0.011
     fiber: 0
     salt: 0.1
+
+- id: db_i1798455600009
+  name: Labneh
+  aliases:
+    - labné
+    - lebné
+    - labneh nature
+  category: dairy
+  tips:
+    - type: prep
+      text: "Salez un yaourt à la grecque et laissez-le s'égoutter une nuit au frais dans un linge : c'est du labneh."
+    - type: usage
+      text: Étalé dans une assiette, creusé à la cuillère et garni d'huile d'olive et de zaatar.
+    - type: conservation
+      text: Roulé en billes et couvert d'huile, il tient deux semaines au réfrigérateur.
+  ciqual:
+    code: 19666
+    name: "Fromage frais type petit suisse, nature, 10% MG environ"
+  nutrition:
+    calories: 137
+    protein: 9.19
+    carbs: 2.61
+    sugar: 2.61
+    fat: 9.89
+    saturatedFat: 6.55
+    omega3: 0.033
+    fiber: 0.78
+    salt: 0.075
 
 - id: db_i1792000000002
   name: Blanc d'oeuf
@@ -4768,6 +4836,30 @@ ingredients:
     omega3: 0.234
     fiber: 0.73
     salt: 4.75
+
+- id: db_i1798455600002
+  name: Graisse d'oie
+  category: meat
+  tips:
+    - type: usage
+      text: "Faites-y rôtir des pommes de terre : elle supporte bien la chaleur et donne une croûte très croustillante."
+    - type: conservation
+      text: Au réfrigérateur dans un bocal fermé, prélevée avec une cuillère propre.
+    - type: antigaspi
+      text: Filtrée après cuisson, elle ressert deux ou trois fois.
+  ciqual:
+    code: 16560
+    name: "Graisse d'oie"
+  nutrition:
+    calories: 898
+    protein: 0
+    carbs: 0
+    sugar: 0
+    fat: 99.8
+    saturatedFat: 27.7
+    omega3: 0.5
+    fiber: 0
+    salt: 0
 
 - id: db_i1781887453995
   name: Anchois
@@ -6265,6 +6357,8 @@ ingredients:
 
 - id: db_i1781257428031
   name: Rigatoni
+  aliases:
+    - mezze maniche
   category: grain
   image: https://firebasestorage.googleapis.com/v0/b/mijote-b8a6d.firebasestorage.app/o/master%2Fingredients%2Fmqaqog60ti7wqn.png?alt=media&token=68d35940-9580-46f3-8fd4-a5ab837d9b0d
   ciqual:
@@ -8058,6 +8152,58 @@ ingredients:
     fiber: 40.1
     salt: 0.09
 
+- id: db_i1798455600001
+  name: Poivre blanc
+  aliases:
+    - poivre blanc moulu
+    - poivre blanc en poudre
+    - poivre blanc en grains
+  category: condiment
+  tips:
+    - type: prep
+      text: Moulez-le au dernier moment et en petite quantité, il est plus piquant et plus animal que le noir.
+    - type: usage
+      text: Pour les sauces blanches, purées et poissons où des points noirs feraient tache.
+    - type: conservation
+      text: "En grains, à l'abri de la lumière : moulu, il perd son parfum en quelques semaines."
+  ciqual:
+    code: 11019
+    name: "Poivre blanc, poudre"
+  nutrition:
+    calories: 313
+    protein: 12.1
+    carbs: 48.3
+    fat: 2.12
+    saturatedFat: 0.63
+    fiber: 26.2
+    salt: 0.013
+
+- id: db_i1798455600004
+  name: Graines de carvi
+  aliases:
+    - carvi
+    - cumin des prés
+  category: condiment
+  tips:
+    - type: prep
+      text: Torréfiez-les une minute à sec, jusqu'à ce qu'elles embaument.
+    - type: usage
+      text: Avec le chou, les pommes de terre et le pain de seigle ; c'est aussi l'épice de la harissa.
+    - type: conservation
+      text: "Ne les confondez pas avec le cumin : même silhouette, mais un goût anisé."
+  ciqual:
+    code: 11064
+    name: "Carvi, graine"
+  nutrition:
+    calories: 334
+    protein: 19.8
+    carbs: 11.9
+    sugar: 0.64
+    fat: 14.6
+    saturatedFat: 0.62
+    fiber: 38
+    salt: 0.043
+
 - id: db_i1781280794646
   name: Amandes
   category: nuts_seeds
@@ -8715,6 +8861,32 @@ ingredients:
     fiber: 0
     salt: 0.07
 
+- id: db_i1798455600003
+  name: Sirop de datte
+  aliases:
+    - mélasse de datte
+    - miel de datte
+    - silan
+  category: sugar
+  tips:
+    - type: usage
+      text: Un filet sur du labneh, des légumes rôtis ou un porridge apporte un goût de caramel et de fruit.
+    - type: prep
+      text: Trop épais ? Quelques secondes dans un bain d'eau chaude et il coule à nouveau.
+  ciqual:
+    code: 31067
+    name: "Mélasse de canne"
+  nutrition:
+    calories: 300
+    protein: 0
+    carbs: 74.7
+    sugar: 74.7
+    fat: 0.1
+    saturatedFat: 0.018
+    omega3: 0
+    fiber: 0
+    salt: 0.093
+
 - id: db_i1798390800022
   name: Beurre de cacao
   category: baking
@@ -9083,6 +9255,61 @@ ingredients:
     fiber: 0
     salt: 0
 
+- id: db_i1798455600005
+  name: Mirin
+  aliases:
+    - hon mirin
+    - vin de riz doux
+  category: alcohol
+  tips:
+    - type: usage
+      text: Il fait briller les laques et adoucit la sauce soja, comme dans le teriyaki.
+    - type: prep
+      text: Portez-le à frémissement une minute pour chasser l'alcool avant une sauce froide.
+    - type: conservation
+      text: Après ouverture, bouteille bien fermée au frais et à l'abri de la lumière.
+  ciqual:
+    code: 1006
+    name: "Vin doux"
+  nutrition:
+    calories: 148
+    protein: 0.2
+    carbs: 9.96
+    sugar: 7.78
+    fat: 0
+    saturatedFat: 0
+    omega3: 0
+    fiber: 0
+    salt: 0.023
+
+- id: db_i1798455600008
+  name: Vin de Shaoxing
+  aliases:
+    - vin shaoxing
+    - vin de riz de shaoxing
+    - vin de riz chinois
+    - vin jaune chinois
+  category: alcohol
+  tips:
+    - type: usage
+      text: Une cuillère sur les bords du wok bien chaud parfume tout le sauté.
+    - type: prep
+      text: Pas de vin de Shaoxing ? Le xérès sec est ce qui s'en rapproche le plus.
+    - type: conservation
+      text: À température ambiante, bouchon serré, il se garde plusieurs mois.
+  ciqual:
+    code: 1026
+    name: "Saké ou alcool de riz"
+  nutrition:
+    calories: 113
+    protein: 0
+    carbs: 0
+    sugar: 0
+    fat: 0
+    saturatedFat: 0
+    fiber: 0
+    salt: 0.005
+
 - id: db_i17849415222922400
   name: Cacao en poudre
   category: other
@@ -9322,3 +9549,29 @@ ingredients:
     omega3: 0.55
     fiber: 0
     salt: 0.025
+
+- id: db_i1798455600006
+  name: Crème de coco
+  aliases:
+    - crème de noix de coco
+  category: other
+  tips:
+    - type: prep
+      text: "Placez une boîte de lait de coco entier une nuit au froid : la crème fige en surface, il suffit de la prélever."
+    - type: usage
+      text: Plus épaisse que le lait de coco, elle se monte en chantilly végétale et lie les currys.
+    - type: antigaspi
+      text: Le reste se congèle très bien dans un bac à glaçons.
+  ciqual:
+    code: 18041
+    name: "Lait de coco"
+  nutrition:
+    calories: 199
+    protein: 1.94
+    carbs: 4.29
+    sugar: 2.5
+    fat: 19.2
+    saturatedFat: 17
+    omega3: 0.02
+    fiber: 0.75
+    salt: 0.068

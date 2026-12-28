@@ -1,9 +1,9 @@
 /** Ingrédients ajoutés depuis les recettes : même style, tirés des familles existantes. */
 import { F, S, E, R, B, at, box, el, ball, leaf, dk, lt, spread, dots, mini } from "./kit.mjs";
-import { bottle, jar, bowl, tub, wedge, BOWL } from "./families.mjs";
+import { bottle, jar, bowl, dish, tub, wedge, BOWL } from "./families.mjs";
 import { holes } from "./dairy.mjs";
 import { minced, FAT } from "./animals.mjs";
-import { ear } from "./grains.mjs";
+import { ear, chestnut } from "./grains.mjs";
 import { fruits, slice } from "./fruits.mjs";
 import { bunch, spice, seedOne, sprig, coco, pantry } from "./pantry.mjs";
 import { chili } from "./vegetables.mjs";
@@ -36,6 +36,10 @@ const nutTrio = [[42, 53, -20, 0.62], [54, 47, 30, 0.56]].map(([x, y, r, s]) => 
 const artichokeHeart = at(0, 0, 0, 1, F("M-5 20H5L4 29H-4Z", "#c3cf94") + B("M0-28C10-20 22-8 20 6C18 18 10 23 0 23S-18 18-20 6C-22-8-10-20 0-28Z", "#9db873", { dx: -4, dy: 0 })
   + F("M0-22C8-14 16-5 15 6C13 15 7 19 0 19S-13 15-15 6C-16-5-8-14 0-22Z", "#d6dfa6") + F("M0-14C6-8 11-1 10 7C9 13 5 15 0 15S-9 13-10 7C-11-1-6-8 0-14Z", "#eef0cd")
   + S("M-5 12C-5 6-3 1 0-4C3 1 5 6 5 12M0 13V3", "#c2b67c", 1.5) + S("M-17 3C-15-6-9-14-3-20M17 3C15-6 9-14 3-20", "#7f9c5a", 1.4));
+/** Oie blanche de profil, emblème de bocal. */
+const goose = F("M10 40C10 28 24 26 34 30C40 30 41 24 40 16C39 6 53 4 54 13L62 17L53 19C52 28 54 34 50 42C46 54 18 56 10 40Z", "#fffdf6") + F("M53 11L62 17L53 19Z", "#e58a2c") + S("M18 38C26 46 36 44 40 36", "#b9c3bd", 3) + S("M27 52V61M36 51V61", "#e58a2c", 3) + E(47, 12, 2, 2, "#2b2422");
+/** Grain de carvi : croissant côtelé, plus arqué que le cumin. */
+const carawayOne = B("M-3-10C7-6 8 6-2 10C1 4 1-4-3-10Z", "#7a5230", { dx: -1.5, i: S("M0-8C4-3 4 3 0 8", "#d9b98a", 1.1) });
 
 export const extras = {
   "Boeuf à braiser": () => braisingCube(22, 21, 1.15) + braisingCube(45, 27, 1.05) + braisingCube(29, 45, 1.15),
@@ -77,4 +81,13 @@ export const extras = {
   "Pétale de rose": () => petal(16, 24, -30, 1.05, "#dd7a92") + petal(47, 19, 38, 1, "#e796a8") + petal(52, 45, 100, 0.95, "#d2647f") + petal(16, 49, -110, 0.95, "#e796a8") + at(33, 37, 0, 0.95, rose("#d2647f")),
   "Mélasse de grenade": () => bottle("slim", "#6e1f2c", { cap: "#2b2422", label: "" }) + mini(45, 46, 0.52, fruits["Grenade"]()),
   "Liqueur de pistache": () => bottle("flute", "#b9c870", { cap: "#8a6a35", em: pistachioEm, es: 0.24 }),
+  "Poivre blanc": () => bowl("#efe4c8", { step: 6.4, w: 5.4, len: 0, alt: "#fbf4e0", s: "#b8a67e" }, { b: BOWL.ardoise, front: ball(47, 55, 4.4, 4.4, "#f1e6ca") + ball(56, 52, 4, 4, "#e4d6b2") + ball(53, 59, 3.6, 3.6, "#f7eed8") }),
+  "Graisse d'oie": () => jar("#fbf3d6", { lid: "#5f7f93", label: "#a9c1cc", em: goose, es: 0.27 }),
+  "Sirop de datte": () => bottle("carafe", "#5a2a18", { label: "", neck: S("M20 34C17 40 17 48 20 54", "#a8623c", 2.2) }) + B(box(21, 2, 23, 8, 2.5), "#d9a441", { dx: -5, dy: 0 }) + mini(45, 48, 0.5, fruits["Datte"]()),
+  "Graines de carvi": () => [[14, 19, -20], [31, 13, 40], [49, 19, -60], [22, 33, 70], [40, 32, 5], [55, 36, 150], [13, 48, 24], [31, 49, -40], [47, 51, 84]].map(([x, y, r]) => at(x, y, r, 1.12, carawayOne)).join(""),
+  "Mirin": () => bottle("slim", "#e3b85a", { cap: "#3f6b57", em: at(32, 60, -16, 1, ear("#d9b45a")) + at(32, 60, 18, 0.95, ear("#c79a3e")), es: 0.25 }),
+  "Crème de coco": () => at(3, -4, 0, 0.86, at(12, 14, 0, 0.8, coco())) + tub("#6f9c7a", "#fffdf6", { band: R(8, 38, 50, 11, 0, "#fbf4df") + R(43, 38, 20, 11, 0, "#dfd5bd"), em: mini(30, 43.5, 0.15, coco()) }),
+  "Châtaigne": () => at(22, 25, -20, 1, chestnut) + at(45, 32, 22, 0.96, chestnut) + at(27, 47, 6, 0.86, chestnut),
+  "Vin de Shaoxing": () => B("M22 14H42V19C54 23 58 32 56 42C54 54 47 61 32 61S10 54 8 42C6 32 10 23 22 19Z", "#8a3f26", { dx: -9, dy: 0, i: S("M14 32C12 40 14 48 18 53", "#c07a55", 2.4) }) + F("M19 15C19 5 25 4 32 4S45 5 45 15C40 18 24 18 19 15Z", "#d8453a") + S("M21 16C28 19 36 19 43 16", "#e8c25a", 2.6) + F("M32 25L46 39L32 53L18 39Z", "#d8453a") + S("M32 31V47M26 35H38V41H26Z", "#f4d57a", 2.4),
+  "Labneh": () => dish("#6f8fa6") + E(32, 35, 27, 8.4, "#d9d3c3") + F("M7 35C9 25 18 24 26 21C38 17 53 24 57 35C50 43.5 14 43.5 7 35Z", "#fffdf6") + S("M17 34C20 26 40 24 47 31C50 37 32 40 26 35C25 31 35 29 39 32", "#ddd7c8", 2) + S("M20 33.5C24 28 38 27 44 31.500C45 35 34 37 29 34.500", "#c9b13c", 2.4) + dots([[24, 29], [36, 26], [42, 36], [31, 38], [16, 36], [49, 33]], 0.9, "#7d8a3a") + at(49, 27, 34, 0.5, leaf("#6b9a48", 9)) + at(49, 27, -10, 0.46, leaf("#7fae58", 9)),
 };
