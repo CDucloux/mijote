@@ -10,13 +10,13 @@ const pistachio = B("M-15 0C-14-10 6-14 16-2C16 8-2 14-11 9C-14 7-15 4-15 0Z", "
 export const flower = (petal, core, n = 12) => Array.from({ length: n }, (_, k) => at(32, 32, k * 360 / n, 1, F("M0-10C-7-16-6-26 0-30C6-26 7-16 0-10Z", k % 2 ? petal : dk(petal, 0.1)))).join("") + E(32, 32, 12, 12, core) + dots(spread(25, 25, 39, 39, 5, 3), 1, lt(core, 0.25));
 
 export const plants = {
-  "Lentilles Corail": () => bowl("#ee8f4e", { step: 6, w: 5, alt: "#f6a566" }),
-  "Lentilles Vertes": () => bowl("#8d9145", { step: 6, w: 5, alt: "#747a36" }),
-  "Pois cassés": () => bowl("#a5bd55", { step: 7, w: 6, alt: "#bcd06e", seed: 8 }),
+  "Lentilles Corail": () => bowl("#ee8f4e", { shape: "lens", step: 5, w: 3.4, len: 1.9, alt: "#f6a566" }),
+  "Lentilles Vertes": () => bowl("#8d9145", { shape: "lens", step: 5, w: 3.6, len: 1.9, alt: "#747a36" }),
+  "Pois cassés": () => bowl("#a5bd55", { shape: "lens", step: 5.6, w: 4.6, len: 1.2, alt: "#bcd06e", seed: 8 }),
   "Graines de chia": () => bowl("#6b655f", { step: 4, w: 2.700, alt: "#a49b8f", s: "#35302c" }, { b: BOWL.vert }),
-  "Graines de lin": () => bowl("#9c5a2c", { step: 5, w: 2.800, len: 2.400, alt: "#b8743c" }, { b: BOWL.vert }),
+  "Graines de lin": () => bowl("#9c5a2c", { shape: "seed", step: 4.6, w: 2.800, len: 2.400, alt: "#b8743c" }, { b: BOWL.vert }),
   "Graines de pavot": () => bowl("#4a5266", { step: 3.700, w: 2.100, alt: "#6a7388", s: "#262a36" }, { b: BOWL.vert }),
-  "Graines de sésame": () => bowl("#f3e2b6", { step: 4.800, w: 2.700, len: 1.700, alt: "#fbf0d2", s: "#c7a566" }, { b: BOWL.vert }),
+  "Graines de sésame": () => bowl("#f3e2b6", { shape: "seed", step: 4.2, w: 2.7, len: 1.8, alt: "#fbf0d2", s: "#c7a566" }, { b: BOWL.vert }),
   "Poudre d'amande": () => bowl("#f0dcb4", "powder", { b: BOWL.vert, front: at(49, 50, 34, 0.72, almond("#b9733c")) }),
   "Tahini": () => jar("#d9b57c", { lid: "#7f9c5a", em: `<g transform="translate(32 32) scale(1.900)">${[[-9, 2, -30], [0, -5, 0], [9, 2, 30], [0, 8, 0]].map(([x, y, r]) => at(x, y, r, 0.5, F("M0-10C6-4 6 6 0 9C-6 6-6-4 0-10Z", "#cfa35a"))).join("")}</g>` }),
 };

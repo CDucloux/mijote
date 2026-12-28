@@ -1,19 +1,13 @@
 /** Dessins soignés, étal (suite) : pièces de bœuf et de porc, hachis, charcuterie tranchée, mer. */
-import { canvas, chips, clip, fill, heap, line, mix, n, oval, place, rng, solid, spline, tones, toothedLeaf, volume } from "./craft.mjs";
+import { canvas, chips, clip, fill, fruitLeaf, heap, line, mix, n, oval, place, rng, solid, spline, tones, toothedLeaf, volume } from "./craft.mjs";
+import { mince } from "./mince.mjs";
 import { link } from "./refined-meat.mjs";
 import { filledDish } from "./vessels.mjs";
 
-const { PI, cos, sin } = Math;
+const { cos, sin } = Math;
 const FAT = tones("#fdf0de", "#a5604e", "#ffffff"), BONE = tones("#f8ead0", "#9a7450", "#ffffff");
 const scaleUp = drawing => `<g transform="scale(3.125)">${drawing}</g>`;
 
-/** Viande hachée : vermicelles tordus rangés du fond vers l'avant, points de gras. */
-const minced = (color, deep, fat) => {
-  const t = tones(color, deep, "#ffd8c8"), random = rng(8), rows = [];
-  for (let r = 0; r < 9; r++) { const y = 52 + r * 14, half = 22 + r * 8.600; for (let k = 0; k < 4 + r; k++) { const x = 100 + ((k + 0.5) / (4 + r) * 2 - 1) * half + (random() - 0.5) * 8, a = random() * PI, l = 13 + random() * 6; rows.push({ y: y + (random() - 0.5) * 8, x, a, l, bend: (random() - 0.5) * 18, tone: random(), white: random() < 0.2 }); } }
-  const strand = ({ x, y, a, l, bend, tone, white }) => { const d = `M${n(x - l * cos(a))} ${n(y - l * 0.6 * sin(a))}Q${n(x - bend * 0.3)} ${n(y + bend * 0.7)} ${n(x + l * cos(a))} ${n(y + l * 0.6 * sin(a))}`, c = white ? fat : x > 140 ? t.shade : tone > 0.6 ? mix(color, "#ffffff", 0.14) : tone < 0.25 ? t.shade : color; return line(d, t.line, 16.500) + line(d, c, 13) + line(d, mix(c, "#ffffff", 0.42), 2.800, ' transform="translate(-1.600 -3.200)"'); };
-  return canvas(fill("M14 168C14 154 60 146 100 146S186 154 186 168S150 188 100 188S14 182 14 168Z", t.line) + fill("M40 160C52 110 70 60 100 44C130 60 148 110 160 160Z", t.dark) + rows.map(strand).join(""));
-};
 /** Pavé de bœuf : gros grain, bord de gras fin, coupe sombre. */
 const flank = () => { const t = tones("#a02a36", "#34060f", "#ffa898"), d = "M20 116C10 86 34 62 70 52C112 38 160 30 180 50C194 68 184 100 154 118C120 140 74 152 46 146C30 142 24 130 20 116Z", grain = [-60, -44, -28, -12, 4, 20, 36, 52, 68].map(v => `M${100 + v - 26} 156C${100 + v - 14} 120 ${100 + v + 8} 80 ${100 + v + 34} 36`).join(""); return fill(d, t.dark, ` stroke="${t.line}" stroke-width="5" transform="translate(2 20)"`) + line("M24 142C48 176 120 160 168 128", t.shade, 4) + solid(d, t, line(grain, t.dark, 5) + line(grain, "#c9525a", 2.600, ' transform="translate(-4 0)"') + fill("M200 40C180 100 120 140 30 140V170H210V40Z", t.dark, ' opacity=".3"') + line("M30 100C34 78 60 64 90 56C120 48 150 42 170 50", "#f8d8c8", 4, ' opacity=".8"') + chips(rng(5), 16, [30, 50, 170, 130], 2.600, "#f3c4b8")); };
 /** Tranche épaisse persillée : `eye` place le nerf central. */
@@ -43,7 +37,9 @@ const salmon = () => { const t = tones("#f58a62", "#8a2a1c", "#ffe0c0"), sk = to
 const tunaTin = () => { const m = tones("#c4d0d4", "#3c4c58", "#ffffff"), b = tones("#3f7fae", "#12264c", "#cfeaff"), f = tones("#e0a88e", "#7a3a30", "#fff0e0"); return solid("M14 78V148C14 172 54 184 100 184S186 172 186 148V78Z", b, fill("M130 60H200V200H110C130 160 136 110 130 60Z", b.shade) + fill("M162 60H200V200H140C160 160 166 110 162 60Z", b.dark) + line("M16 94C24 114 60 122 100 122S176 114 184 94M16 150C28 168 60 174 100 174S172 168 184 150", "#ffffff", 3) + place(92, 146, -3, 0.42, solid("M-92 3C-70-34 10-42 78-4L104-26C98-8 98 10 104 30L78 8C10 42-70 38-92 3Z", tones("#e8f0f2", "#3c4c58"), fill("M-100-2C-30-14 40-12 110 0V-50H-100Z", "#8fb0c4") + line("M-52-24C-42-8-42 12-54 26", "#5f7f94", 5)) + oval(-70, -4, 7, 7, "#1a2230"))) + solid("M14 78C14 56 54 44 100 44S186 56 186 78S146 112 100 112S14 100 14 78Z", m, oval(100, 77, 78, 28, m.dark) + clip("M22 77A78 28 0 0 1 178 77A78 28 0 0 1 22 77Z", fill("M10 40H190V120H10Z", f.base) + line("M24 72C50 60 80 66 104 58M40 88C70 76 104 84 136 72M80 100C104 92 140 96 172 82M112 66C130 58 150 62 170 60", f.dark, 5) + line("M24 68C50 56 80 62 104 54M40 84C70 72 104 80 136 68M80 96C104 88 140 92 172 78", f.light, 3.400) + oval(140, 92, 16, 5, "#fff0c8", ' opacity=".5"'))) + solid("M120 48C116 26 138 8 164 14C186 18 192 36 182 50C176 58 160 60 148 58L150 50C160 52 172 50 176 42C182 30 172 22 158 22C140 20 130 32 134 48Z", m, "", 1.800); };
 
 export const refinedBoard = {
-  "Boeuf haché": () => minced("#bf3238", "#430812", "#f6c6b8"), "Agneau haché": () => minced("#cb5458", "#560c1c", "#fbe0d4"), "Porc haché": () => minced("#e59a92", "#8a3440", "#fff0e8"),
+  "Boeuf haché": () => mince("#d23a45", "#4a0814", "#ffd9cc", { seed: 21, herb: toothedLeaf(42, 80, -66, 0.62, "#4c9a42") + toothedLeaf(44, 80, 0, 0.72, "#62ad4c") + toothedLeaf(46, 82, 62, 0.58, "#569f46") }),
+  "Agneau haché": () => mince("#c65a5c", "#4e101c", "#fdeadd", { seed: 21, herb: fruitLeaf(38, 80, -78, 0.8, "#4c9a42", 6) + fruitLeaf(40, 78, 52, 0.74, "#569f46", -6) + fruitLeaf(40, 80, -14, 0.86, "#62ad4c", 4) }),
+  "Porc haché": () => mince("#eda79c", "#84343f", "#fff6ee", { seed: 34, wave: 2.4, turns: 9, loose: 2 }),
   "Bavette de boeuf": () => canvas(flank()), "Entrecôte de boeuf": () => canvas(ribeye()), "Échine de porc": () => canvas(shoulder()), "Boeuf à braiser": stewBeef, "Lardons": lardons, "Pancetta": () => canvas(pancetta()), "Chorizo": chorizo, "Saucisson sec": saucisson, "Cuisse de canard confit": () => canvas(duckLeg()),
   "Bouillon de boeuf": () => broth("#a85f24", "", beefSide), "Bouillon de volaille": () => broth("#e8b440", "", henSide), "Bouillon de légumes": () => broth("#dda73c", roundVeg, toothedLeaf(146, 178, -20, 0.8, "#4c9a42") + toothedLeaf(150, 178, 30, 0.8, "#62ad4c"), "#7f9c5a"),
   "Moule": mussels, "Pavé de Saumon": () => canvas(salmon()), "Conserve de Thon": () => canvas(tunaTin()),
