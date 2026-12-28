@@ -17,6 +17,18 @@ describe("normalizeName", () => {
 });
 
 describe("findIngredientMatch", () => {
+  it("« bœuf » et « boeuf » sont le même mot (non-régression)", () => {
+    const db = [{ id: "hache", name: "Boeuf haché" }];
+    expect(normalizeName("Bœuf haché")).toBe("boeuf hache");
+    expect(findIngredientMatch("Bœuf haché", db)?.id).toBe("hache");
+  });
+
+  it("un alias à qualificatif ne capte pas le mot nu", () => {
+    const db = [{ id: "emmental", name: "Emmental", aliases: ["fromage râpé"] }];
+    expect(findIngredientMatch("Fromages râpés", db)?.id).toBe("emmental");
+    expect(findIngredientMatch("fromage frais", db)).toBeNull();
+  });
+
   it("A – exact normalized match", () => {
     expect(findIngredientMatch("ail", db).id).toBe("ail");
     expect(findIngredientMatch("Huile d'olive", db).id).toBe("huile-olive");

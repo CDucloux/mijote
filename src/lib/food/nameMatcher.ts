@@ -36,11 +36,12 @@ export type Resolver<T extends MatchableEntry = DbEntry> = (name: string | null 
 /** Résolveur sur la base d'ingrédients : rend la fiche complète (catégorie, saisons…). */
 export type IngredientResolver = Resolver<IngredientDbItem>;
 
-/** Minuscules, sans accents ni ponctuation, espaces compactés. « Huile d'olive »
- * → « huile d olive ». */
+/** Minuscules, sans accents ni ponctuation, ligatures dépliées, espaces compactés.
+ * « Huile d'olive » → « huile d olive », « Bœuf » → « boeuf ». */
 export function normalizeName(s: string | null | undefined): string {
   return (s || "")
     .toLowerCase()
+    .replace(/œ/g, "oe").replace(/æ/g, "ae")
     .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9 ]+/g, " ")
     .replace(/\s+/g, " ")
@@ -87,9 +88,17 @@ const RAW_QUALIFIERS = [
 ];
 const MATCH_QUALIFIERS = new Set(RAW_QUALIFIERS.map(w => singularizeWord(normalizeName(w))));
 
+const contentTokens = (normName: string): string[] =>
+  singularizeName(normName).split(" ").filter(t => t && !MATCH_CONNECTORS.has(t));
+
+/**
+ * Un alias qui porte un qualificatif (« fromage râpé ») l'a voulu : il ne doit pas
+ * capter le mot nu ni ses autres états (« fromage frais »).
+ */
+const hasQualifier = (normName: string): boolean => contentTokens(normName).some(t => MATCH_QUALIFIERS.has(t));
+
 function stripToCanonical(normName: string): string {
-  const toks = singularizeName(normName).split(" ").filter(Boolean)
-    .filter(t => !MATCH_CONNECTORS.has(t) && !MATCH_QUALIFIERS.has(t));
+  const toks = contentTokens(normName).filter(t => !MATCH_QUALIFIERS.has(t));
   return toks.sort().join(" "); // tri → comparaison ensembliste (ordre indifférent)
 }
 
@@ -122,12 +131,13 @@ export function createIngredientResolver<T extends MatchableEntry>(db: readonly 
     return { d, forms, ntok };
   }).sort((a, b) => a.ntok - b.ntok);
   for (const { d, forms } of indexed) {
+    const ownName = normalizeName(d.name);
     for (const n of forms) {
       if (!n) continue;
       if (!exact.has(n)) exact.set(n, d);
       const sg = singularizeName(n);
       if (!singular.has(sg)) singular.set(sg, d);
-      const can = stripToCanonical(n);
+      const can = n === ownName || !hasQualifier(n) ? stripToCanonical(n) : "";
       if (can && !canonical.has(can)) canonical.set(can, d);
       const toks = sg.split(" ").filter(Boolean);
       if (toks.length >= 2) subset.push({ item: d, tokens: toks, ntok: toks.length, len: sg.length });

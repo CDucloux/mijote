@@ -6,5 +6,6 @@ import { dairy } from "./dairy.mjs";
 import { animals } from "./animals.mjs";
 import { grainArt } from "./grains.mjs";
 import { pantry } from "./pantry.mjs";
+import { extras } from "./extras.mjs";
 
-export const ART = { ...vegetables, ...fruits, ...plants, ...dairy, ...animals, ...grainArt, ...pantry };
+export const ART = { ...vegetables, ...fruits, ...plants, ...dairy, ...animals, ...grainArt, ...pantry, ...extras };

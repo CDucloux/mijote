@@ -6,26 +6,26 @@ import { citrus, grapes, apple, BUNCH, slice } from "./fruits.mjs";
 import { flower, walnut, peanut } from "./plants.mjs";
 import { ear } from "./grains.mjs";
 
-const bunch = c => S("M32 20V8", "#7a5a34", 4) + grapes(c, BUNCH);
+export const bunch = c => S("M32 20V8", "#7a5a34", 4) + grapes(c, BUNCH);
 const rice = at(32, 60, 0, 1.100, ear("#d9b45a"));
 const olive = oliveOne(26, 36, "#96a444", false) + at(34, 26, 50, 1, leaf("#5f8a35", 7));
 const sesame = [[18, 26, -30], [32, 18, 0], [46, 26, 30], [25, 44, 14], [40, 44, -14]].map(([x, y, r]) => at(x, y, r, 1, F("M0-11C7-4 7 7 0 10C-7 7-7-4 0-11Z", "#d9a94e"))).join("");
 const colza = [0, 90, 180, 270].map(a => at(32, 32, a + 45, 1, E(0, -16, 11, 14, "#f0c22e"))).join("") + E(32, 32, 7, 7, "#8aa03c");
 const soy = [[18, 26], [44, 24], [31, 44]].map(([x, y]) => ball(x, y, 12, 11, "#d9b45a")).join("");
-const coco = () => ball(32, 32, 26, 25, "#7a4f30", { hl: 0 }) + E(32, 32, 20, 19, "#fbf7ec") + E(33, 33, 14, 13, "#ddd6c6");
+export const coco = () => ball(32, 32, 26, 25, "#7a4f30", { hl: 0 }) + E(32, 32, 20, 19, "#fbf7ec") + E(33, 33, 14, 13, "#ddd6c6");
 const almondEm = F("M32 8C48 18 54 34 48 48C42 58 22 58 16 48C10 34 16 18 32 8Z", "#b9733c") + S("M32 16V50M24 24C20 36 22 44 26 50M40 24C44 36 42 44 38 50", "#8a4f24", 2.500);
 const citrusEm = (c, f) => slice(32, 32, 27, c, f);
 const vanilla = at(32, 32, 0, 1, [0, 72, 144, 216, 288].map(a => at(32 - 32, 0, a, 1, F("M0-4C-8-12-7-24 0-28C7-24 8-12 0-4Z", "#f3e2a0"))).join("") + E(0, 0, 6, 6, "#d9a63a"));
 
 /** Coupelle d'épice moulue, avec l'épice entière posée devant. */
-const spice = (c, front, b = BOWL.ardoise) => bowl(c, "powder", { b, front, s: dk(c, 0.6) });
+export const spice = (c, front, b = BOWL.ardoise) => bowl(c, "powder", { b, front, s: dk(c, 0.6) });
 const roots = (c, cut) => at(48, 50, -18, 0.8, B("M-14 2C-16-5-8-8-3-6C-2-12 5-12 5-6C12-8 16-3 14 3C10 9-10 9-14 2Z", c, { dx: -3, dy: -3, i: S("M-8-5V6M2-6V7M8-6V6", dk(c, 0.25), 1.200) }) + E(14, 0, 3, 5, cut));
 const cinnamon = at(49, 48, -30, 0.82, [[-4, 0], [5, 1]].map(([y]) => B(`M-15 ${y - 4}H15V${y + 4}H-15Z`, "#a9622f", { dx: 0, dy: -3 }) + E(15, y, 2.200, 4, "#7d431d") + S(`M14 ${y}a1 2 0 1 1 1 1`, "#d39a66", 0.900)).join(""));
 /** Graines en vrac, sans contenant. */
 const loose = (one, s = 1) => [[14, 18, -20], [30, 13, 34], [48, 18, -50], [22, 31, 60], [39, 31, 10], [55, 34, 36], [13, 45, 24], [30, 47, -40], [46, 48, 74], [36, 58, 8]].map(([x, y, r]) => at(x, y, r, s, one)).join("");
-const seedOne = c => B("M0-9C5-6 5 6 0 9C-5 6-5-6 0-9Z", c, { dx: -2, i: S("M0-8V8", dk(c, 0.3), 1.100) });
+export const seedOne = c => B("M0-9C5-6 5 6 0 9C-5 6-5-6 0-9Z", c, { dx: -2, i: S("M0-8V8", dk(c, 0.3), 1.100) });
 const driedHerb = (c, alt, front, b = BOWL.creme) => bowl(c, { step: 4.800, w: 2, len: 3.300, alt }, { b, front });
-const sprig = (c, leafC, n = 6, s = 0.200, w = 9) => S("M32 61C30 44 33 26 32 8", c, 2.200) + Array.from({ length: n }, (_, k) => [-1, 1].map(m => at(32, 54 - k * (44 / n), m * 56, s * 1.500 * (1 - k * 0.05), leaf(k % 2 ? leafC : lt(leafC, 0.12), w))).join("")).join("") + at(32, 12, 0, s * 1.500, leaf(leafC, w));
+export const sprig = (c, leafC, n = 6, s = 0.200, w = 9) => S("M32 61C30 44 33 26 32 8", c, 2.200) + Array.from({ length: n }, (_, k) => [-1, 1].map(m => at(32, 54 - k * (44 / n), m * 56, s * 1.500 * (1 - k * 0.05), leaf(k % 2 ? leafC : lt(leafC, 0.12), w))).join("")).join("") + at(32, 12, 0, s * 1.500, leaf(leafC, w));
 const crystals = (c, s) => bowl(c, { step: 4.600, w: 2.600, len: 0.700, alt: lt(c, 0.5), s }, { b: BOWL.bleu });
 const cubes = (c) => at(47, 50, 0, 0.8, F("M-9-5L0-9L9-5L0-1Z", lt(c, 0.5)) + F("M-9-5V5L0 9V-1Z", c) + F("M9-5V5L0 9V-1Z", dk(c, 0.18)));
 const choc = (c, wrap) => at(32, 32, -12, 1, B(box(-19, -27, 38, 54, 3), c, { dx: 0, dy: 0, s: dk(c, 0.1), i: [-27, -14, -1].map(y => [-19, -6.300, 6.300].map(x => R(x + 1.400, y + 1.400, 10, 10.300, 1.500, lt(c, 0.16)) + F(`M${x + 11.400} ${y + 1.400}V${y + 11.700}H${x + 1.400}L${x + 3.600} ${y + 9.400}H${x + 9.200}V${y + 3.600}Z`, dk(c, 0.22))).join("")).join("") }) + F("M-21 6L-14 2L-8 7L-1 1L6 7L13 2L21 6V28H-21Z", wrap) + F("M8 5L13 2L21 6V28H8Z", dk(wrap, 0.16)) + F("M-14 13H10V21H-14Z", "#fbf4df"));
