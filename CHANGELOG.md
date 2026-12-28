@@ -1,5 +1,10 @@
 # Changelog – Cardamome
 
+## v4.95.12 – Cardamome · La boucle est bouclée
+
+### Interface
+- **Tirer pour actualiser** : l'anneau suit le doigt sans ralentir et se ferme entièrement au moment où relâcher actualise. Il s'arrêtait à 80 %.
+
 ## v4.95.11 – Cardamome · Une gousse d'ail, comme on le dit
 
 ### Mode cuisine
