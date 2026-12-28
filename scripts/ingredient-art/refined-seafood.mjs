@@ -30,14 +30,14 @@ const scallop = ()=>{const t=tones("#e8a07c","#7a2a2a","#ffeecb"),hx=92,hy=150,N
  +clip(CO,fill(CO,k.base)+fill("M100 184C124 196 150 192 178 176V204H96Z",k.dark)+line("M103 174C116 184 134 188 150 186",k.light,3.4))};
 
 /** Crevette cuite : dos en arc, anneaux qui se chevauchent, longues antennes. */
-const shrimp = () => {
-  const t = tones("#ee6a3a", "#7a1a22", "#ffe0a0"), C = [[150, 52], [130, 68], [104, 84], [80, 106], [70, 134], [80, 160], [104, 172], [126, 162]], W = [6, 18, 24, 25, 23, 19, 14, 9];
+const shrimp = (t = tones("#ee6a3a", "#7a1a22", "#ffe0a0"), stripe = "#c23a2c") => {
+  const C = [[150, 52], [130, 68], [104, 84], [80, 106], [70, 134], [80, 160], [104, 172], [126, 162]], W = [6, 18, 24, 25, 23, 19, 14, 9];
   const steps = 28, at = (list, u) => { const k = u * (list.length - 1), i = min(list.length - 2, Math.floor(k)), f = k - i, s = f * f * (3 - 2 * f); return Array.isArray(list[0]) ? [0, 1].map(j => { const a = list[Math.max(0, i - 1)][j], b = list[i][j], c = list[i + 1][j], d = list[min(list.length - 1, i + 2)][j]; return 0.5 * (2 * b + (c - a) * f + (2 * a - 5 * b + 4 * c - d) * f * f + (3 * b - a - 3 * c + d) * f ** 3); }) : list[i] + (list[i + 1] - list[i]) * s; };
   const side = (u, k) => { const a = at(C, Math.max(0, u - 0.01)), b = at(C, min(1, u + 0.01)), p = at(C, u), l = Math.hypot(b[0] - a[0], b[1] - a[1]), w = at(W, u) * k; return [p[0] - (b[1] - a[1]) / l * w, p[1] + (b[0] - a[0]) / l * w]; };
   const run = (from, to, k) => Array.from({ length: steps + 1 }, (_, i) => side(from + (to - from) * i / steps, k)).filter((_, i) => i % 4 === 0);
   const band = (from, to, k0, k1) => spline(run(from, to, k0)) + spline(run(to, from, k1)).replace("M", "L") + "Z";
   const ring = (from, to) => { const d = `${spline(run(from, to, 1.03))}Q${side(to + 0.035, 0).map(n).join(" ")} ${side(to - 0.015, -1).map(n).join(" ")}${spline(run(to - 0.015, from, -1)).replace("M", "L")}Z`;
-    return `<path d="${d}" fill="${t.base}" stroke="${t.line}" stroke-width="2"/>` + clip(d, fill(band(from - 0.05, to + 0.05, -0.15, -1.1), t.dark) + fill(band(from - 0.05, to + 0.05, 0.05, -0.5), t.shade) + fill(band(from + 0.018, to - 0.02, 0.82, 0.5), t.light) + line(spline([1.05, 0.5, 0, -0.5, -1].map(k => side(to - 0.012 - k * k * 0.01, k))), "#c23a2c", 4.4)); };
+    return `<path d="${d}" fill="${t.base}" stroke="${t.line}" stroke-width="2"/>` + clip(d, fill(band(from - 0.05, to + 0.05, -0.15, -1.1), t.dark) + fill(band(from - 0.05, to + 0.05, 0.05, -0.5), t.shade) + fill(band(from + 0.018, to - 0.02, 0.82, 0.5), t.light) + line(spline([1.05, 0.5, 0, -0.5, -1].map(k => side(to - 0.012 - k * k * 0.01, k))), stripe, 4.4)); };
   const cuts = [0.36, 0.48, 0.6, 0.71, 0.81, 0.91, 1];
   const feelers = line("M146 50C176 34 186 12 150 6C120 2 92 10 74 22M150 54C186 52 196 84 176 104", t.shade, 2.2);
   const legs = [[118, 104, 150, 112, 164, 128], [112, 110, 140, 122, 150, 142], [106, 116, 130, 130, 134, 150], [128, 96, 158, 98, 176, 112]].map(([a, b, c, d, e, f]) => line(`M${a} ${b}L${c} ${d}L${e} ${f}`, t.dark, 3.4) + line(`M${a} ${b}L${c} ${d}L${e} ${f}`, t.light, 1.2)).join("");
@@ -64,9 +64,12 @@ const cuttlefish = () => {
     + [-21, 21].map(x => oval(x, 49, 8, 7.4, t.line) + oval(x, 48.5, 6.4, 5.8, "#f6e6b8") + line(`M${x - 3.5} 47.5Q${x - 1.8} 51 ${x} 48.5Q${x + 1.8} 51 ${x + 3.5} 47.5`, "#1f1420", 2.6)).join(""));
 };
 
+const GREY = tones("#c3ae98", "#4a3438", "#fff4dc");
+
 export const refinedSeafood = {
   "Seiche": () => canvas(cuttlefish()),
   "Calamar": () => canvas(squid()),
   "Noix de Saint Jacques": () => canvas(scallop()),
   "Crevette": () => canvas(shrimp()),
+  "Crevette Grise": () => canvas(place(66, 72, -8, 0.78, place(-100, -96, 0, 1, shrimp(GREY, "#7d6a5c"))) + place(136, 132, 16, 0.78, place(-100, -96, 0, 1, shrimp(GREY, "#7d6a5c")))),
 };

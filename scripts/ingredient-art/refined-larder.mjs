@@ -3,31 +3,6 @@ import { blob, canvas, clip, fill, line, mix, n, oval, place, rng, solid, tones 
 
 const { PI, cos, sin, sqrt } = Math;
 
-/** Persillage : filets cassés et mouchetures serrées autour, comme les trous de piquage du bleu. */
-const veins = (random, [left, top, right, bottom], columns) => {
-  const pale = [], blue = [], deep = [], fleck = (list, x, y, r) => list.push(`M${[0, 1, 2, 3, 4].map(i => { const a = i * 1.26 + random(), k = r * (0.8 + random() * 0.7); return `${n(x + cos(a) * k)} ${n(y + sin(a) * k)}`; }).join("L")}Z`);
-  for (let c = 0; c < columns; c++) {
-    let x = left + (right - left) * (c + 0.2 + random() * 0.6) / columns;
-    const reach = top + (bottom - top) * (0.55 + random() * 0.5);
-    for (let y = top + random() * 10; y < reach; y += 3.4) {
-      x += (random() - 0.5) * 6;
-      fleck(blue, x, y, 1.5 + random() * 1.7);
-      if (random() > 0.55) fleck(deep, x, y, 1.2 + random() * 1.3);
-      if (random() > 0.35) fleck(pale, x + (random() - 0.5) * 22, y + (random() - 0.5) * 8, 1.3 + random() * 2.4);
-      if (random() > 0.72) fleck(blue, x + (random() - 0.5) * 24, y, 1 + random() * 1.7);
-    }
-  }
-  return fill(pale.join(""), "#a9bfb8") + fill(blue.join(""), "#5f8890") + fill(deep.join(""), "#2c515d");
-};
-/** Gorgonzola : pointe crémeuse à gauche, croûte beige à droite. */
-const gorgonzola = () => {
-  const t = tones("#f8edcc", "#8a7450", "#fffdf0"), random = rng(14);
-  const top = "M14 96C54 78 96 60 134 46C160 52 180 66 188 86C130 88 70 92 14 96Z", face = "M14 96C70 92 130 88 188 86C190 106 189 128 186 146C128 152 74 156 24 158C16 140 13 116 14 96Z";
-  return solid(face, t, fill("M10 140C70 142 140 134 196 124V170H10Z", t.shade) + veins(random, [28, 100, 172, 152], 9) + fill("M174 80H196V152H174C180 130 180 104 174 80Z", "#d9b47c") + fill("M174 80C180 104 180 130 174 152", "#c79d63"))
-    + solid(top, { ...t, base: "#fffae6" }, `<g transform="matrix(1 0 -.6 .5 58 24)">${veins(random, [62, 50, 186, 132], 7)}</g>` + fill("M130 40C164 48 184 64 190 90L173 90C168 72 150 58 122 52Z", "#e2c08a"))
-    + fill("M22 158C14 154 10 162 16 166C24 172 44 168 58 166C68 164 66 156 56 156Z", "#fffbe8", ` stroke="${t.line}" stroke-width="2"`);
-};
-
 /** Mimolette : boule croûtée criblée de cratères, quartier orange vif posé devant. */
 const mimolette = () => {
   const rind = tones("#c39a56", "#54351d", "#ffe7a6"), flesh = tones("#f58a22", "#a8380f", "#ffd96a"), random = rng(8), ball = "M20 88C18 52 46 28 84 28C124 28 150 54 148 90C146 128 118 150 82 150C46 150 22 124 20 88Z";
@@ -80,7 +55,6 @@ const guanciale = () => {
 };
 
 export const refinedLarder = {
-  "Gorgonzola": () => canvas(gorgonzola()),
   "Mimolette": () => canvas(mimolette()),
   "Burrata": () => canvas(burrata()),
   "Jambon blanc": () => canvas(cookedHam()),

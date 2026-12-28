@@ -108,3 +108,13 @@ export const blob = (x, y, rx, ry, random, wobble = 0.12, corners = 8) => loop(A
 }));
 /** Forme cernée d'un trait de sa propre teinte, dont le détail reste à l'intérieur. */
 export const solid = (d, t, inner = "", width = 2.4) => `<path d="${d}" fill="${t.base}" stroke="${t.line}" stroke-width="${n(width * 2)}" stroke-linejoin="round"/>` + clip(d, fill(d, t.base) + inner);
+/** Éclat anguleux léger (quelques octets) : moisissures, croûtes, miettes, persillage. */
+export const chip = (x, y, r, random) => `M${[0, 1, 2, 3, 4].map(i => { const a = i * 1.26 + random(), k = r * (0.8 + random() * 0.7); return `${n(x + Math.cos(a) * k)} ${n(y + Math.sin(a) * k)}`; }).join("L")}Z`;
+/** Nuage d'éclats dans un rectangle, à découper dans la forme voulue. */
+export const chips = (random, count, [x0, y0, x1, y1], size, color, extra = "") => fill(Array.from({ length: count }, () => chip(x0 + random() * (x1 - x0), y0 + random() * (y1 - y0), size * (0.5 + random()), random)).join(""), color, extra);
+/** Tas naturel : positions en spirale dans un disque aplati, premier plan en dernier. */
+export const heap = (count, rx, ry, seed, one) => {
+  const random = rng(seed);
+  return Array.from({ length: count }, (_, i) => { const r = Math.sqrt((i + 0.6) / count), a = i * GOLDEN; return { x: 100 + Math.cos(a) * r * rx + (random() - 0.5) * 8, y: 104 + Math.sin(a) * r * ry + (random() - 0.5) * 8, turn: random() * 360, size: 0.92 + random() * 0.2, i }; })
+    .sort((a, b) => a.y - b.y).map(one).join("");
+};

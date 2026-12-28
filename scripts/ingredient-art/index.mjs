@@ -13,5 +13,11 @@ import { refinedGarden } from "./refined-garden.mjs";
 import { refinedLarder } from "./refined-larder.mjs";
 import { refinedGreens } from "./refined-greens.mjs";
 import { refinedButcher } from "./refined-butcher.mjs";
+import { refinedCheese } from "./refined-cheese.mjs";
+import { refinedDough } from "./refined-dough.mjs";
+import { refinedPasta } from "./refined-pasta.mjs";
+import { refinedFish } from "./refined-fish.mjs";
+import { refinedMeat } from "./refined-meat.mjs";
+import { refinedField } from "./refined-field.mjs";
 
-export const ART = { ...vegetables, ...fruits, ...plants, ...dairy, ...animals, ...grainArt, ...pantry, ...extras, ...refinedSeafood, ...refinedLand, ...refinedGarden, ...refinedLarder, ...refinedGreens, ...refinedButcher };
+export const ART = { ...vegetables, ...fruits, ...plants, ...dairy, ...animals, ...grainArt, ...pantry, ...extras, ...refinedSeafood, ...refinedLand, ...refinedGarden, ...refinedLarder, ...refinedGreens, ...refinedButcher, ...refinedCheese, ...refinedDough, ...refinedPasta, ...refinedFish, ...refinedMeat, ...refinedField };

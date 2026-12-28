@@ -1,18 +1,18 @@
 /** Dessins soignés, végétal : salades, herbes, bulbes, légumes secs et pétales. */
-import { GOLDEN, canvas, clip, fill, line, loop, mix, n, oval, place, rng, solid, tones } from "./craft.mjs";
+import { canvas, clip, fill, heap, line, loop, mix, n, oval, place, rng, solid, tones } from "./craft.mjs";
 
-const { PI, cos, sin, sqrt } = Math;
+const { PI, cos, sin } = Math;
 
 /** Feuille de chou chinois : côte blanche très large, limbe clair et frisé qui s'évase en haut. */
-const napaLeaf = (x, y, angle, scale, color, seed) => {
+export const frilledLeaf = (x, y, angle, scale, color, seed, core = 1) => {
   const t = tones(color, "#3f6b2c", "#fdffd2"), random = rng(seed), side = [[20, 58], [27, 30], [33, 0], [38, -26], [36, -48], [26, -66], [12, -76]];
   const frill = (sign, list) => list.flatMap(([a, b], i) => i < 2 ? [[sign * a, b]] : [[sign * (a + 3 + random() * 3), b + 6], [sign * (a - 3), b - 3 - random() * 3]]);
   const d = loop([...frill(1, side), [0, -80], ...frill(-1, side).reverse()]), rib = "M-19 66C-22 30-15 0-8-26C-5-42-3-54 0-66C3-54 5-42 8-26C15 0 22 30 19 66Z";
   const veins = [-52, -40, -27, -13, 2, 17].map((v, i) => { const w = 5 + i * 1.9; return line(`M${-w + 3} ${v + 12}C${-w - 8} ${v + 4} ${-w - 13} ${v - 6} ${-w - 20} ${v - 9}M${w - 3} ${v + 12}C${w + 8} ${v + 4} ${w + 13} ${v - 6} ${w + 20} ${v - 9}`, "#f4f8d8", 2.6); }).join("");
-  return place(x, y, angle, scale, solid(d, t, fill("M8-90C24-30 26 20 14 70H60V-90Z", t.shade) + veins + fill(rib, "#f8faea") + fill("M6-40C14 0 18 40 12 70H26V0Z", "#dfe8c8") + line("M-9 60C-10 32-6 8-3-14M0 62C1 40 1 20 1 2", "#dbe5c2", 2)));
+  return place(x, y, angle, scale, solid(d, t, fill("M8-90C24-30 26 20 14 70H60V-90Z", t.shade) + veins + `<g transform="scale(${core} 1)">` + fill(rib, "#f8faea") + fill("M6-40C14 0 18 40 12 70H26V0Z", "#dfe8c8") + line("M-9 60C-10 32-6 8-3-14M0 62C1 40 1 20 1 2", "#dbe5c2", 2) + "</g>"));
 };
-const napaCabbage = () => napaLeaf(66, 88, -17, 0.98, "#a9cf5c", 3) + napaLeaf(136, 88, 17, 0.98, "#9cc653", 5) + napaLeaf(100, 78, 0, 1.06, "#c3dd74", 8)
-  + napaLeaf(74, 104, -9, 1.02, "#b7d868", 11) + napaLeaf(128, 105, 10, 1.02, "#abd05e", 2) + napaLeaf(101, 114, 1, 1.03, "#c9e27e", 6)
+const napaCabbage = () => frilledLeaf(66, 88, -17, 0.98, "#a9cf5c", 3) + frilledLeaf(136, 88, 17, 0.98, "#9cc653", 5) + frilledLeaf(100, 78, 0, 1.06, "#c3dd74", 8)
+  + frilledLeaf(74, 104, -9, 1.02, "#b7d868", 11) + frilledLeaf(128, 105, 10, 1.02, "#abd05e", 2) + frilledLeaf(101, 114, 1, 1.03, "#c9e27e", 6)
   + solid("M70 176C84 168 118 168 132 176C130 188 116 193 101 193C86 193 72 188 70 176Z", tones("#f1efd8", "#84754a"), fill("M104 166C116 176 106 190 92 196H140V166Z", "#dcd6b4"));
 
 /** Endive : fuseau fermé, feuilles blanches qui s'enroulent, liseré jaune vers la pointe. */
@@ -27,7 +27,7 @@ const chicory = (x, y, angle, scale) => {
 const chicories = () => chicory(134, 88, 32, 0.98) + chicory(72, 108, -14, 1.04);
 
 /** Plumet d'aneth ou de fenouil : fines barbes qui se redivisent. */
-const frond = (x, y, angle, length, color, depth = 2) => {
+export const frond = (x, y, angle, length, color, depth = 2) => {
   const paths = [], grow = (px, py, a, len, level) => {
     const ex = px + sin(a) * len, ey = py - cos(a) * len; paths.push(`M${n(px)} ${n(py)}L${n(ex)} ${n(ey)}`);
     if (level) for (let i = 1; i <= 5; i++) for (const s of [-1, 1]) grow(px + (ex - px) * i / 5.4, py + (ey - py) * i / 5.4, a + s * (0.75 - i * 0.05), len * (level > 1 ? 0.5 : 0.42) * (1.1 - i * 0.11), level - 1);
@@ -70,12 +70,6 @@ const parsley = () => {
     + stem("M98 190C92 150 82 120 66 88M84 136C70 134 58 134 46 136M84 136C90 126 96 118 102 112") + parsleyLeaf(66, 90, -18, 1.08, "#57a642") + parsleyLeaf(48, 136, -74, 0.8, "#4a9a3f") + parsleyLeaf(100, 114, 26, 0.84, "#64b04a");
 };
 
-/** Tas naturel : spirale en disque aplati, le premier plan recouvre l'arrière. */
-const heap = (count, rx, ry, seed, one) => {
-  const random = rng(seed);
-  return Array.from({ length: count }, (_, i) => { const r = sqrt((i + 0.6) / count), a = i * GOLDEN; return { x: 100 + cos(a) * r * rx + (random() - 0.5) * 8, y: 104 + sin(a) * r * ry + (random() - 0.5) * 8, turn: random() * 360, size: 0.92 + random() * 0.2, i }; })
-    .sort((a, b) => a.y - b.y).map(one).join("");
-};
 const flageolets = () => heap(19, 70, 56, 7, ({ x, y, turn, size, i }) => {
   const t = tones(["#c3d49a", "#b4ca88", "#d2dfae"][i % 3], "#4f6a34", "#fbffe0"), a = turn % 130 - 65;
   return place(x, y, a, n(size * 1.12), solid("M-25-3C-25-12-15-14-6-11C0-9 6-10 12-12C22-14 27-6 25 2C22 12 10 14 0 13C-12 13-24 8-25-3Z", t, fill("M-28 4C-10 12 10 8 28-6V20H-28Z", t.shade) + line("M-17-6C-10-9-4-7 2-6", t.shine, 3) + oval(1, -8.5, 4, 1.8, "#f3f3d6"), 1.7));
