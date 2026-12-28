@@ -118,3 +118,21 @@ export const heap = (count, rx, ry, seed, one) => {
   return Array.from({ length: count }, (_, i) => { const r = Math.sqrt((i + 0.6) / count), a = i * GOLDEN; return { x: 100 + Math.cos(a) * r * rx + (random() - 0.5) * 8, y: 104 + Math.sin(a) * r * ry + (random() - 0.5) * 8, turn: random() * 360, size: 0.92 + random() * 0.2, i }; })
     .sort((a, b) => a.y - b.y).map(one).join("");
 };
+
+/**
+ * Volume lisse (fruit, légume) : croissants d'ombre vers le bas à droite, plan de lumière
+ * de la même forme en haut à gauche, contre-jour sur le bord opposé. `lit` place le plan
+ * de lumière [x, y, échelle], `glint` le reflet [x, y, rx, ry, angle].
+ */
+export const volume = (d, t, inner = "", { lit = [22, 14, 0.62], glint, shift = 1, width = 2.6 } = {}) => solid(d, t,
+  fill(d, t.dark) + fill(d, t.shade, ` transform="translate(${n(-8 * shift)} ${n(-6 * shift)})"`) + fill(d, t.base, ` transform="translate(${n(-19 * shift)} ${n(-13 * shift)})"`)
+  + (lit ? fill(d, t.light, ` transform="translate(${lit[0]} ${lit[1]}) scale(${lit[2]})" opacity=".75"`) : "") + inner
+  + `<path d="${d}" fill="none" stroke="${t.light}" stroke-width="3" transform="translate(-3.4 -3)" opacity=".45"/>`
+  + (glint ? oval(glint[0], glint[1], glint[2], glint[3], t.shine, ` transform="rotate(${glint[4]} ${glint[0]} ${glint[1]})" opacity=".85"`) : ""), width);
+/** Feuille d'arbre fruitier : nervures courbes, moitié à l'ombre, bord légèrement ondulé (60 de long). */
+export const fruitLeaf = (x, y, angle, scale, color = "#5f9c42", bend = 6) => {
+  const t = tones(color, "#12331f", "#eef6a0"), d = `M0 0C-15-8-22-30-13-46C-8-55 ${bend * 0.5}-61 ${bend}-66C13-58 22-46 19-30C17-15 9-5 0 0Z`, rib = `M0 0C-2-20 0-42 ${bend}-63`;
+  return place(x, y, angle, scale, solid(d, t, fill(`${rib}L40-66V6Z`, t.shade) + line("M-1-14C-6-18-11-22-15-28M-1-28C-6-33-9-37-12-42M-1-14C5-17 11-20 17-27M0-28C6-31 11-35 16-41M2-42C6-45 9-48 13-51", t.dark, 1.7) + line(rib, mix(color, "#f2f9c0", 0.55), 2.4), 1.8));
+};
+/** Queue de fruit : rameau brun à deux tons, bout évasé. */
+export const stalk = (d, width = 6, color = "#8a6238") => line(d, mix(color, "#2a1410", 0.55), width + 3) + line(d, color, width) + line(d, mix(color, "#ffe9c0", 0.5), n(width * 0.3), ' transform="translate(-1.4 0)"');

@@ -41,7 +41,7 @@ const brie = () => wedge({ paste: "#fae7a8", rind: "#f4efe2", band: 9, face: fil
 const farmWheel = ({ rind, molds, paste, height, seed, holes = 12 }) => {
   const random = rng(seed), r = tones(rind, "#3a2a26", "#f6ead0"), p = tones(paste, "#8a5a24", "#fffbe0"), cx = 94, cy = 66, rx = 78, ry = 37;
   const at = (deg, dx = 0, dy = 0) => `${n(cx + dx + rx * cos(deg * PI / 180))} ${n(cy + dy + ry * sin(deg * PI / 180))}`, A = 14, Z = 74, c = (dx = 0, dy = 0) => `${cx + dx} ${cy + dy}`;
-  const crust = box => molds.map(([color, count, size]) => chips(random, Math.round(count * 1.5), box, size * 0.55, color, ' opacity=".62"')).join("");
+  const crust = box => molds.map(([color, count, size]) => chips(random, count, box, size * 0.55, color, ' opacity=".62"')).join("");
   const left = `M${at(Z)}A${rx} ${ry} 0 0 1 ${at(180)}L${at(180, 0, height)}A${rx} ${ry} 0 0 0 ${at(Z, 0, height)}Z`, right = `M${at(0)}A${rx} ${ry} 0 0 1 ${at(A)}L${at(A, 0, height)}A${rx} ${ry} 0 0 0 ${at(0, 0, height)}Z`;
   const cut = (deg, color) => { const d = `M${c()}L${at(deg)}L${at(deg, 0, height)}L${c(0, height)}Z`; return solid(d, { ...p, base: color }, Array.from({ length: holes }, () => oval(cx - 10 + random() * 90, cy + random() * (height + 24), 1.4 + random() * 2, 0.9 + random(), p.dark)).join("") + line(`M${c(0, height)}L${at(deg, 0, height)}L${at(deg)}`, r.base, 5), 1.4); };
   const top = `M${c()}L${at(Z)}A${rx} ${ry} 0 1 1 ${at(A)}Z`, D = [16, 38], sector = `M${c(...D)}L${at(A, ...D)}A${rx} ${ry} 0 0 1 ${at(Z, ...D)}Z`, flank = `M${at(A, ...D)}A${rx} ${ry} 0 0 1 ${at(Z, ...D)}L${at(Z, D[0], D[1] + height)}A${rx} ${ry} 0 0 0 ${at(A, D[0], D[1] + height)}Z`, side = `M${c(...D)}L${at(Z, ...D)}L${at(Z, D[0], D[1] + height)}L${c(D[0], D[1] + height)}Z`;
