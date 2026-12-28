@@ -4,8 +4,10 @@
  */
 const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
 export const mix = (a, b, t) => "#" + hex(a).map((v, i) => Math.round(v + (hex(b)[i] - v) * t).toString(16).padStart(2, "0")).join("");
-export const dk = (c, t = 0.2) => mix(c, "#3a1d10", t);
-export const lt = (c, t = 0.35) => mix(c, "#ffffff", t);
+export const dk = (c, t = 0.2) => mix(c, "#3b1626", t);
+export const lt = (c, t = 0.35) => mix(c, "#fffaf0", t);
+/** Contour teinté : jamais noir, toujours un ton profond de la matière. */
+export const edge = (d, c, w = 1.5) => `<path d="${d}" fill="${dk(c, 0.42)}" stroke="${dk(c, 0.42)}" stroke-width="${w}" stroke-linejoin="round"/>`;
 export const r1 = n => +n.toFixed(1);
 
 let uid = 0;
@@ -27,15 +29,20 @@ export const box = (x, y, w, h, r) => `M${x + r} ${y}H${x + w - r}Q${x + w} ${y}
 
 export const clip = (d, inner) => { const i = nextId(); return `<clipPath id="${i}"><path d="${d}"/></clipPath><g clip-path="url(#${i})">${inner}</g>`; };
 /**
- * Volume : la forme en teinte d'ombre, puis la même décalée vers la lumière. `i` se
- * dessine par-dessus, découpé dans la forme ; `hl` est un reflet [x, y, rx, ry, angle].
+ * Volume : contour teinté, ombre en deux temps vers le bas à droite, liseré de lumière
+ * en haut à gauche. `i` se dessine par-dessus, découpé dans la forme ; `hl` est un
+ * reflet [x, y, rx, ry, angle].
  */
 export const B = (d, c, { s = dk(c), dx = -7, dy = -3, i = "", hl } = {}) =>
-  clip(d, F(d, s) + F(d, c, `transform="translate(${dx} ${dy})"`) + i + (hl ? E(hl[0], hl[1], hl[2], hl[3], lt(c, 0.5), hl[4] || 0) : ""));
+  edge(d, c) + clip(d, F(d, dk(s, 0.13)) + F(d, s, `transform="translate(${r1(dx * 0.45)} ${r1(dy * 0.45)})"`) + F(d, c, `transform="translate(${dx} ${dy})"`) + S(d, lt(c, 0.42), 1.5, 'opacity=".75" transform="translate(1.1 1.1)"') + i + (hl ? E(hl[0], hl[1], hl[2], hl[3], lt(c, 0.62), hl[4] || 0) : ""));
 export const ball = (x, y, a, b, c, o = {}) => B(el(x, y, a, b), c, { dx: r1(-a * 0.32), dy: r1(-b * 0.18), hl: [x - a * 0.45, y - b * 0.4, r1(a * 0.16), r1(b * 0.27), 28], ...o });
 
 /** Feuille simple, base à l'origine, pointe vers le haut (longueur 29, demi-largeur `w`). */
-export const leaf = (c = "#6ca943", w = 10) => F(`M0 0C${-w * 1.2}-5 ${-w * 1.3}-20 0-29C${w * 1.3}-20 ${w * 1.2}-5 0 0Z`, c) + F(`M0 0C${w * 1.2}-5 ${w * 1.3}-20 0-29C2-19 2-9 0 0Z`, dk(c, 0.2)) + S("M0-1V-24", dk(c, 0.4), 1);
+export const leaf = (c = "#6ca943", w = 10) => {
+  const d = `M0 0C${r1(-w * 1.2)}-5 ${r1(-w * 1.3)}-20 0-29C${r1(w * 1.3)}-20 ${r1(w * 1.2)}-5 0 0Z`, a = r1(w * 0.62), b = r1(w * 0.5);
+  return edge(d, c, 1.3) + F(d, c) + F(`M0 0C${r1(w * 1.2)}-5 ${r1(w * 1.3)}-20 0-29C1.5-19 1.5-9 0 0Z`, dk(c, 0.17))
+    + S(`M0-6L${-a}-11M0-6L${a}-11M0-12L${-a}-17M0-12L${a}-17M0-18L${-b}-22M0-18L${b}-22`, dk(c, 0.3), 0.6) + S("M0-1V-25", lt(c, 0.5), 0.9);
+};
 
 /** Suite pseudo-aléatoire stable : le même dessin à chaque génération. */
 export const rng = seed => { let s = seed * 7919 + 17; return () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648; };
