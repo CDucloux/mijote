@@ -1,5 +1,13 @@
 # Changelog – Cardamome
 
+## v4.95.10 – Cardamome · Chaque grain à sa forme
+
+### Ingrédients
+- **Grains réalistes** : flocons de piment en éclats, sésame en gouttes, fleur de sel en petits cubes, riz pointu, lentilles aplaties, herbes et thé en brins.
+- **Sucres et semoules** : une poudre fine et lisse, sans billes.
+- **Viandes hachées** : bœuf, agneau et porc redessinés en boudins repliés, tels qu'ils sortent du hachoir.
+- **Beurre** : le bloc et ses tranches partagent enfin la même perspective.
+
 ## v4.95.9 – Cardamome · Un garde-manger redessiné
 
 ### Ingrédients
