@@ -36,4 +36,9 @@ describe("buildShoppingItems", () => {
     const [item] = buildShoppingItems({ ingredients: [{ name: "Farine", dbId: "farine", amount: 100, unit: "g" }] }, null, 2, [{ id: "farine", image: "f.png" }], new Map(), new Set());
     expect(item).toMatchObject({ name: "Farine", amount: 200, image: "f.png" });
   });
+  it("ingrédient compté à la pièce : une unité absente devient vide, jamais undefined", () => {
+    const [item] = buildShoppingItems({ ingredients: [{ name: "Oeuf", amount: 4 }] }, null, 1, [], new Map(), new Set());
+    expect(item.unit).toBe("");
+    expect(Object.values(item)).not.toContain(undefined);
+  });
 });

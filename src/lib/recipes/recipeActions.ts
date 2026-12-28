@@ -128,6 +128,6 @@ export function buildShoppingItems(
   const merged = mergeRawLines(flattenForShopping(ings, recipesById, stockSet));
   return merged.map(ing => {
     const dbItem = ingredientDB.find(d => d.id === ing.dbId);
-    return { id: "si" + Date.now() + Math.random(), name: ing.name || "", amount: +((Number(ing.amount) || 0) * (mult || 1)).toFixed(2), unit: ing.unit, image: dbItem?.image || ing.image || "", checked: false };
+    return { id: "si" + Date.now() + Math.random(), name: ing.name || "", amount: +((Number(ing.amount) || 0) * (mult || 1)).toFixed(2), unit: ing.unit || "", image: dbItem?.image || ing.image || "", checked: false };
   });
 }

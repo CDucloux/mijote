@@ -6,12 +6,19 @@
    Classes posées par PageStage ; la page quittée est inerte (`.step-ghost`). */
 .step-stage { position: relative; overflow: hidden; }
 
+.step-page,
 .step-page--forward,
 .step-page--backward,
 .step-ghost {
   --turn: 0.42s cubic-bezier(0.32, 0.72, 0, 1);
+  /* Course au-delà du bord : l'ombre de la feuille sort aussi, elle ne s'éteint pas d'un coup. */
+  --away: calc(-100% - 48px);
   background: var(--bg);
+  /* Couche permanente : créée ou détruite aux bornes du mouvement, elle ferait
+     redessiner le texte, un tressaut au départ et à l'arrivée. */
+  will-change: transform;
 }
+.step-page,
 .step-page--forward,
 .step-page--backward { position: relative; }
 .step-ghost { position: absolute; inset: 0; pointer-events: none; }
@@ -20,7 +27,6 @@
 .step-page--backward,
 .step-ghost--forward { z-index: 1; box-shadow: 0 0 28px rgba(0, 0, 0, 0.16); }
 .step-ghost--forward { animation: pageLeave var(--turn) both; }
-/* `backwards` : une fois posée, la page ne garde aucune transformation (texte net). */
 .step-page--backward { animation: pageReturn var(--turn) backwards; }
 
 /* Feuille du dessous, et son ombre. */
@@ -38,8 +44,8 @@
 .step-page--forward::after { animation: pageShadeOut var(--turn) backwards; }
 .step-ghost--backward::after { animation: pageShadeIn var(--turn) both; }
 
-@keyframes pageLeave { from { transform: translateX(0); } to { transform: translateX(-104%); } }
-@keyframes pageReturn { from { transform: translateX(-104%); } to { transform: translateX(0); } }
+@keyframes pageLeave { from { transform: translateX(0); } to { transform: translateX(var(--away)); } }
+@keyframes pageReturn { from { transform: translateX(var(--away)); } to { transform: translateX(0); } }
 @keyframes pageReveal { from { transform: translateX(22%); } to { transform: translateX(0); } }
 @keyframes pageCover { from { transform: translateX(0); } to { transform: translateX(22%); } }
 @keyframes pageShadeIn { from { opacity: 0; } to { opacity: 0.12; } }

@@ -23,3 +23,21 @@ export interface ImgReadyState {
 export function imgAlreadyLoaded(img: ImgReadyState | null | undefined): boolean {
   return !!img && img.complete && img.naturalWidth > 0;
 }
+
+const loadedSources = new Set<string>();
+
+/**
+ * Retient qu'une source a déjà été affichée pendant la session.
+ *
+ * @param src - Source de l'image chargée avec succès.
+ */
+export function rememberLoadedImage(src: string): void { loadedSources.add(src); }
+
+/**
+ * Vrai si cette source a déjà été affichée : on peut la montrer dès le premier rendu.
+ * Attendre le montage pour le constater rejouerait le fondu d'arrivée à chaque
+ * changement de page, un clignotement visible pendant les transitions.
+ *
+ * @param src - Source de l'image.
+ */
+export function wasImageLoaded(src: string | undefined): boolean { return !!src && loadedSources.has(src); }

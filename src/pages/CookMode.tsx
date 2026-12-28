@@ -21,6 +21,7 @@ import { useCookChecklist } from "../hooks/useCookChecklist.js";
 import { useCookClock } from "../hooks/useCookClock.js";
 import { useCookProgress } from "../hooks/useCookProgress.js";
 import { useWakeLock } from "../hooks/useWakeLock.js";
+import { usePreloadedImages } from "../hooks/usePreloadedImages.js";
 import { useStepGestures } from "../hooks/useStepGestures.js";
 import { CookTimersStack } from "../components/cookMode/CookTimersStack.jsx";
 import { CookDoneScreen } from "../components/cookMode/CookDoneScreen.jsx";
@@ -254,6 +255,11 @@ function CookModeInner({ recipe, mult, ingredientDB, utensilDB, categories = DEF
 
   const getIngImage = (dbId: string | undefined, name: string | undefined) => resolveLineEntry(dbId, name, ingredientDB, ingResolver)?.image || "";
   const getUtImage = (dbId: string | undefined, name: string | undefined) => findUtensilEntry(utensilDB, dbId, name)?.image || "";
+  usePreloadedImages([
+    ...overviewIngs.map(i => getIngImage(i.dbId, i.name)),
+    ...overviewUts.map(u => getUtImage(u.dbId, u.name)),
+    ...(recipe.steps || []).map(s => s.image),
+  ]);
   // Précaution d'utilisation d'un ustensile (résolu à la base par dbId, sinon nom).
   const getUtPrecaution = (u: Utensil) => resolveUsagePrecaution(findUtensilEntry(utensilDB, u.dbId, u.name));
   // Équivalent cuillères d'un ingrédient (null si non convertible : sert de garde
@@ -409,7 +415,7 @@ function CookModeInner({ recipe, mult, ingredientDB, utensilDB, categories = DEF
           <CookSidebar pages={pages} stepIdx={stepIdx} onGoTo={goTo} others={together.others} />
 
           {/* Step content : une page de livre par étape, qui se tourne à chaque changement */}
-          <PageStage pageKey={stepIdx} transition="step" directionOf={stepTurnDirection} stageClass="step-stage">
+          <PageStage pageKey={stepIdx} transition="step" directionOf={stepTurnDirection} stageClass="step-stage" restClass="step-page">
             <div ref={stepScrollRef} style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "24px 20px" }}>
               <div ref={stepElasticRef} style={{ maxWidth: 640, margin: "0 auto" }}>
                 <CookContent

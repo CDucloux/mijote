@@ -1,5 +1,5 @@
 import { useState, useLayoutEffect, useRef } from "react";
-import { imgAlreadyLoaded } from "../lib/ui/imageLoad.js";
+import { imgAlreadyLoaded, rememberLoadedImage, wasImageLoaded } from "../lib/ui/imageLoad.js";
 
 /** État de chargement d'une image et handlers à brancher sur son `<img>`. */
 export interface ImageState {
@@ -21,20 +21,21 @@ export interface ImageState {
  * @returns L'état et les handlers `ref` / `onLoad` / `onError` de l'`<img>`.
  */
 export function useImageState(src: string | undefined): ImageState {
-  const [loadedSrc, setLoadedSrc] = useState<string | undefined>();
+  const [loadedSrc, setLoadedSrc] = useState(() => (wasImageLoaded(src) ? src : undefined));
   const [errSrc, setErrSrc] = useState<string | undefined>();
   const imgRef = useRef<HTMLImageElement>(null);
+  const reveal = (): void => { if (src) rememberLoadedImage(src); setLoadedSrc(src); };
   // Image servie depuis le cache : son évènement `load` a pu partir avant que le
   // handler onLoad ne soit attaché. On la révèle dès le montage si elle est déjà
   // complète (avant peinture, sans clignotement).
   useLayoutEffect(() => {
-    if (imgAlreadyLoaded(imgRef.current)) setLoadedSrc(src);
-  }, [src]);
+    if (imgAlreadyLoaded(imgRef.current)) reveal();
+  }, [src]); // eslint-disable-line react-hooks/exhaustive-deps
   return {
-    loaded: !!src && loadedSrc === src,
+    loaded: !!src && (loadedSrc === src || wasImageLoaded(src)),
     err: !!src && errSrc === src,
     imgRef,
-    onLoad: () => setLoadedSrc(src),
+    onLoad: reveal,
     onError: () => setErrSrc(src),
   };
 }
