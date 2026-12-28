@@ -5,7 +5,7 @@ import { slabOf } from "./refined-cheese.mjs";
 import { refinedHarvest } from "./refined-harvest.mjs";
 import { vanillaFlower } from "./refined-nuts.mjs";
 import { citrusSlice } from "./refined-orchard.mjs";
-import { tub } from "./vessels.mjs";
+import { BOWL, bowl, tub } from "./vessels.mjs";
 
 const { cos, sin } = Math;
 /** Emblème : un dessin du catalogue réduit et centré sur (x, y), `k` en fraction de toile. */
@@ -51,7 +51,17 @@ const cocoaButter = () => { const t = tones("#f7e8b4", "#94703a", "#fffef0"); re
 /** Jarre de Shaoxing : grès verni, bouchon drapé noué, losange calligraphié. */
 const shaoxing = () => { const j = tones("#8f3c24", "#260808", "#ffb48a"), r = tones("#d6382e", "#5a0814", "#ffb490"), gold = tones("#e8b84a", "#7a4410", "#fff2a8"); return canvas(volume("M70 58C34 66 14 92 16 126C18 164 50 192 100 192S182 164 184 126C186 92 166 66 130 58Z", j, line("M22 112C60 124 140 124 178 112M30 160C64 174 136 174 170 160", j.dark, 3) + fill("M60 60C74 66 126 66 140 60V72C124 82 118 70 106 80C94 88 86 72 74 80C66 84 60 74 60 60Z", j.line, ' opacity=".7"'), { glint: [44, 108, 8, 22, 20] }) + solid("M100 88L142 130L100 172L58 130Z", r, `<path d="M100 97L133 130L100 163L67 130Z" fill="none" stroke="${gold.base}" stroke-width="2.600"/>`, 2) + line("M84 118H116V138H84ZM100 108V152", gold.base, 6.400) + solid("M58 54C50 34 62 12 100 10S150 34 142 54L148 72C136 66 130 76 120 70C110 78 104 68 94 74C84 78 76 68 66 74L52 72Z", r, fill("M112 6C126 24 124 44 114 80H156V6Z", r.shade) + line("M76 22C72 34 72 42 74 50M100 14V48M124 22C128 34 128 42 126 50", r.dark, 3.400) + line("M68 28C64 36 66 42 66 46", r.shine, 4, ' opacity=".7"')) + line("M58 54C76 62 124 62 142 54", gold.line, 9) + line("M58 54C76 62 124 62 142 54", gold.base, 5.600) + line("M132 58C140 66 138 76 146 84", gold.line, 7) + line("M132 58C140 66 138 76 146 84", gold.base, 4)); };
 
+/** Chasen : fouet à matcha taillé dans un seul bambou, brins évasés et fil de ligature. */
+const whisk = (x, y, a, k) => {
+  const b = tones("#e6c98a", "#6b4420", "#fff8d8"), bell = "M-17-8C-20 10-36 24-37 46C-36 60-22 66 0 66S36 60 37 46C36 24 20 10 17-8Z", at = u => `M${n(u * 15)}-6C${n(u * 18)} 12 ${n(u * 33)} 24 ${n(u * 34)} 46Q${n(u * 34)} 56 ${n(u * 27)} ${n(64 - Math.abs(u) * 5)}`, tines = [-0.92, -0.72, -0.5, -0.26, 0, 0.26, 0.5, 0.72, 0.92].map(at).join("");
+  return place(x, y, a, k, solid(bell, b, fill("M6-10C10 14 20 26 14 70H44V-10Z", b.shade) + line(tines, b.dark, 4.400) + line(tines, b.light, 1.900, ' transform="translate(-1.500 0)"') + fill("M-40 50C-20 60 20 60 40 50V72H-40Z", "#8db53a", ' opacity=".6"'))
+    + solid("M-16-66C-16-72 16-72 16-66L18-8C10-3-10-3-18-8Z", b, fill("M5-74H24V0H7Z", b.shade) + line("M-17-38C-8-34 8-34 17-38", b.dark, 2.600) + line("M-10-62V-44M-10-32V-16", b.shine, 4)) + oval(0, -67, 16, 4.600, b.light) + oval(0, -67, 10, 2.600, b.dark)
+    + line("M-18-10C-8-5 8-5 18-10M-19-4C-8 1 8 1 19-4", "#3a2a30", 4));
+};
+const matcha = () => canvas(`<g transform="scale(3.125)">${bowl("#93bb3e", "powder", { b: BOWL.ardoise, s: "#3f6a22" })}</g>` + whisk(158, 128, 14, 0.86));
+
 export const refinedShelf = {
+  "Matcha": matcha,
   "Concentré de tomate": () => tube("#c9322a", "#4c0610", ketchupEm()), "Harissa": () => tube("#e2a42a", "#7a3208", refinedHarvest["Piment Rouge"]()), "Ketchup": () => squeeze("#d43427", "#54060f", "#fbf5e8", "#7a6a64", ketchupEm()), "Mayonnaise": () => squeeze("#fbeebc", "#96703c", "#3f73a8", "#14264c", eggEm()),
   "Sel": () => canvas(salt()), "Bicarbonate de soude": () => canvas(bakingSoda()), "Levure chimique": () => sachet("#dc6a8c", "#5a1238", risenBun), "Sucre vanillé": () => sachet("#e8b648", "#7a4410", place(100, 102, 0, 0.42, `<g transform="translate(-72 -76)">${vanillaFlower()}</g>`)),
   "Chocolat au lait": () => chocolate("#95603a", "#34120a", "#f0be8a", "#5f88a8", "#182c4c"), "Chocolat Blanc": () => chocolate("#f6e6be", "#94703c", "#ffffff", "#e2a33c", "#7a3c0c"), "Chocolat Noir": () => chocolate("#50302a", "#120406", "#b88470", "#b8322c", "#48060f"),
