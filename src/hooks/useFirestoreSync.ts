@@ -518,7 +518,7 @@ export function useFirestoreSync({
     setSyncStatus("syncing");
     syncRecipes(ws, latest, recipeSyncMap.current)
       .then(map => { recipeSyncMap.current = map; setSyncStatus("synced"); })
-      .catch(() => { setSyncStatus("error"); });
+      .catch(e => { setSyncStatus("error"); reportError(e, { where: "sync:recipes" }); });
   }, [recipes, user]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Suppression EXPLICITE d'une recette : un deleteDoc ciblé vers le workspace actif.

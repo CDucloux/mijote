@@ -1,5 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
-import { getRuntimeContext } from "@/lib/ui/runtimeContext.js";
+import { useCallback, useRef, useState } from "react";
 import { shouldAnimateDismiss, DETAIL_DISMISS_MS } from "@/lib/ui/screenTransition.js";
 
 /** Entrées du hook : la fiche est-elle affichée, et en disposition desktop ? */
@@ -9,7 +8,7 @@ export interface DetailDismissInput {
 }
 
 /**
- * Sortie animée d'une fiche, recette ou ingrédient (ressenti « app native » sur Capacitor mobile) :
+ * Sortie animée d'une fiche, recette ou ingrédient (mobile, navigateur compris) :
  * la fiche reste montée le temps du glissement et la navigation n'a lieu qu'à la fin.
  *
  * @param input - Signaux d'affichage courants.
@@ -17,7 +16,6 @@ export interface DetailDismissInput {
  * retour, et `finishDismiss` à brancher sur `animationend`.
  */
 export function useDetailDismiss({ onDetail, isDesktop }: DetailDismissInput) {
-  const runtimeCtx = useMemo(() => getRuntimeContext(), []);
   const [dismissing, setDismissing] = useState(false);
   const navRef = useRef<(() => void) | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -35,11 +33,11 @@ export function useDetailDismiss({ onDetail, isDesktop }: DetailDismissInput) {
   const dismissDetail = useCallback((doNavigate: () => void) => {
     if (dismissing) return;
     const reducedMotion = typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (!shouldAnimateDismiss({ ctx: runtimeCtx, isDesktop, onDetail, reducedMotion })) { doNavigate(); return; }
+    if (!shouldAnimateDismiss({ isDesktop, onDetail, reducedMotion })) { doNavigate(); return; }
     navRef.current = doNavigate;
     timerRef.current = setTimeout(finishDismiss, DETAIL_DISMISS_MS + 80);
     setDismissing(true);
-  }, [dismissing, runtimeCtx, isDesktop, onDetail, finishDismiss]);
+  }, [dismissing, isDesktop, onDetail, finishDismiss]);
 
   return { dismissing, dismissDetail, finishDismiss };
 }

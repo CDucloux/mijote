@@ -1746,7 +1746,7 @@ html.light .sheet-sticky-head::after {
   backface-visibility: hidden;
 }
 
-/* Retour « en arrière » sur mobile natif (geste de retour du téléphone / bouton) :
+/* Retour « en arrière » sur mobile (bouton « < », et geste du téléphone dans l'app) :
    la fiche recette s'efface en glissant vers la droite plutôt que de disparaître
    d'un coup, pour un ressenti d'app native. La navigation réelle est déclenchée à
    la fin de l'animation (cf. AppInner + screenTransition). */

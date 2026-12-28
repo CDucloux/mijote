@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { imgAlreadyLoaded } from "../imageLoad";
+import { imgAlreadyLoaded, rememberLoadedImage, wasImageLoaded } from "../imageLoad";
 
 describe("imgAlreadyLoaded", () => {
   it("vrai quand l'image est complete et decodee", () => {
@@ -17,5 +17,16 @@ describe("imgAlreadyLoaded", () => {
   it("faux quand l'element n'est pas monte", () => {
     expect(imgAlreadyLoaded(null)).toBe(false);
     expect(imgAlreadyLoaded(undefined)).toBe(false);
+  });
+});
+
+describe("wasImageLoaded", () => {
+  it("ne reconnaît que les sources déjà affichées", () => {
+    expect(wasImageLoaded("a.svg")).toBe(false);
+    rememberLoadedImage("a.svg");
+    expect(wasImageLoaded("a.svg")).toBe(true);
+    expect(wasImageLoaded("b.svg")).toBe(false);
+    expect(wasImageLoaded("")).toBe(false);
+    expect(wasImageLoaded(undefined)).toBe(false);
   });
 });

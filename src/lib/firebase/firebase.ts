@@ -71,8 +71,11 @@ provider.setCustomParameters({ prompt: "select_account" });
 // survit aux rechargements et se resynchronise automatiquement à la reconnexion.
 // persistentMultipleTabManager gère plusieurs onglets ouverts. À appeler avant tout
 // autre accès Firestore (c'est le cas ici, au chargement du module).
+// `ignoreUndefinedProperties` : un champ facultatif absent (« 4 œufs » n'a pas d'unité)
+// est omis. Par défaut, un seul `undefined` fait rejeter tout le document.
 export const db = initializeFirestore(firebaseApp, {
   localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+  ignoreUndefinedProperties: true,
 });
 export const storage = getStorage(firebaseApp);
 // Cloud Functions (région europe-west1, alignée sur index.js) : import URL.

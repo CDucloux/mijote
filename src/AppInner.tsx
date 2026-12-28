@@ -215,7 +215,7 @@ export function AppInner({ user, isDark, toggleTheme }: AppInnerProps) {
   }, [tab, isEditing, recipeBeingEdited, publicDocs, selectedRecipe, currentRecipe, route.ingredientId, ingredientDB, planRoute]);
   const [pendingTab, setPendingTab] = useState<string | null>(null); // onglet demandé pendant l'édition
 
-  // Sortie animée de la fiche recette (Capacitor mobile).
+  // Sortie animée de la fiche recette (mobile).
   const { dismissing, dismissDetail, finishDismiss } = useDetailDismiss({ onDetail: (!!selectedRecipe && !!currentRecipe && !isEditing) || adminFiche, isDesktop });
   // Retour Android : en édition, même garde d'abandon que la TabBar ; sur la fiche, sortie animée.
   useAndroidBackButton({ isEditing, onLeaveEditor: () => setPendingTab(tab), onBackDismiss: dismissDetail });

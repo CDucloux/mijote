@@ -59,7 +59,7 @@ export function UtImage({ src, alt, size = 22, radius = "50%", border = false, s
       )}
       {src && !err
         ? <img ref={imgRef} src={src} alt={alt || ""} onLoad={onLoad} onError={onError} referrerPolicy="no-referrer"
-          loading="lazy" decoding="async" className="ing-img-reveal" data-loaded={loaded ? "1" : undefined} style={utImgStyle(size)} />
+          loading="lazy" decoding={loaded ? "sync" : "async"} className="ing-img-reveal" data-loaded={loaded ? "1" : undefined} style={utImgStyle(size)} />
         : <Icon name="photo" size={Math.round(size * 0.42)} color="#b3afaa" />}
     </span>
   );

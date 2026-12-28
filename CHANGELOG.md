@@ -1,5 +1,14 @@
 # Changelog – Cardamome
 
+## v4.95.4 – Cardamome · Des courses qui se synchronisent
+
+### Courses
+- **« Erreur sync » corrigée** : un ingrédient compté à la pièce (« 4 œufs »), ajouté depuis une recette, faisait refuser l'enregistrement de toutes les listes. Un champ facultatif absent ne bloque plus aucun enregistrement.
+
+### Interface
+- **Fiche recette** : sur mobile, navigateur compris, le bouton retour fait glisser la page vers la droite.
+- **Mode cuisine** : plus de clignotement d'une étape à l'autre. Les images déjà vues s'affichent tout de suite, les suivantes sont préparées à l'ouverture.
+
 ## v4.95.3 – Cardamome · Une page plus légère
 
 ### Mode cuisine
