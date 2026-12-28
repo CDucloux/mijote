@@ -10,8 +10,6 @@ const behind = (c, o) => at(47, 48, 16, 0.92, ear(c, o));
 /** Châtaigne : coque brune luisante, pointe et base claire. */
 export const chestnut = B("M0-17C2-13 5-12 9-10C17-6 18 4 14 10C9 16-9 16-14 10C-18 4-17-6-9-10C-5-12-2-13 0-17Z", "#7a3f22", { dx: -5, i: F("M-18 8C-8 3 8 3 18 8V18H-18Z", "#d2ab7c") + S("M4-11C9-6 10-1 9 4", "#582a15", 1.200), hl: [-7, -4, 1.800, 4, 28] });
 const rice = (c, o, b) => bowl(c, { step: 5.500, ...o }, { b });
-/** Nid de pâtes longues : boucles concentriques. */
-const nest = (w, c = P) => { const loops = "M8 36C8 22 20 14 33 14S57 22 57 34S46 54 32 54S8 48 8 36M16 37C15 27 23 21 33 21S49 27 49 35S42 47 32 47S17 45 16 37M24 36C24 30 28 28 33 28S41 31 41 35S37 40 32 40S24 40 24 36M12 46C6 50 8 56 16 57M50 48C56 50 58 56 50 58"; return E(33, 37, 26, 21, dk(c, 0.42)) + S(loops, dk(c, 0.25), w + 1.800, 'transform="translate(.8 1.200)"') + S(loops, c, w) + S("M14 28C18 20 26 16 34 16M20 33C22 27 27 24 33 24", lt(c, 0.5), w * 0.3); };
 /** Botte de pâtes longues, liée au milieu. */
 const bundle = (c, w, n, tie = "#c8433a") => at(32, 32, 42, 1, Array.from({ length: n }, (_, k) => { const x = (k - (n - 1) / 2), s = x * (16 / n); return S(`M${(s * 1.500).toFixed(1)} -29L${(s * 0.8).toFixed(1)} 0L${(s * 1.500).toFixed(1)} 29`, k % 2 ? c : dk(c, 0.16), w); }).join("") + R(-8.500, -4, 17, 8, 2.500, tie) + R(3, -4, 5.500, 8, 2, dk(tie, 0.2)));
 /** Lot de pâtes courtes. */
@@ -22,7 +20,6 @@ const farfalle = F("M-17-10L-13-8L-10-11L-7-8L-3-10L0-4L3-10L7-8L10-11L13-8L17-1
 const fusillo = [-14, -8.500, -3, 2.500, 8, 13.500].map((x, k) => at(x, 0, 24, 1, B(el(0, 0, 3.700, 9.500), k % 2 ? P : P2, { s: PD, dx: -2, dy: -2 }))).join("");
 const conch = B("M-14 4C-16-8-6-15 4-13C14-11 18-2 14 6C10 14-10 14-14 4Z", P, { dx: -3, dy: -3, i: S("M-10-6C-8 0-8 4-9 9M-4-11C-3-4-3 6-4 12M3-13C4-5 4 5 3 12M9-10C10-4 10 4 8 10", PD, 1.200) }) + F("M-13 3C-6-3 8-4 15 1C10 8-8 9-13 3Z", dk(P, 0.4)) + S("M-13 3C-6-3 8-4 15 1", P2, 2.200);
 const ear2 = B(el(0, 0, 11, 10), P, { dx: -3, dy: -3 }) + E(1, 1, 7.500, 6.500, dk(P, 0.24)) + E(2, 2, 5.500, 4.500, dk(P, 0.1)) + S("M-2-2L4 1M-2 3L3 5", PD, 1.100);
-const gnocco = B("M-13 0C-13-9-6-10 0-10S13-9 13 0S6 10 0 10S-13 9-13 0Z", "#f3ddaa", { dx: -3, dy: -4, i: S("M-8-8C-5-3-5 3-8 8M-2-10C1-4 1 4-2 10M4-9C7-3 7 3 4 9", "#d3ac66", 1.500) });
 const spaetz = B("M-12 2C-14-4-6-6 0-4C6-8 14-4 12 1C10 6 4 3 0 5C-5 8-11 7-12 2Z", "#f3d27c", { dx: -2, dy: -3 });
 const trofia = B("M-19 2C-10-2-8-7 0-5C8-3 10-1 19-3C12 3 8 6 0 5C-8 4-12 5-19 2Z", "#f0d492", { dx: 0, dy: -3, i: S("M-8-5L-4 5M-1-5L3 5M6-4L10 3", PD, 1.300) });
 
@@ -52,7 +49,6 @@ export const grainArt = {
   "Fécule de maïs": () => bowl("#ffffff", "powder", { b: BOWL.bleu, s: "#a9b4b8", back: at(49, 24, 24, 0.6, B("M0-24C-9-22-11-6-9 8C-8 16-4 20 0 20S8 16 9 8C11-6 9-22 0-24Z", "#f3c23a", { dx: -4, i: dots([[-6, -10], [0, -10], [6, -10], [-6, -3], [0, -3], [6, -3], [-6, 4], [0, 4], [6, 4], [0, -17]], 2, "#ffdc6b") })) }),
   "Flocon d'avoine": () => bowl("#ecd7ae", { step: 7, w: 4.700, len: 2.600, alt: "#f8ead0", s: "#b98f58" }),
   "Fusilli": () => pile(fusillo, [[24, 16, -20], [41, 33, 18], [22, 49, -10]], 1.080),
-  "Gnocchi": () => pile(gnocco, [[19, 20, -16], [45, 20, 18], [32, 34, -4], [18, 48, 22], [46, 48, -18]], 0.95),
   "Linguine": () => bundle(P, 2.900, 7, "#4f8a30"),
   "Muesli": () => bowl("#e3c48e", { step: 7.500, w: 4.600, len: 2.400, alt: "#f3dfb8" }, { b: BOWL.bleu, front: ball(24, 23, 3.600, 3.200, "#7a4a5a") + ball(40, 21, 3.600, 3.200, "#7a4a5a") + ball(32, 30, 3.600, 3.200, "#b3202e") + at(46, 30, 40, 0.3, almondShape) + at(19, 32, -50, 0.3, almondShape) }),
   "Orecchiette": () => pile(ear2, [[17, 20, 0], [40, 16, 30], [53, 35, -20], [30, 35, 14], [14, 45, -30], [40, 52, 10]], 1.050),

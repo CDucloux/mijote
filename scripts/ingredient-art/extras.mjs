@@ -31,11 +31,6 @@ const rose = (c = "#d9718a") => [0, 72, 144, 216, 288].map((a, k) => at(0, 0, a,
   + ball(0, 0, 11, 11, lt(c, 0.12), { hl: 0 }) + S("M-6 2C-6-7 6-8 6 0C6 6-2 6-2 1C-2-2 2-2 2 0", dk(c, 0.35), 1.8);
 const petal = (x, y, r, s, c) => at(x, y, r, s, B("M0 11C-12 5-12-8-4-11C-2-9 2-9 4-11C12-8 12 5 0 11Z", c, { dx: -2, dy: -2, i: S("M0 8C-1 2-1-3 0-6", dk(c, 0.16), 1.1) }));
 const pistachioEm = at(32, 32, -14, 1.7, pistachio);
-const nutTrio = [[42, 53, -20, 0.62], [54, 47, 30, 0.56]].map(([x, y, r, s]) => at(x, y, r, s, pistachio)).join("");
-/** Coeur d'artichaut coupé en deux : feuilles tendres emboîtées, foin pâle. */
-const artichokeHeart = at(0, 0, 0, 1, F("M-5 20H5L4 29H-4Z", "#c3cf94") + B("M0-28C10-20 22-8 20 6C18 18 10 23 0 23S-18 18-20 6C-22-8-10-20 0-28Z", "#9db873", { dx: -4, dy: 0 })
-  + F("M0-22C8-14 16-5 15 6C13 15 7 19 0 19S-13 15-15 6C-16-5-8-14 0-22Z", "#d6dfa6") + F("M0-14C6-8 11-1 10 7C9 13 5 15 0 15S-9 13-10 7C-11-1-6-8 0-14Z", "#eef0cd")
-  + S("M-5 12C-5 6-3 1 0-4C3 1 5 6 5 12M0 13V3", "#c2b67c", 1.5) + S("M-17 3C-15-6-9-14-3-20M17 3C15-6 9-14 3-20", "#7f9c5a", 1.4));
 /** Oie blanche de profil, emblème de bocal. */
 const goose = F("M10 40C10 28 24 26 34 30C40 30 41 24 40 16C39 6 53 4 54 13L62 17L53 19C52 28 54 34 50 42C46 54 18 56 10 40Z", "#fffdf6") + F("M53 11L62 17L53 19Z", "#e58a2c") + S("M18 38C26 46 36 44 40 36", "#b9c3bd", 3) + S("M27 52V61M36 51V61", "#e58a2c", 3) + E(47, 12, 2, 2, "#2b2422");
 /** Grain de carvi : croissant côtelé, plus arqué que le cumin. */
@@ -73,7 +68,6 @@ export const extras = {
   "Thé noir": () => bowl("#5a3b2a", { step: 5, w: 2.1, len: 4.4, alt: "#8a5a38", s: "#27170f" }, { b: BOWL.vert, front: at(43, 57, 38, 0.72, leaf("#6b9a48", 8)) + at(43, 57, 82, 0.62, leaf("#7fae58", 8)) }),
   "Fromage": () => wedge("#f3c94f", "#d98f35", { h: 23, rw: 6, i: holes([[21, 40, 4], [39, 42, 5], [30, 50, 2.6]], "#efbf45"), topI: holes([[37, 20, 4, 1.9]], "#f7d978") }),
   "Fromage frais": () => tub("#8fb3c4", "#fffaf0", { band: R(8, 37, 50, 13, 0, "#fbf4df") + R(43, 37, 20, 13, 0, "#dfd5bd"), em: at(26, 49, 32, 0.42, leaf("#6b9a48", 8)) + at(33, 49, -4, 0.42, leaf("#7fae58", 8)) }),
-  "Coeur d'artichaut": () => at(20, 30, -14, 0.92, artichokeHeart) + at(45, 37, 16, 0.86, artichokeHeart),
   "Margarine": () => B("M6 34H58L53 54C52.500 57 51 58 48 58H16C13 58 11.500 57 11 54Z", "#e9b93c", { dx: -10, dy: 0, i: R(8, 41, 50, 10, 0, "#fbf4df") + R(44, 41, 20, 10, 0, "#dfd5bd") }) + R(4, 31, 56, 5, 2.5, "#f3d071") + F("M9 31C10 21 20 24 26 19C33 13 45 17 47 23C53 24 55 27 55 31Z", "#fae79c") + S("M18 28C25 30 39 29 43 24C39 20 32 21 29 24", "#e0c054", 1.7) + mini(30, 46, 0.2, [0, 60, 120, 180, 240, 300].map(a => at(32, 32, a, 1, E(0, -16, 8, 13, "#e0a23e"))).join("") + E(32, 32, 9, 9, "#6b4526")),
   "Pâte de pistache": () => jar("#93ad4c", { lid: "#5a3f2b", em: pistachioEm, es: 0.3 }),
   "Pâte à tartiner pistache": () => tub("#f1e6cc", "#a9bf62", { band: R(8, 38, 50, 12, 0, "#7f9c4a") + R(43, 38, 20, 12, 0, "#66803a"), em: mini(30, 44, 0.24, pistachioEm) }) + at(47, 13, 34, 1, S("M0 4V-14", "#c9d1cf", 3)),

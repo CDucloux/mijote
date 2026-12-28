@@ -2,7 +2,6 @@ import { F, S, E, R, B, at, el, clip, ball, leaf, dk, lt, spread, grains, dots, 
 import { dish, bowl, BOWL } from "./families.mjs";
 
 const G = "#6ca943", G2 = "#4f8a30", G3 = "#8fbf5c";
-const stalk = (d, c = G2, w = 3) => S(d, c, w);
 /** Fanes : plusieurs feuilles en éventail. */
 const tops = (x, y, c = G, s = 0.62, n = [-46, -18, 14, 44]) => n.map((r, k) => at(x, y, r, s * (k % 2 ? 1.1 : 0.92), leaf(k % 2 ? c : dk(c, 0.12), 7))).join("");
 const feather = (x, y, c = G, n = [-34, -10, 14, 38]) => n.map(r => at(x, y, r, 0.72, S("M0 0V-27M0-8L-5-13M0-8L5-13M0-15L-5-20M0-15L5-20M0-21L-3-25M0-21L3-25", c, 2.2))).join("");

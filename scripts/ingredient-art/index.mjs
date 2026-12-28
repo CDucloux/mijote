@@ -9,5 +9,7 @@ import { pantry } from "./pantry.mjs";
 import { extras } from "./extras.mjs";
 import { refinedSeafood } from "./refined-seafood.mjs";
 import { refinedLand } from "./refined-land.mjs";
+import { refinedGarden } from "./refined-garden.mjs";
+import { refinedLarder } from "./refined-larder.mjs";
 
-export const ART = { ...vegetables, ...fruits, ...plants, ...dairy, ...animals, ...grainArt, ...pantry, ...extras, ...refinedSeafood, ...refinedLand };
+export const ART = { ...vegetables, ...fruits, ...plants, ...dairy, ...animals, ...grainArt, ...pantry, ...extras, ...refinedSeafood, ...refinedLand, ...refinedGarden, ...refinedLarder };

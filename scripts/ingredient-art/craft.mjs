@@ -92,3 +92,19 @@ export const nest = ({ width, count, seed, inner, outer, loops, over, round = fa
   }
   return g + over.map((o, i) => strand(spline(arc(...o)), t.line, width, palette[(i + 1) % 4])).join("");
 };
+
+/** Contour fermé souple passant par tous les points. */
+export const loop = points => {
+  const at = i => points[(i + points.length) % points.length];
+  return points.reduce((d, from, i) => {
+    const before = at(i - 1), to = at(i + 1), after = at(i + 2);
+    return `${d}C${n(from[0] + (to[0] - before[0]) / 6)} ${n(from[1] + (to[1] - before[1]) / 6)} ${n(to[0] - (after[0] - from[0]) / 6)} ${n(to[1] - (after[1] - from[1]) / 6)} ${n(to[0])} ${n(to[1])}`;
+  }, `M${n(points[0][0])} ${n(points[0][1])}`) + "Z";
+};
+/** Ovale irrégulier : `wobble` règle l'écart au tracé parfait, `corners` le nombre de bosses. */
+export const blob = (x, y, rx, ry, random, wobble = 0.12, corners = 8) => loop(Array.from({ length: corners }, (_, i) => {
+  const angle = i / corners * Math.PI * 2, k = 1 - wobble / 2 + random() * wobble;
+  return [x + rx * k * Math.cos(angle), y + ry * k * Math.sin(angle)];
+}));
+/** Forme cernée d'un trait de sa propre teinte, dont le détail reste à l'intérieur. */
+export const solid = (d, t, inner = "", width = 2.4) => `<path d="${d}" fill="${t.base}" stroke="${t.line}" stroke-width="${n(width * 2)}" stroke-linejoin="round"/>` + clip(d, fill(d, t.base) + inner);
