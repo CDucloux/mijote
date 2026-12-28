@@ -1,5 +1,10 @@
 # Changelog – Cardamome
 
+## v4.95.8 – Cardamome · Des pastilles qui ne sautent plus
+
+### Interface
+- **Rangées élastiques** : quand on tire une rangée de pastilles au-delà du bord (courses, console admin, carnets…), les icônes et le texte ne se repositionnent plus d'un coup au relâcher.
+
 ## v4.95.7 – Cardamome · Labneh, mirin et châtaignes
 
 ### Ingrédients
