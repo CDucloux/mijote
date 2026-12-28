@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { pullIndicatorFrame, PULL_ARC_CIRCUMFERENCE, PULL_ARC_MAX } from "@/lib/ui/pullIndicator.js";
+import { pullIndicatorFrame, PULL_ARC_CIRCUMFERENCE } from "@/lib/ui/pullIndicator.js";
 
 describe("pullIndicatorFrame", () => {
   it("ne trace rien au repos", () => {
@@ -14,11 +14,14 @@ describe("pullIndicatorFrame", () => {
     arcs.slice(1).forEach((arc, i) => expect(arc).toBeGreaterThan(arcs[i]));
   });
 
-  it("arme l'actualisation au seuil, arc ouvert au maximum", () => {
+  it("ferme entièrement l'anneau au seuil, et pas avant", () => {
     const frame = pullIndicatorFrame(1);
     expect(frame.armed).toBe(true);
-    expect(frame.arc).toBeCloseTo(PULL_ARC_MAX);
-    expect(frame.dash).toBeCloseTo(PULL_ARC_MAX * PULL_ARC_CIRCUMFERENCE);
+    expect(frame.arc).toBe(1);
+    expect(frame.dash).toBeCloseTo(PULL_ARC_CIRCUMFERENCE);
+    const before = pullIndicatorFrame(0.8);
+    expect(before.armed).toBe(false);
+    expect(before.arc).toBeCloseTo(0.8);
   });
 
   it("borne les entrées hors plage ou invalides", () => {
