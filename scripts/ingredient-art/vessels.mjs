@@ -12,6 +12,8 @@ const dishFront = c => {
 };
 /** Bol vu seul, à garnir par-dessus. */
 export const dish = c => dishBack(c) + dishFront(c);
+/** Bol rempli d'un liquide ou d'une crème : `content` se dessine entre le fond et la face avant. */
+export const filledDish = (c, content) => dishBack(c) + content + dishFront(c);
 /** Hauteur du tas à l'abscisse `x`. */
 const crest = x => 36 - 21 * Math.max(0, 1 - Math.abs((x - 31) / 25.5) ** 2.1);
 

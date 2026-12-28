@@ -21,7 +21,7 @@ const veins = (random, [left, top, right, bottom], columns, [pale, blue, deep]) 
 };
 const TOP = "M14 96C54 78 96 60 134 46C160 52 180 66 188 86C130 88 70 92 14 96Z", FACE = "M14 96C70 92 130 88 188 86C190 106 189 128 186 146C128 152 74 156 24 158C16 140 13 116 14 96Z";
 /** Pointe de fromage : face coupée, dessus, croûte à droite. */
-const wedge = ({ paste, rind, band = 14, face = "", top = "", front = "" }) => {
+export const wedge = ({ paste, rind, band = 14, face = "", top = "", front = "" }) => {
   const t = tones(paste, "#8a6440", "#fffdf0"), r = tones(rind, "#4a2a1c", "#fff0cc");
   return solid(FACE, t, fill("M10 140C70 142 140 134 196 124V170H10Z", t.shade) + face + fill(`M${188 - band} 80H196V152H${188 - band}C${194 - band} 130 ${194 - band} 104 ${188 - band} 80Z`, r.shade) + line(`M${188 - band} 80C${194 - band} 104 ${194 - band} 130 ${188 - band} 152`, r.dark, 1.8))
     + solid(TOP, { ...t, base: mix(paste, "#ffffff", 0.45) }, top + line("M130 45C162 50 182 64 189 90", r.base, band * 1.7)) + line("M16 98C72 94 130 90 172 89", "#fffdf0", 1.8) + front;
@@ -29,7 +29,7 @@ const wedge = ({ paste, rind, band = 14, face = "", top = "", front = "" }) => {
 const TOP_PLANE = "matrix(1 0 -.6 .5 58 24)";
 const blueWedge = (paste, rind, seed, columns, colors, front = "", band) => { const random = rng(seed); return wedge({ paste, rind, band, face: veins(random, [28, 100, 172, 152], columns, colors), top: `<g transform="${TOP_PLANE}">${veins(random, [62, 50, 186, 132], columns - 2, colors)}</g>`, front }); };
 const drip = c => fill("M22 158C14 154 10 162 16 166C24 172 44 168 58 166C68 164 66 156 56 156Z", mix(c, "#ffffff", 0.5), ` stroke="${mix(c, "#8a6440", 0.5)}" stroke-width="2"`);
-const crumbs = (list, c) => { const t = tones(c, "#8a6440", "#ffffff"), random = rng(4); return list.map(([x, y, r]) => solid(chip(x, y, r, random), t, fill(`M${x} ${y - r * 2}h${r * 2}v${r * 4}h${-r * 2}Z`, t.shade), 1.2)).join(""); };
+export const crumbs = (list, c) => { const t = tones(c, "#8a6440", "#ffffff"), random = rng(4); return list.map(([x, y, r]) => solid(chip(x, y, r, random), t, fill(`M${x} ${y - r * 2}h${r * 2}v${r * 4}h${-r * 2}Z`, t.shade), 1.2)).join(""); };
 
 const gorgonzola = () => blueWedge("#f8edcc", "#e2c08a", 14, 9, ["#a9bfb8", "#5f8890", "#2c515d"], drip("#f8edcc"));
 const roquefort = () => blueWedge("#fbf6e8", "#e9e4d0", 23, 7, ["#b9cdbb", "#5c8f86", "#1f4d52"], crumbs([[28, 168, 8], [48, 172, 6], [12, 160, 5]], "#fbf6e8"), 5);
@@ -38,7 +38,7 @@ const brie = () => wedge({ paste: "#fae7a8", rind: "#f4efe2", band: 9, face: fil
   top: line("M44 90C80 72 112 62 146 56M74 88C100 76 130 68 164 64M108 88C130 80 150 76 176 76", "#dfd8c4", 2.4), front: solid("M34 128C24 134 16 148 20 160C26 172 52 174 74 170C90 166 92 158 80 154C64 150 52 146 48 138C46 130 40 126 34 128Z", tones("#fbe9ac", "#a87a34", "#ffffff"), fill("M20 162C40 170 70 170 92 158V180H20Z", "#efd287") + line("M36 136C30 144 28 152 34 158", "#fffbe2", 4), 1.6) });
 
 /** Meule affinée à la croûte fleurie de moisissures, une part tirée vers soi. */
-const farmWheel = ({ rind, molds, paste, height, seed, holes = 12 }) => {
+export const farmWheel = ({ rind, molds, paste, height, seed, holes = 12 }) => {
   const random = rng(seed), r = tones(rind, "#3a2a26", "#f6ead0"), p = tones(paste, "#8a5a24", "#fffbe0"), cx = 94, cy = 66, rx = 78, ry = 37;
   const at = (deg, dx = 0, dy = 0) => `${n(cx + dx + rx * cos(deg * PI / 180))} ${n(cy + dy + ry * sin(deg * PI / 180))}`, A = 14, Z = 74, c = (dx = 0, dy = 0) => `${cx + dx} ${cy + dy}`;
   const crust = box => molds.map(([color, count, size]) => chips(random, count, box, size * 0.55, color, ' opacity=".62"')).join("");
@@ -63,7 +63,7 @@ const montDor = () => {
 };
 
 /** Pavé de fromage ou de beurre : trois faces, arêtes adoucies. */
-const slabOf = (t, [x, y, w, h, dx, dy], { top = "", front = "", side = "" } = {}) => {
+export const slabOf = (t, [x, y, w, h, dx, dy], { top = "", front = "", side = "" } = {}) => {
   const f = `M${x} ${y}Q${x + w / 2} ${y + 2} ${x + w} ${y}V${y + h}Q${x + w / 2} ${y + h + 2} ${x} ${y + h}Z`, u = `M${x} ${y}L${x + dx} ${y - dy}H${x + w + dx}L${x + w} ${y}Q${x + w / 2} ${y + 2} ${x} ${y}Z`, s = `M${x + w} ${y}L${x + w + dx} ${y - dy}V${y + h - dy}L${x + w} ${y + h}Z`;
   return solid(s, { ...t, base: t.dark }, side) + solid(f, t, front) + solid(u, { ...t, base: t.light }, top) + line(`M${x + 3} ${y + 1.6}H${x + w - 3}`, t.shine, 2);
 };

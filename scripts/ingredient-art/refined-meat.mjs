@@ -5,14 +5,14 @@ const { cos, sin } = Math;
 const FAT = tones("#fdf0e0", "#a5604e", "#ffffff"), BONE = tones("#f8ead0", "#9a7450", "#ffffff");
 
 /** Côte avec manche : os, bord gras, noix persillée. */
-const chop = ({ color, shade }) => {
+export const chop = ({ color, shade }) => {
   const t = tones(color, shade, "#fff0e6"), body = "M64 118C44 96 40 62 66 42C92 22 138 24 162 52C184 80 174 124 146 144C122 162 96 154 84 140C78 132 72 126 64 118Z", eye = "M76 110C58 92 56 66 76 52C98 38 134 40 151 62C168 84 160 116 138 132C118 144 102 138 94 128C88 120 84 116 76 110Z";
   return solid("M14 176C6 170 10 160 20 160C18 150 28 146 34 152L72 108L88 126L42 162C48 170 42 178 34 176C32 186 18 186 14 176Z", BONE, fill("M18 180L88 122V190H10Z", BONE.shade) + line("M36 154L70 118", "#ffffff", 3), 2)
     + fill(body, FAT.dark, ` stroke="${FAT.line}" stroke-width="4.8" transform="translate(4 9)"`) + solid(body, FAT, line("M66 112C48 92 46 66 70 48C94 32 134 34 154 58", "#ffffff", 3)) + solid(eye, t, fill("M150 50C158 96 130 128 80 122V150H180V50Z", t.shade) + fill("M80 72C88 54 112 50 128 56C112 60 98 70 94 86C90 96 76 92 80 72Z", t.light) + line("M66 92C84 84 96 96 112 86C126 78 138 82 156 72M112 86C108 102 118 114 112 132M96 52C100 62 96 72 100 84", "#fbe3d6", 3) + line("M126 94C134 98 140 96 146 92M84 100C90 106 90 112 96 118M130 66C136 70 142 70 148 68M98 112C104 108 106 104 104 98", t.dark, 1.9), 1.5);
 };
 
 /** Saucisse posée sur une courbe : boyau tendu, reflet continu, bouts noués. */
-const link = (points, width, color, shade, { ends = true, flecks = 0, seed = 1 } = {}) => {
+export const link = (points, width, color, shade, { ends = true, flecks = 0, seed = 1 } = {}) => {
   const t = tones(color, shade, "#ffe6cc"), d = spline(points), random = rng(seed), first = points[0], last = points[points.length - 1], tip = ([x, y], [px, py]) => { const l = Math.hypot(x - px, y - py), u = (x - px) / l, v = (y - py) / l; return line(`M${n(x + u * width * 0.42)} ${n(y + v * width * 0.42)}l${n(u * 8)} ${n(v * 8)}`, t.line, 7) + line(`M${n(x + u * width * 0.42)} ${n(y + v * width * 0.42)}l${n(u * 8)} ${n(v * 8)}`, t.light, 3.4); };
   const spots = Array.from({ length: flecks }, () => { const [x, y] = points[Math.floor(random() * points.length)]; return `M${n(x + (random() - 0.5) * width * 0.7)} ${n(y + (random() - 0.5) * width * 0.7)}h.1`; }).join("");
   return (ends ? tip(first, points[1]) + tip(last, points[points.length - 2]) : "") + line(d, t.line, width + 4) + line(d, t.dark, width) + line(d, t.base, n(width * 0.74), ` transform="translate(${n(-width * 0.05)} ${n(-width * 0.1)})"`) + (flecks ? line(spots, mix(color, "#ffffff", 0.55), 3.4) : "") + line(d, t.light, n(width * 0.13), ` transform="translate(${n(-width * 0.12)} ${n(-width * 0.24)})"`);
