@@ -4,13 +4,13 @@ import { bowl, bottle, fish, jar, BOWL } from "./families.mjs";
 import { leafSprig } from "./dairy.mjs";
 import { garlic } from "./vegetables.mjs";
 
-const FAT = "#f6e2cc";
+export const FAT = "#f6e2cc";
 /** Pièce épaisse : tranche visible sous la face supérieure. */
-const slab = (d, c, { th = 6, edge = dk(c, 0.3), rim = "", i = "" } = {}) => F(d, edge, `transform="translate(0 ${th})"`) + (rim ? F(d, rim) + `<g transform="translate(3.500 3) scale(.89)">${B(d, c, { dx: -6, dy: -4, i })}</g>` : B(d, c, { dx: -6, dy: -4, i }));
+export const slab = (d, c, { th = 6, edge = dk(c, 0.3), rim = "", i = "" } = {}) => F(d, edge, `transform="translate(0 ${th})"`) + (rim ? F(d, rim) + `<g transform="translate(3.500 3) scale(.89)">${B(d, c, { dx: -6, dy: -4, i })}</g>` : B(d, c, { dx: -6, dy: -4, i }));
 const RIB = "M9 19C17 7 39 5 51 14C62 22 62 35 53 43C45 51 33 48 25 50C15 53 5 47 5 37C5 30 5 25 9 19Z";
 const chop = (c, eye = "") => F("M12 40C4 48 2 56 6 59C10 62 18 54 22 46Z", "#f6eedd") + F("M6 59C10 62 18 54 22 46L18 44C15 51 10 57 6 59Z", "#d9ccb2") + slab("M14 24C20 8 44 4 55 14C64 24 58 42 44 48C34 52 26 50 20 46C12 42 10 34 14 24Z", c, { rim: FAT, i: S("M20 34C28 32 32 24 42 26M36 14C36 18 40 20 44 18", lt(c, 0.45), 1.600) + eye });
 const link = (c, { i = "", w = 13 } = {}) => S("M10 22C20 46 40 50 55 34", dk(c, 0.24), w) + S("M10 20.500C20 43.500 40 47.500 54.500 32", c, w - 3) + S("M12 18C20 37 38 42 51 30", lt(c, 0.35), 1.700) + i;
-const minced = (c, alt) => E(32, 50, 28, 7, dk(c, 0.35), 0) + clip("M5 46C4 34 14 32 18 24C24 14 40 14 46 24C50 32 60 34 59 46C56 56 8 56 5 46Z", F("M0 0H64V64H0Z", dk(c, 0.3)) + spread(6, 17, 60, 54, 6, 9).map(([x, y, q], k) => S(`M${(x - 4).toFixed(1)} ${y.toFixed(1)}q3 ${q > 0.5 ? -4 : 4} 7 ${q > 0.3 ? 1 : -2}`, k % 3 ? c : alt, 4.200)).join("") + F("M50 10V60H20C40 54 50 40 46 20Z", dk(c, 0.5), 'opacity=".16"'));
+export const minced = (c, alt) => E(32, 50, 28, 7, dk(c, 0.35), 0) + clip("M5 46C4 34 14 32 18 24C24 14 40 14 46 24C50 32 60 34 59 46C56 56 8 56 5 46Z", F("M0 0H64V64H0Z", dk(c, 0.3)) + spread(6, 17, 60, 54, 6, 9).map(([x, y, q], k) => S(`M${(x - 4).toFixed(1)} ${y.toFixed(1)}q3 ${q > 0.5 ? -4 : 4} 7 ${q > 0.3 ? 1 : -2}`, k % 3 ? c : alt, 4.200)).join("") + F("M50 10V60H20C40 54 50 40 46 20Z", dk(c, 0.5), 'opacity=".16"'));
 const rasher = (c, fat, x, r) => at(x, 32, r, 1, clip("M-8-27C-4-29 5-29 8-27C4-18 12-9 8 0S4 18 8 27C4 29-5 29-8 27C-12 18-4 9-8 0S-12-18-8-27Z", F("M-20-30H20V30H-20Z", fat) + S("M-6-28C-10-18-2-9-6 0S-10 18-6 28M4-28C0-18 8-9 4 0S0 18 4 28", c, 4.600) + F("M5-30H20V30H5C9 18 1 10 5 0S1-18 5-30Z", dk(c, 0.3), 'opacity=".28"')));
 const cube = (x, y, r, a = "#d9756a", b = FAT) => at(x, y, r, 1, B(box(-9, -6, 18, 12, 2.500), a, { dx: -2, dy: -2, i: F("M-10-3H10V1H-10Z", b) }));
 const slicesOf = (c, spots, rim) => [[42, 45], [30, 39]].map(([x, y]) => E(x + 1, y + 2.500, 15, 13, dk(rim, 0.15)) + E(x, y, 15, 13, rim) + E(x, y, 13.300, 11.400, c) + dots(spread(x - 9, y - 7, x + 9, y + 8, 5, x), 1.300, spots)).join("");

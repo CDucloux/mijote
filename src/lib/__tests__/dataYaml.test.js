@@ -565,7 +565,7 @@ describe("enveloppe des exports d'ingrédients et d'ustensiles", () => {
   });
   it("chaque ingrédient versionné porte sa source Ciqual, sauf ceux absents de la table", () => {
     const { items } = parseIngredientsYaml(readFileSync("data/ingredients.yaml", "utf8"));
-    expect(items.filter(i => !i.ciqual).map(i => i.name)).toEqual(["Baie de genièvre"]);
+    expect(items.filter(i => !i.ciqual).map(i => i.name)).toEqual(["Bouquet garni", "Baie de genièvre", "Sumac", "Citron confit"]);
     expect(items.find(i => i.name === "Cardamome en poudre").ciqual).toEqual({ code: 11075, name: "Cardamome, poudre" });
   });
   it("aucun ingrédient versionné n'a de valeurs nutritionnelles toutes nulles hors eau (non-régression)", () => {

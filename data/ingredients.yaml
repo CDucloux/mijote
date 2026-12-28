@@ -1,9 +1,9 @@
-# Base d'ingrédients Cardamome (347) – généré, réimportable. Valeurs pour 100 g.
+# Base d'ingrédients Cardamome (371) – généré, réimportable. Valeurs pour 100 g.
 # Valeurs nutritionnelles de référence : table Ciqual (data/ciqual/).
 
 schema_version: 1
 exported_at: 2026-10-14T09:40:36.241Z
-count: 347
+count: 371
 ingredients:
 
 - id: db_i1781044604989
@@ -324,6 +324,9 @@ ingredients:
 
 - id: db_i17849415221285269
   name: Céleri branche
+  aliases:
+    - céleri
+    - branche de céleri
   category: vegetable
   months:
     - 1
@@ -338,6 +341,7 @@ ingredients:
     - 10
     - 11
     - 12
+  gramsPerPiece: 40
   image: https://firebasestorage.googleapis.com/v0/b/mijote-b8a6d.firebasestorage.app/o/master%2Fingredients%2Fms22140185947z.jpg?alt=media&token=96eaccb5-c2f4-4412-b49a-08f6b375cc13
   ciqual:
     code: 20023
@@ -737,6 +741,9 @@ ingredients:
 
 - id: db_i1781045023286
   name: Épinard
+  aliases:
+    - pousse d'épinard
+    - jeune pousse d'épinard
   category: vegetable
   months:
     - 3
@@ -1149,6 +1156,9 @@ ingredients:
 
 - id: db_i1785155420809
   name: Piment Rouge
+  aliases:
+    - piment
+    - piment frais
   category: vegetable
   months:
     - 7
@@ -1763,6 +1773,8 @@ ingredients:
 
 - id: db_i1781126011341
   name: Datte
+  aliases:
+    - datte medjool
   category: fruit
   months:
     - 10
@@ -2420,6 +2432,29 @@ ingredients:
     fiber: 1.8
     salt: 0.007
 
+- id: db_i1798390800014
+  name: Jus de pamplemousse
+  aliases:
+    - jus de pomelo
+  category: fruit
+  tips:
+    - type: usage
+      text: Son amertume équilibre une vinaigrette ; adoucissez-la avec un peu de jus d'orange ou de miel.
+    - type: prep
+      text: Un pamplemousse pressé donne environ 15 cl de jus.
+  ciqual:
+    code: 2027
+    name: "Jus de pamplemousse (pomelo), pur jus"
+  nutrition:
+    calories: 42.5
+    protein: 0.49
+    carbs: 8.89
+    sugar: 8.89
+    fat: 0.083
+    saturatedFat: 0.044
+    fiber: 0.15
+    salt: 0.008
+
 - id: db_i1781961105602
   name: Beurre de baratte
   category: dairy
@@ -2649,6 +2684,8 @@ ingredients:
 
 - id: db_i1781457510598
   name: Emmental
+  aliases:
+    - fromage râpé
   category: dairy
   image: https://firebasestorage.googleapis.com/v0/b/mijote-b8a6d.firebasestorage.app/o/master%2Fingredients%2Fmqe1sy5a9pbj58.jpg?alt=media&token=7d83341b-bc39-45ac-8b42-cf3231206212
   ciqual:
@@ -2981,6 +3018,7 @@ ingredients:
   name: Pecorino Romano
   aliases:
     - pecorino
+    - croûte de pecorino
   category: dairy
   image: https://firebasestorage.googleapis.com/v0/b/mijote-b8a6d.firebasestorage.app/o/master%2Fingredients%2Fmqe1w3mziv7yt6.jpg?alt=media&token=adc5473b-bf1d-4c4e-9e94-2bc943678f73
   ciqual:
@@ -3574,6 +3612,17 @@ ingredients:
     fiber: 14.1
     salt: 0.065
 
+- id: db_i1798390800003
+  name: Bouquet garni
+  category: herbs
+  tips:
+    - type: prep
+      text: "Ficelez thym, laurier et queues de persil dans un vert de poireau : rien ne se disperse dans la sauce."
+    - type: usage
+      text: Mettez-le dès le mouillage et retirez-le avant de servir.
+    - type: freezing
+      text: Préparez-en plusieurs d'avance, ils passent directement du congélateur à la cocotte.
+
 - id: db_i1781890601371
   name: Cèpe
   category: mushroom
@@ -3887,6 +3936,7 @@ ingredients:
   name: Bouillon de boeuf
   aliases:
     - bouillon de bœuf
+    - bouillon de viande
   category: meat
   ciqual:
     code: 25930
@@ -4109,7 +4159,11 @@ ingredients:
 
 - id: db_i1781901207544
   name: Filet de poulet
+  aliases:
+    - blanc de poulet
+    - escalope de poulet
   category: meat
+  gramsPerPiece: 150
   image: https://firebasestorage.googleapis.com/v0/b/mijote-b8a6d.firebasestorage.app/o/master%2Fingredients%2Fmqldyxxoys4fz5.jpg?alt=media&token=e47d0344-767f-410f-a7e8-8c03f4ea6532
   ciqual:
     code: 36017
@@ -6347,6 +6401,8 @@ ingredients:
   aliases:
     - huile végétale
     - huile neutre
+    - huile
+    - huile de friture
   category: oil
   image: https://firebasestorage.googleapis.com/v0/b/mijote-b8a6d.firebasestorage.app/o/master%2Fingredients%2Fmqav83tmn1yqt6.png?alt=media&token=23e27f87-a26e-48c4-ae6b-132748e5b36a
   ciqual:
@@ -6475,6 +6531,28 @@ ingredients:
     omega3: 0
     fiber: 0
     salt: 0.01
+
+- id: db_i1798390800013
+  name: Vinaigre de xérès
+  aliases:
+    - vinaigre de jerez
+  category: acid
+  tips:
+    - type: usage
+      text: "Corsé, aux notes de noix : dosez-le un peu moins qu'un vinaigre de vin."
+    - type: usage
+      text: Une cuillère suffit à déglacer une poêle ou à réveiller des légumes rôtis.
+  ciqual:
+    code: 11220
+    name: "Vinaigre de vin rouge"
+  nutrition:
+    calories: 20.6
+    protein: 0.25
+    carbs: 0
+    sugar: 0
+    fat: 0
+    fiber: 0
+    salt: 0.013
 
 - id: db_i1792000000005
   name: Bouillon de légumes
@@ -6627,6 +6705,8 @@ ingredients:
   aliases:
     - coulis de tomate
     - chair de tomate
+    - passata
+    - pulpe de tomate
   category: sauce
   image: https://firebasestorage.googleapis.com/v0/b/mijote-b8a6d.firebasestorage.app/o/master%2Fingredients%2Fmqb991c7zvtrje.png?alt=media&token=7a1e92e6-7ecc-4255-9170-6a61716a1c96
   ciqual:
@@ -6703,6 +6783,9 @@ ingredients:
 
 - id: db_i1781960498929
   name: Clou de girofle
+  aliases:
+    - girofle
+    - girofle moulue
   category: condiment
   image: https://firebasestorage.googleapis.com/v0/b/mijote-b8a6d.firebasestorage.app/o/master%2Fingredients%2Fmqmd9qnqs9ai3u.jpg?alt=media&token=323fd399-dd54-4f73-a14b-c1ee7f515136
   ciqual:
@@ -6940,6 +7023,8 @@ ingredients:
 
 - id: db_i1781960552249
   name: Noix de muscade
+  aliases:
+    - muscade
   category: condiment
   image: https://firebasestorage.googleapis.com/v0/b/mijote-b8a6d.firebasestorage.app/o/master%2Fingredients%2Fmqmdaujpyibgjr.jpg?alt=media&token=7d4bb407-edf9-4018-821c-4587d756567f
   ciqual:
@@ -7017,6 +7102,7 @@ ingredients:
   name: Piment de Cayenne
   aliases:
     - piment en poudre
+    - piment moulu
   category: condiment
   months:
     - 1
@@ -7291,6 +7377,54 @@ ingredients:
     omega3: 0
     fiber: 0.2
     salt: 0
+
+- id: db_i1798390800022
+  name: Beurre de cacao
+  category: baking
+  tips:
+    - type: usage
+      text: Il fluidifie un chocolat de couverture et donne un glaçage fin et craquant.
+    - type: prep
+      text: Faites-le fondre doucement au bain-marie, il est liquide dès 35 °C.
+  ciqual:
+    code: 16030
+    name: "Huile ou beurre de cacao"
+  nutrition:
+    calories: 900
+    protein: 0
+    carbs: 0
+    sugar: 0
+    fat: 100
+    saturatedFat: 59.7
+    omega3: 0.1
+    fiber: 0
+    salt: 0
+
+- id: db_i1798390800023
+  name: Biscuit à la cuillère
+  aliases:
+    - biscuit cuillère
+    - boudoir
+  category: baking
+  gramsPerPiece: 8
+  tips:
+    - type: prep
+      text: "Trempez-les une seconde de chaque côté, pas plus : ils continuent d'absorber le sirop."
+    - type: usage
+      text: En charlotte, placez la face bombée vers l'extérieur du moule.
+  ciqual:
+    code: 24430
+    name: "Biscuit sec aux oeufs à la cuillère (cuiller) ou boudoir"
+  nutrition:
+    calories: 366
+    protein: 7.75
+    carbs: 74.5
+    sugar: 48.8
+    fat: 3.4
+    saturatedFat: 1.17
+    omega3: 0.05
+    fiber: 2.9
+    salt: 0.3
 
 - id: db_i1781280794646
   name: Amandes
@@ -7665,6 +7799,31 @@ ingredients:
     fiber: 7
     salt: 0.19
 
+- id: db_i1798390800021
+  name: Noix de coco râpée
+  aliases:
+    - coco râpée
+    - noix de coco séchée
+  category: nuts_seeds
+  tips:
+    - type: prep
+      text: Dorez-la à sec quelques minutes en remuant sans arrêt, elle brûle d'un coup.
+    - type: conservation
+      text: Dans un bocal hermétique, à l'abri de la chaleur.
+  ciqual:
+    code: 15007
+    name: "Noix de coco, chair, sèche"
+  nutrition:
+    calories: 692
+    protein: 6.83
+    carbs: 7.81
+    sugar: 6.93
+    fat: 66.8
+    saturatedFat: 60.6
+    omega3: 0
+    fiber: 13.7
+    salt: 0.076
+
 - id: db_i1781278892870
   name: Cassonade
   category: sugar
@@ -7838,6 +7997,31 @@ ingredients:
     fiber: 0.37
     salt: 0.0075
 
+- id: db_i1798390800024
+  name: Vergeoise
+  aliases:
+    - vergeoise brune
+    - vergeoise blonde
+  category: sugar
+  tips:
+    - type: conservation
+      text: Si elle durcit, enfermez-la une nuit avec un quartier de pomme.
+    - type: usage
+      text: Issue de la betterave, humide et caramélisée, elle rend les biscuits moelleux.
+  ciqual:
+    code: 31017
+    name: "Sucre roux"
+  nutrition:
+    calories: 393
+    protein: 0.12
+    carbs: 98.1
+    sugar: 97
+    fat: 0
+    saturatedFat: 0
+    omega3: 0
+    fiber: 0
+    salt: 0.07
+
 - id: db_i1781961671451
   name: Amaretto
   category: alcohol
@@ -7981,6 +8165,53 @@ ingredients:
     omega3: 0
     fiber: 0
     salt: 0
+
+- id: db_i1798390800025
+  name: Cognac
+  aliases:
+    - armagnac
+  category: alcohol
+  tips:
+    - type: usage
+      text: Versez-le hors du feu, hotte éteinte, avant de flamber.
+    - type: usage
+      text: À défaut, un autre alcool brun comme le rhum ou le whisky convient.
+  ciqual:
+    code: 1023
+    name: "Eau de vie de vin type armagnac ou cognac"
+  nutrition:
+    calories: 222
+    protein: 0
+    carbs: 0.76
+    sugar: 0
+    fat: 0
+    saturatedFat: 0
+    fiber: 0
+    salt: 0.002
+
+- id: db_i1798390800026
+  name: Vin jaune
+  aliases:
+    - vin jaune du jura
+  category: alcohol
+  tips:
+    - type: usage
+      text: Ajoutez-en un trait en fin de cuisson, ses arômes de noix s'estompent à la chaleur.
+    - type: conservation
+      text: Une fois ouvert, il se garde plusieurs semaines debout au frais.
+  ciqual:
+    code: 5215
+    name: "Vin blanc sec"
+  nutrition:
+    calories: 55.3
+    protein: 0.25
+    carbs: 0.17
+    sugar: 0.17
+    fat: 0
+    saturatedFat: 0
+    omega3: 0
+    fiber: 0
+    salt: 0.006
 
 - id: db_i17849415222922400
   name: Cacao en poudre
@@ -8190,6 +8421,129 @@ ingredients:
     fiber: 0
     salt: 0.01
 
+- id: db_i1798390800015
+  name: Épices pour chili
+  aliases:
+    - épices à chili
+    - épices chili
+    - mélange d'épices pour chili
+    - mélange chili
+  category: condiment
+  tips:
+    - type: usage
+      text: Faites-les revenir une minute dans la matière grasse, avant d'ajouter la tomate.
+    - type: prep
+      text: "Maison : cumin, paprika, origan, ail en poudre et piment de Cayenne, à doser selon la force voulue."
+  ciqual:
+    code: 11081
+    name: "Epice (aliment moyen)"
+  nutrition:
+    calories: 327
+    protein: 12.6
+    carbs: 37.8
+    sugar: 2.09
+    fat: 7.85
+    saturatedFat: 2.56
+    omega3: 0.53
+    fiber: 27.7
+    salt: 0.059
+
+- id: db_i1798390800016
+  name: Quatre-épices
+  aliases:
+    - quatre-épices en poudre
+    - 4 épices
+  category: condiment
+  tips:
+    - type: usage
+      text: Très parfumé, commencez par une pincée dans une terrine, un pain d'épices ou une marinade.
+    - type: prep
+      text: Le mélange classique réunit poivre, muscade, girofle et gingembre.
+  ciqual:
+    code: 11056
+    name: "Quatre épices, poudre"
+  nutrition:
+    calories: 348
+    protein: 6.09
+    carbs: 50.5
+    fat: 8.69
+    saturatedFat: 2.55
+    fiber: 21.6
+    salt: 0.19
+
+- id: db_i1798390800017
+  name: Sumac
+  aliases:
+    - sumac moulu
+  category: condiment
+  tips:
+    - type: usage
+      text: Acidulé comme un citron, il s'ajoute surtout en fin de cuisson ou à table.
+    - type: conservation
+      text: À l'abri de la lumière, il garde sa couleur et son parfum quelques mois.
+
+- id: db_i1798390800018
+  name: Flocons de piment
+  aliases:
+    - flocon de piment rouge
+    - piment en flocons
+    - paillettes de piment
+    - piment séché
+    - peperoncino
+  category: condiment
+  tips:
+    - type: usage
+      text: Infusez-les à feu doux dans l'huile, ils brûlent vite et deviennent amers.
+    - type: prep
+      text: La force varie beaucoup d'une marque à l'autre, goûtez avant de doser.
+  ciqual:
+    code: 11088
+    name: "Poivre de Cayenne ou piment de Cayenne, poudre"
+  nutrition:
+    calories: 376
+    protein: 12
+    carbs: 29.4
+    sugar: 10.3
+    fat: 17.3
+    saturatedFat: 3.26
+    fiber: 27.2
+    salt: 0.075
+
+- id: db_i1798390800019
+  name: Coriandre en poudre
+  aliases:
+    - coriandre moulue
+    - graines de coriandre moulues
+  category: condiment
+  tips:
+    - type: usage
+      text: Douce et citronnée, elle accompagne presque toujours le cumin.
+    - type: prep
+      text: Torréfiez les graines une minute avant de les moudre, le parfum change tout.
+  ciqual:
+    code: 11026
+    name: "Coriandre, graine"
+  nutrition:
+    calories: 345
+    protein: 12.4
+    carbs: 13
+    fat: 17.8
+    saturatedFat: 0.99
+    fiber: 41.9
+    salt: 0.088
+
+- id: db_i1798390800020
+  name: Citron confit
+  aliases:
+    - citron confit au sel
+    - citrons beldi
+  category: condiment
+  tips:
+    - type: prep
+      text: Rincez-le, retirez la pulpe et n'utilisez que l'écorce.
+    - type: usage
+      text: Très salé, ajoutez-le avant de rectifier l'assaisonnement.
+
 - id: db_i1792000000009
   name: Oignon grelot
   aliases:
@@ -8220,6 +8574,7 @@ ingredients:
   name: Lard
   aliases:
     - lard fumé
+    - lard de poitrine
   category: meat
   ciqual:
     code: 28720
@@ -8234,6 +8589,108 @@ ingredients:
     omega3: 0.19
     fiber: 0.34
     salt: 2.63
+
+- id: db_i1798390800004
+  name: Porc haché
+  aliases:
+    - chair de porc hachée
+    - viande de porc hachée
+  category: meat
+  tips:
+    - type: conservation
+      text: À cuisiner dans les 24 heures, la viande hachée est fragile.
+    - type: usage
+      text: Se cuit toujours à cœur. Mêlé au bœuf, il apporte du moelleux à un ragù.
+  ciqual:
+    code: 28472
+    name: "Porc, hachage sans jarret, sans bateau, découenné, dégraissé, désossé, cru"
+  nutrition:
+    calories: 187
+    protein: 18.9
+    carbs: 0.23
+    sugar: 0.23
+    fat: 12.3
+    saturatedFat: 4.14
+    fiber: 0
+    salt: 0.2
+
+- id: db_i1798390800005
+  name: Cuisse de canard confit
+  aliases:
+    - cuisse de canard confite
+    - confit de canard
+    - cuisse de confit de canard
+  category: meat
+  gramsPerPiece: 150
+  tips:
+    - type: prep
+      text: Réchauffez doucement pour faire fondre la graisse, puis retirez la peau et effilochez à la main.
+    - type: usage
+      text: Déjà très salée, goûtez avant d'assaisonner le plat.
+    - type: antigaspi
+      text: Filtrez la graisse et gardez-la pour des pommes de terre sautées.
+  ciqual:
+    code: 8110
+    name: "Confit de canard, appertisé"
+  nutrition:
+    calories: 273
+    protein: 25.7
+    carbs: 0.15
+    sugar: 0.14
+    fat: 18.8
+    saturatedFat: 7.26
+    omega3: 0.034
+    fiber: 0.4
+    salt: 1.44
+
+- id: db_i1798390800006
+  name: Graisse de canard
+  category: meat
+  tips:
+    - type: usage
+      text: Supporte bien les fortes chaleurs, parfaite pour des pommes de terre rissolées.
+    - type: conservation
+      text: Filtrée et couverte, elle se garde plusieurs semaines au frigo.
+  ciqual:
+    code: 16550
+    name: "Graisse de canard"
+  nutrition:
+    calories: 898
+    protein: 0
+    carbs: 0
+    sugar: 0
+    fat: 99.8
+    saturatedFat: 33.2
+    fiber: 0
+    salt: 0
+
+- id: db_i1798390800007
+  name: Boeuf à braiser
+  aliases:
+    - bœuf
+    - gîte de bœuf
+    - jarret de bœuf
+    - paleron de bœuf
+    - bœuf bourguignon
+    - bœuf pour pot-au-feu
+  category: meat
+  tips:
+    - type: usage
+      text: Ces morceaux riches en collagène demandent une cuisson longue à petit frémissement, trois heures ou plus.
+    - type: prep
+      text: Séchez les cubes avant de les saisir, sinon ils bouillent au lieu de dorer.
+  ciqual:
+    code: 6231
+    name: "Boeuf, à bourguignon ou pot-au-feu, cru"
+  nutrition:
+    calories: 164
+    protein: 24
+    carbs: 0
+    sugar: 0
+    fat: 7.5
+    saturatedFat: 2.7
+    fiber: 0
+    salt: 0.1
 
 - id: db_i1792000000011
   name: Tomme
@@ -8289,6 +8746,134 @@ ingredients:
     omega3: 0.02
     fiber: 2.91
     salt: 0.02
+
+- id: db_i1798390800008
+  name: Lasagne
+  aliases:
+    - lasagnes
+    - feuille de lasagne
+    - plaque de lasagne
+    - pâte à lasagne
+  category: grain
+  gramsPerPiece: 17
+  tips:
+    - type: usage
+      text: Sèches et sans précuisson, elles demandent une sauce plus liquide.
+    - type: prep
+      text: Laissez reposer le plat 10 minutes à la sortie du four, les parts se tiennent mieux.
+  ciqual:
+    code: 9810
+    name: "Pâtes sèches, standard, crues"
+  nutrition:
+    calories: 364
+    protein: 12
+    carbs: 72.7
+    sugar: 2.58
+    fat: 1.6
+    saturatedFat: 0.33
+    omega3: 0.018
+    fiber: 2.91
+    salt: 0.016
+
+- id: db_i1798390800009
+  name: Bucatini
+  aliases:
+    - pâte bucatini
+  category: grain
+  tips:
+    - type: usage
+      text: "Creux au centre, ils se remplissent de sauce : la pâte de l'amatriciana."
+    - type: prep
+      text: Égouttez-les une à deux minutes avant la fin et terminez la cuisson dans la sauce.
+  ciqual:
+    code: 9810
+    name: "Pâtes sèches, standard, crues"
+  nutrition:
+    calories: 364
+    protein: 12
+    carbs: 72.7
+    sugar: 2.58
+    fat: 1.6
+    saturatedFat: 0.33
+    omega3: 0.018
+    fiber: 2.91
+    salt: 0.016
+
+- id: db_i1798390800010
+  name: Ziti
+  aliases:
+    - pâte ziti
+  category: grain
+  tips:
+    - type: prep
+      text: Les ziti longs se cassent à la main avant cuisson ; gardez les éclats, ils lient la sauce.
+    - type: usage
+      text: La pâte traditionnelle de la genovese napolitaine.
+  ciqual:
+    code: 9810
+    name: "Pâtes sèches, standard, crues"
+  nutrition:
+    calories: 364
+    protein: 12
+    carbs: 72.7
+    sugar: 2.58
+    fat: 1.6
+    saturatedFat: 0.33
+    omega3: 0.018
+    fiber: 2.91
+    salt: 0.016
+
+- id: db_i1798390800011
+  name: Riz carnaroli
+  aliases:
+    - carnaroli
+  category: grain
+  tips:
+    - type: prep
+      text: Ne le rincez jamais, son amidon fait le crémeux du risotto.
+    - type: usage
+      text: Il tient mieux la cuisson que l'arborio et reste ferme à cœur.
+  ciqual:
+    code: 9100
+    name: "Riz blanc, cru"
+  nutrition:
+    calories: 350
+    protein: 7.02
+    carbs: 77.5
+    sugar: 0.12
+    fat: 0.79
+    saturatedFat: 0.16
+    omega3: 0.004
+    fiber: 1.53
+    salt: 0.008
+
+- id: db_i1798390800012
+  name: Farine de noisette
+  aliases:
+    - farine de noisettes
+    - poudre de noisette
+    - noisettes en poudre
+  category: grain
+  tips:
+    - type: prep
+      text: Mixez les noisettes par à-coups, avec un peu du sucre de la recette, pour ne pas en tirer de l'huile.
+    - type: usage
+      text: Sans gluten et très grasse, elle donne des gâteaux fondants qui montent peu.
+    - type: conservation
+      text: Elle rancit vite, gardez-la au frigo dans un bocal hermétique.
+  ciqual:
+    code: 15004
+    name: "Noisette, sans sel ajouté"
+  nutrition:
+    calories: 632
+    protein: 14.4
+    carbs: 7.16
+    sugar: 4.9
+    fat: 56.9
+    saturatedFat: 4.75
+    omega3: 0.05
+    fiber: 11.6
+    salt: 0
 
 - id: db_i1792000000015
   name: Pâte feuilletée

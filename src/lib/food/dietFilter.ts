@@ -11,9 +11,8 @@
  *
  * @module food/dietFilter
  */
-import { normalizeStr } from "@/lib/food/parseIngredient.js";
 import { isRecipeVegan } from "@/lib/food/dietary.js";
-import type { IngredientResolver } from "@/lib/food/nameMatcher.js";
+import { normalizeName, type IngredientResolver } from "@/lib/food/nameMatcher.js";
 import type { Recipe } from "@/lib/types.js";
 
 /** Résolveur nom → fiche, absent quand la base n'est pas encore chargée. */
@@ -46,14 +45,26 @@ export interface IngredientSignals {
 const MEAT = "meat";
 const FISH = "fish_seafood";
 
+/** Signaux d'un allergène. */
+export interface AllergenSignals {
+  categories: string[];
+  keywords: string[];
+  /** Tournures sans danger, effacées du nom avant la recherche des mots-clés. */
+  safe?: RegExp;
+}
+
+/** Farines naturellement sans gluten et noms qui l'affirment ; « érable » contient « ble ». */
+const GLUTEN_SAFE = /.*\bsans gluten\b.*|\bfarines? (de |d )?(chataigne|noisette|amande|riz|mais|sarrasin|pois chiche|lentille|coco|quinoa|millet|manioc|teff|souchet|soja)s?\b|\berable\b/g;
+
 /**
  * Signaux heuristiques par allergène : catégorie(s) d'ingrédient et/ou mots-clés
  * (normalisés, sans accents) recherchés dans le nom de l'ingrédient.
  */
-export const ALLERGEN_SIGNALS: Record<string, { categories: string[]; keywords: string[] }> = {
-  "Gluten": { categories: [], keywords: ["ble", "farine", "gluten", "seigle", "orge", "epeautre", "pain", "pate", "pates", "semoule", "boulgour", "chapelure", "biscuit"] },
+export const ALLERGEN_SIGNALS: Record<string, AllergenSignals> = {
+  "Gluten": { categories: [], keywords: ["ble", "farine", "gluten", "seigle", "orge", "epeautre", "pain", "pate", "pates", "semoule", "boulgour", "boulghour", "couscous", "chapelure", "panko", "biscuit", "boudoir", "crouton", "baguette", "brioche", "pita", "brick", "biere", "sauce soja",
+    "spaghetti", "linguin", "penne", "tagliatelle", "fusilli", "farfalle", "rigatoni", "bucatini", "ziti", "lasagne", "macaroni", "conchiglie", "orecchiette", "orzo", "pappardelle", "trofie", "fettuccin", "cannelloni", "ravioli", "tortellini", "gnocchi", "udon", "spaetzle", "crozet"], safe: GLUTEN_SAFE },
   "Lactose": { categories: ["dairy"], keywords: ["lait", "creme", "beurre", "fromage", "yaourt", "mozzarella", "parmesan", "ricotta", "mascarpone"] },
-  "Œuf": { categories: ["egg"], keywords: ["oeuf", "jaune d", "blanc d", "meringue"] },
+  "Œuf": { categories: ["egg"], keywords: ["oeuf", "jaune d", "blanc d", "meringue", "biscuits a la cuillere", "biscuit a la cuillere", "boudoir"] },
   "Arachide": { categories: [], keywords: ["arachide", "cacahu"] },
   "Fruits à coque": { categories: ["nuts_seeds"], keywords: ["amande", "noisette", "noix", "cajou", "pistache", "pecan", "macadamia", "praline"] },
   "Soja": { categories: [], keywords: ["soja", "tofu", "edamame", "tamari", "miso"] },
@@ -91,7 +102,7 @@ export function collectIngredientSignals(
         if (base && base.id && !seen.has(base.id)) { seen.add(base.id); walk(base); }
         continue;
       }
-      if (ing.name) names.push(normalizeStr(ing.name));
+      if (ing.name) names.push(normalizeName(ing.name));
       const item = resolver ? resolver(ing.name) : null;
       if (item) { resolved++; if (item.category) categories.add(item.category); }
     }
@@ -113,7 +124,9 @@ const hasAllergen = (allergen: string, sig: IngredientSignals): boolean => {
   const s = ALLERGEN_SIGNALS[allergen];
   if (!s) return false;
   if (s.categories?.some(c => sig.categories.has(c))) return true;
-  return (s.keywords || []).some(kw => sig.names.some(n => n.includes(kw)));
+  const { safe } = s;
+  const names = safe ? sig.names.map(n => n.replace(safe, " ")) : sig.names;
+  return s.keywords.some(kw => names.some(n => n.includes(kw)));
 };
 
 /**
