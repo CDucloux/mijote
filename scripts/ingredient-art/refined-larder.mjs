@@ -1,5 +1,5 @@
 /** Dessins soignés, garde-manger : fromages et charcuteries. */
-import { blob, canvas, clip, fill, line, mix, n, oval, place, rng, solid, tones } from "./craft.mjs";
+import { blob, canvas, clip, fill, line, mix, oval, place, rng, solid, tones } from "./craft.mjs";
 
 const { PI, cos, sin, sqrt } = Math;
 

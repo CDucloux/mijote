@@ -21,6 +21,7 @@ Le but : on reconnaît l'aliment en une demi-seconde à 44 px, et il donne faim 
 - **Asymétrie** : éléments de tailles, d'angles et de profondeurs différents, qui se recouvrent. Pas de copie en miroir.
 - **Suivre la forme** : fibres, nervures, anneaux et stries épousent la courbure.
 - **Pâtes et rubans** : brins croisés à largeur constante (`nest`), longs, sans bouts coupés au milieu.
+- **Outils prêts** : `volume` (aliment rond : ombre, zone éclairée, reflet), `solid` (forme simple), `heap` (tas d'éléments), `chips` (éclats, taches), `fruitLeaf`, `toothedLeaf`, `stalk` ; `vessels.mjs` pour bols, bouteilles, bocaux et pots ; `filledDish` pour un bol de liquide. Réutilise un dessin existant comme garniture plutôt que d'en refaire un petit.
 - **Irrégularité reproductible** : `rng(seed)`, jamais `Math.random`.
 
 ## Garder le style de la collection

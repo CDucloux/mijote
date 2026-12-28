@@ -10,9 +10,12 @@ export const lt = (c, t = 0.35) => mix(c, "#fffaf0", t);
 export const edge = (d, c, w = 1.5) => `<path d="${d}" fill="${dk(c, 0.42)}" stroke="${dk(c, 0.42)}" stroke-width="${w}" stroke-linejoin="round"/>`;
 export const r1 = n => +n.toFixed(1);
 
-let uid = 0;
-export const resetIds = () => { uid = 0; };
-export const nextId = () => "i" + (uid++).toString(36);
+/**
+ * Donne à chaque découpe un identifiant propre au fichier. Fait à l'écriture et non
+ * au tracé : un emblème calculé au chargement du module garderait sinon un numéro
+ * déjà pris, et une partie du dessin disparaîtrait.
+ */
+export const numberClips = svg => { let next = 0; return svg.replace(/<clipPath id="">(.*?)<\/clipPath><g clip-path="url\(#\)">/g, (_, shape) => { const id = `i${(next++).toString(36)}`; return `<clipPath id="${id}">${shape}</clipPath><g clip-path="url(#${id})">`; }); };
 
 export const F = (d, c, o = "") => `<path d="${d}" fill="${c}"${o ? " " + o : ""}/>`;
 export const S = (d, c, w = 1.6, o = "") => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${o ? " " + o : ""}/>`;
@@ -27,7 +30,7 @@ export const mini = (x, y, s, g, r = 0) => at(x, y, r, s, `<g transform="transla
 export const el = (x, y, a, b) => `M${r1(x - a)} ${y}A${a} ${b} 0 1 1 ${r1(x + a)} ${y}A${a} ${b} 0 1 1 ${r1(x - a)} ${y}Z`;
 export const box = (x, y, w, h, r) => `M${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h - r}Q${x + w} ${y + h} ${x + w - r} ${y + h}H${x + r}Q${x} ${y + h} ${x} ${y + h - r}V${y + r}Q${x} ${y} ${x + r} ${y}Z`;
 
-export const clip = (d, inner) => { const i = nextId(); return `<clipPath id="${i}"><path d="${d}"/></clipPath><g clip-path="url(#${i})">${inner}</g>`; };
+export const clip = (d, inner) => `<clipPath id=""><path d="${d}"/></clipPath><g clip-path="url(#)">${inner}</g>`;
 /**
  * Volume : contour teinté, ombre en deux temps vers le bas à droite, liseré de lumière
  * en haut à gauche. `i` se dessine par-dessus, découpé dans la forme ; `hl` est un
@@ -51,10 +54,5 @@ export const spread = (x0, y0, x1, y1, step, seed = 1) => {
   const q = rng(seed), o = [];
   for (let y = y0, k = 0; y <= y1; y += step * 0.8, k++) for (let x = x0 + (k % 2) * step / 2; x <= x1; x += step) o.push([x + (q() - 0.5) * step * 0.4, y + (q() - 0.5) * step * 0.3, q()]);
   return o;
-};
-/** Grains : segments courts à bouts ronds (longueur 0 = billes), avec leur ombre. */
-export const grains = (pts, { len = 0, w = 3, c, alt = c, s = dk(c, 0.35) }) => {
-  const seg = p => p.map(([x, y, q]) => { const a = q * 6.3; return `M${r1(x)} ${r1(y)}l${r1(Math.cos(a) * len) || 0.1} ${r1(Math.sin(a) * len * 0.7)}`; }).join("");
-  return S(seg(pts), s, w, 'transform="translate(.5 .9)"') + S(seg(pts.filter((_, i) => i % 3)), c, w) + S(seg(pts.filter((_, i) => !(i % 3))), alt, w);
 };
 export const dots = (pts, r, c) => S(pts.map(([x, y]) => `M${r1(x)} ${r1(y)}h.1`).join(""), c, r * 2);

@@ -1,9 +1,7 @@
 /** Catalogue complet : nom de l'ingrédient dans la base, fonction de dessin. */
 import { vegetables } from "./vegetables.mjs";
-import { fruits } from "./fruits.mjs";
 import { plants } from "./plants.mjs";
 import { dairy } from "./dairy.mjs";
-import { animals } from "./animals.mjs";
 import { grainArt } from "./grains.mjs";
 import { pantry } from "./pantry.mjs";
 import { extras } from "./extras.mjs";
@@ -27,5 +25,6 @@ import { refinedNuts } from "./refined-nuts.mjs";
 import { refinedDairy } from "./refined-dairy.mjs";
 import { refinedBoard } from "./refined-board.mjs";
 import { refinedBakery } from "./refined-bakery.mjs";
+import { refinedShelf } from "./refined-shelf.mjs";
 
-export const ART = { ...vegetables, ...fruits, ...plants, ...dairy, ...animals, ...grainArt, ...pantry, ...extras, ...refinedSeafood, ...refinedLand, ...refinedGarden, ...refinedLarder, ...refinedGreens, ...refinedButcher, ...refinedCheese, ...refinedDough, ...refinedPasta, ...refinedFish, ...refinedMeat, ...refinedField, ...refinedOrchard, ...refinedBerries, ...refinedRoots, ...refinedHarvest, ...refinedNuts, ...refinedDairy, ...refinedBoard, ...refinedBakery };
+export const ART = { ...vegetables, ...plants, ...dairy, ...grainArt, ...pantry, ...extras, ...refinedSeafood, ...refinedLand, ...refinedGarden, ...refinedLarder, ...refinedGreens, ...refinedButcher, ...refinedCheese, ...refinedDough, ...refinedPasta, ...refinedFish, ...refinedMeat, ...refinedField, ...refinedOrchard, ...refinedBerries, ...refinedRoots, ...refinedHarvest, ...refinedNuts, ...refinedDairy, ...refinedBoard, ...refinedBakery, ...refinedShelf };

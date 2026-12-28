@@ -10,8 +10,6 @@ const dishFront = c => {
   return edge(BODY, c) + clip(BODY, F("M0 30H64V62H0Z", c) + F("M64 30V62H24C44 57 54 48 55 34Z", dk(c, 0.18)) + F("M64 34V62H38C52 56 59 47 60 34Z", dk(c, 0.32)) + F("M14 53.500C24 58 42 58 51 53.500V62H14Z", dk(c, 0.3)) + S(flecks, dk(c, 0.28), 0.9) + S("M9.500 42C11.500 48 16 52.500 21 54.500", lt(c, 0.55), 2.2) + S("M8.600 38.600C8.700 39 8.800 39.500 9 40", lt(c, 0.55), 2) + S("M5 36.500C8 41 20 43.500 32 43.500S56 41 59 36.500", dk(c, 0.2), 0.8))
     + S("M4.700 34.500C5.500 38.300 17.500 41.500 32 41.500S58.500 38.300 59.300 34.500", lt(c, 0.45), 1.7);
 };
-/** Bol vu seul, à garnir par-dessus. */
-export const dish = c => dishBack(c) + dishFront(c);
 /** Bol rempli d'un liquide ou d'une crème : `content` se dessine entre le fond et la face avant. */
 export const filledDish = (c, content) => dishBack(c) + content + dishFront(c);
 /** Hauteur du tas à l'abscisse `x`. */
