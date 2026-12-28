@@ -1,5 +1,5 @@
 /** Contenants : bols garnis, bouteilles, bocaux et pots, construits en rondeur (boîte de 64). */
-import { F, S, E, R, B, box, clip, edge, dk, lt, mix, mini, rng, r1 } from "./kit.mjs";
+import { F, S, E, B, box, clip, edge, dk, lt, mix, mini, rng, r1 } from "./kit.mjs";
 
 export const BOWL = { terre: "#c9794b", vert: "#7f9c5a", bleu: "#6f8fa6", creme: "#eadbbd", ardoise: "#5d655c", prune: "#8d5a63" };
 const BODY = "M4.500 34C4.500 38 17 41.500 32 41.500S59.500 38 59.500 34C59 47 50 55 41 57.500C40 60 24 60 23 57.500C14 55 5 47 4.500 34Z";

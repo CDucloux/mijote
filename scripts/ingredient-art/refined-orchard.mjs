@@ -1,5 +1,5 @@
 /** Dessins soignés, verger : fruits à noyau, à pépins, agrumes et fruits tranchés. */
-import { blob, canvas, chips, clip, fill, fruitLeaf, line, loop, mix, n, oval, place, rng, solid, stalk, tones, volume } from "./craft.mjs";
+import { blob, canvas, chips, fill, fruitLeaf, line, mix, n, oval, place, rng, solid, stalk, tones, volume } from "./craft.mjs";
 
 const { PI, cos, sin } = Math;
 /** Pointillés répartis en spirale dans une ellipse, plus serrés vers le bord. */

@@ -1,8 +1,8 @@
 /** Dessins soignés, racines, bulbes et tubercules. */
-import { blob, canvas, chips, clip, fill, line, mix, n, oval, place, rng, solid, spline, tones, toothedLeaf, volume } from "./craft.mjs";
+import { blob, canvas, chips, fill, line, mix, n, oval, place, rng, solid, tones, toothedLeaf, volume } from "./craft.mjs";
 import { frond } from "./refined-greens.mjs";
 
-const { PI, cos, sin } = Math;
+const { cos, sin } = Math;
 /** Touffe de radicelles sous un bulbe. */
 const hairs = (x, y, w, color = "#b99c68") => line(Array.from({ length: 11 }, (_, i) => { const u = i / 10 * 2 - 1; return `M${n(x + u * w)} ${y}C${n(x + u * w * 1.200)} ${y + 6} ${n(x + u * w * 1.500 + (i % 3) * 2 - 2)} ${y + 8} ${n(x + u * w * 1.800)} ${n(y + 13 + (i % 3) * 3)}`; }).join(""), color, 2.200);
 /** Plis transversaux d'une racine, plus courts vers le bord. */
