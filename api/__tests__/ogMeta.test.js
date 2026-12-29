@@ -173,6 +173,15 @@ describe("injectMetaTags", () => {
     expect(out).toContain(`<meta property="og:url" content="https://site/discover/x" />`);
   });
 
+  it("un nom contenant des motifs de remplacement ($1, $2, $') reste du texte", () => {
+    const title = "0;url=https://exemple.test/$2 http-equiv=refresh x=$2$1$'$`$&";
+    const out = injectMetaTags(baseHtml, { ...meta, title });
+    const escaped = title.replace("$&", "$&amp;");
+    expect(out).toContain(`<meta property="og:title" content="${escaped}" />`);
+    expect(out).toContain(`<title>${escaped}</title>`);
+    expect(out.match(/<meta /g)).toHaveLength(baseHtml.match(/<meta /g).length - 3);
+  });
+
   it("passe la carte Twitter en summary_large_image", () => {
     expect(injectMetaTags(baseHtml, meta)).toContain(`<meta name="twitter:card" content="summary_large_image" />`);
   });
