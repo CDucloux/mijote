@@ -1,5 +1,13 @@
 # Changelog – Cardamome
 
+## v4.95.15 – Cardamome · De quoi faire un pot-au-feu
+
+### Ingrédients
+- **Neuf nouvelles fiches dessinées** : os à moelle, plat de côtes, queue de bœuf, gros sel, sel rose de l'Himalaya, sirop de glucose, coulis de framboise, pectine NH et gélatine. La base passe à 408 ingrédients.
+
+### Régimes
+- **Gélatine** : elle vient du porc ou du bœuf, une recette qui en contient n'est donc plus proposée comme vegan, végétarienne ou pescatarienne.
+
 ## v4.95.14 – Cardamome · Chaque réglage à sa place
 
 ### Synchronisation
