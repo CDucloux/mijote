@@ -1,9 +1,9 @@
-# Base d'ingrédients Cardamome (403) – généré, réimportable. Valeurs pour 100 g.
+# Base d'ingrédients Cardamome (408) – généré, réimportable. Valeurs pour 100 g.
 # Valeurs nutritionnelles de référence : table Ciqual (data/ciqual/).
 
 schema_version: 1
 exported_at: 2026-12-28T11:34:11.863Z
-count: 403
+count: 408
 ingredients:
 
 - id: db_i1781044604989
@@ -9828,3 +9828,134 @@ ingredients:
     saturatedFat: 0.036
     fiber: 0
     salt: 0.75
+
+- id: db_i1798563600001
+  name: Os à moelle
+  aliases:
+    - os à moelle de bœuf
+    - moelle de bœuf
+  category: meat
+  gramsPerPiece: 150
+  tips:
+    - type: prep
+      text: "Faites-les dégorger quelques heures dans de l'eau froide salée, au réfrigérateur : la moelle sera plus blanche."
+    - type: usage
+      text: "Au four sur un lit de gros sel, un quart d'heure à 200 °C, puis sur du pain grillé."
+    - type: usage
+      text: "Pochés, une pincée de gros sel à chaque bout retient la moelle dans l'os."
+  nutrition:
+    calories: 120
+    protein: 1
+    carbs: 0
+    sugar: 0
+    fat: 13
+    saturatedFat: 6
+    fiber: 0
+    salt: 0.05
+
+- id: db_i1798563600002
+  name: Plat de côtes
+  aliases:
+    - plat de côte
+    - plat de côtes de bœuf
+    - plates côtes
+  category: meat
+  tips:
+    - type: usage
+      text: "Gras et goûteux, il donne du corps au bouillon ; associez-le à un morceau maigre comme le paleron."
+    - type: prep
+      text: "Demandez à votre boucher de le ficeler, il se tient mieux après des heures de cuisson."
+    - type: antigaspi
+      text: "Effiloché, le reste fait un excellent hachis parmentier."
+  ciqual:
+    code: 6122
+    name: "Boeuf, plat de côtes cru"
+  nutrition:
+    calories: 287
+    protein: 18.4
+    carbs: 0
+    sugar: 0
+    fat: 23.7
+    saturatedFat: 10.6
+    omega3: 0.06
+    fiber: 0
+    salt: 0.12
+
+- id: db_i1798563600003
+  name: Queue de boeuf
+  aliases:
+    - queue de bœuf
+  category: meat
+  gramsPerPiece: 800
+  tips:
+    - type: usage
+      text: "Très riche en gélatine, elle rend le bouillon et les sauces naturellement onctueux."
+    - type: prep
+      text: "Faites-la tronçonner aux jointures par le boucher, puis comptez au moins trois heures de cuisson douce."
+    - type: antigaspi
+      text: "Effilochez les restes pour une farce de ravioles ou un parmentier."
+  ciqual:
+    code: 6311
+    name: "Boeuf, queue crue"
+  nutrition:
+    calories: 203
+    protein: 21.5
+    carbs: 0.23
+    fat: 12.9
+    saturatedFat: 4.41
+    omega3: 0.047
+    fiber: 0
+    salt: 0.28
+
+- id: db_i1798563600004
+  name: Gros sel
+  aliases:
+    - gros sel de mer
+    - gros sel gris
+    - gros sel de Guérande
+  category: condiment
+  tips:
+    - type: usage
+      text: "Pour l'eau des pâtes, les cuissons en croûte et les lits de cuisson."
+    - type: prep
+      text: "Une cuillère de gros sel pèse moins qu'une cuillère de sel fin, dosez plutôt au poids."
+  ciqual:
+    code: 11083
+    name: "Sel marin gris, non iodé, non fluoré"
+  nutrition:
+    calories: 0
+    protein: 0
+    carbs: 0
+    sugar: 0
+    fat: 0
+    saturatedFat: 0
+    omega3: 0
+    fiber: 0
+    salt: 80.5
+
+- id: db_i1798563600005
+  name: Sel rose de l'Himalaya
+  aliases:
+    - sel de l'Himalaya
+    - sel rose
+    - sel Himalaya
+    - sel rose Himalaya
+  category: condiment
+  tips:
+    - type: usage
+      text: "Au moulin, en finition : sa couleur et son croquant se perdent à la cuisson."
+    - type: usage
+      text: "Il sale autant qu'un sel blanc et n'est en général pas iodé."
+  ciqual:
+    code: 11017
+    name: "Sel blanc alimentaire, non iodé, non fluoré (marin, ignigène ou gemme)"
+  nutrition:
+    calories: 0
+    protein: 0
+    carbs: 0
+    sugar: 0
+    fat: 0
+    saturatedFat: 0
+    omega3: 0
+    fiber: 0
+    salt: 97.8

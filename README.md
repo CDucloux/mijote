@@ -122,7 +122,7 @@ toujours avec vous.
   export `.ics`.
 - 🛒 **Listes de courses** : ajout par collage, tri par rayon, gestes de swipe
   (→ j'achète, ← je supprime).
-- 🎨 **Aliments dessinés** : 403 ingrédients illustrés en SVG dans un même style,
+- 🎨 **Aliments dessinés** : 408 ingrédients illustrés en SVG dans un même style,
   disponibles hors ligne ; un ingrédient sans dessin affiche sa photo.
 - 📦 **Stock** : inventaire présenté en **mur d'étagères**, chaque ingrédient
   un bocal en verre dont le niveau de remplissage dit l'état (en stock / bientôt

@@ -33,6 +33,8 @@ describe("base d'ingrédients : noms de recettes réels", () => {
     ["confiture de framboises", "Confiture de framboise"], ["confiture de fraise", "Confiture de fraise"], ["Confiture de figues", "Confiture de figue"],
     ["sirop de glucose", "Sirop de glucose"], ["glucose", "Sirop de glucose"], ["coulis de framboises", "Coulis de framboise"], ["coulis de framboise", "Coulis de framboise"],
     ["pectine", "Pectine NH"], ["pectine NH", "Pectine NH"], ["gélatine", "Gélatine"], ["feuilles de gélatine", "Gélatine"], ["gélatine en poudre", "Gélatine"], ["gélatine alimentaire", "Gélatine"],
+    ["os à moelle", "Os à moelle"], ["plat de côtes", "Plat de côtes"], ["plat de côtes de bœuf", "Plat de côtes"], ["queue de bœuf", "Queue de boeuf"],
+    ["gros sel", "Gros sel"], ["gros sel gris", "Gros sel"], ["sel rose de l'Himalaya", "Sel rose de l'Himalaya"], ["sel de l'Himalaya", "Sel rose de l'Himalaya"], ["sel himalaya", "Sel rose de l'Himalaya"],
     ["oignon vert", "Cébette"], ["raisin rouge", "Raisin"], ["mezze maniche", "Rigatoni"],
   ])("« %s » trouve la fiche « %s »", (name, entry) => {
     expect(resolve(name)?.name).toBe(entry);
@@ -63,6 +65,10 @@ describe("base d'ingrédients : noms de recettes réels", () => {
     expect(resolve("coulis de tomate")?.name).not.toBe("Coulis de framboise");
     expect(resolve("sirop d'agave")?.name).toBe("Sirop d'agave");
     expect(resolve("agar-agar")).toBeNull();
+    expect(resolve("sel")?.name).toBe("Sel");
+    expect(resolve("sel fin")?.name).toBe("Sel");
+    expect(resolve("fleur de sel")?.name).toBe("Fleur de sel");
+    expect(resolve("paleron de bœuf")?.name).toBe("Boeuf à braiser");
     expect(resolve("graines de cumin")?.name).toBe("Graines de cumin");
   });
 
