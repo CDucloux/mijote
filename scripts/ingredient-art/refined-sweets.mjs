@@ -7,22 +7,22 @@ const { PI, cos, sin } = Math;
 const RASPBERRY = { ink: "#6e0a26", deep: "#b01a40", bright: "#f0607e", shine: "#ffe0e4" };
 const raspberry = (x, y, angle, seed, k = 1) => place(x, y, 0, k, berry({ x: 0, y: 0, rx: 27, ry: 29, angle, seed, grain: 11, count: 32, ...RASPBERRY }));
 
-const JAR = "M38 58H150C162 70 168 84 167 104C166 142 166 160 160 176C156 186 146 190 134 190H54C42 190 32 186 28 176C22 160 22 142 21 104C20 84 26 70 38 58Z";
-/** Coiffe de tissu vichy froncée par une ficelle : bords ondulés, carreaux qui suivent la retombée. */
+const JAR = "M32 56H156C159 72 160 88 160 104V166C160 182 150 190 134 190H54C38 190 28 182 28 166V104C28 88 29 72 32 56Z";
+/** Coiffe de tissu vichy froncée par une ficelle, plus large que le bocal qu'elle couvre : bords ondulés, carreaux qui suivent la retombée. */
 const cloth = color => {
-  const t = tones("#fbf6ea", "#7a5a50", "#ffffff"), c = tones(color, "#2a0814", "#ffd8c8"), folds = [20, 38, 58, 80, 104, 126, 146, 166];
-  const skirt = `M34 44C24 54 14 62 8 74${folds.map((x, i) => `Q${x - 9} ${i % 2 ? 72 : 90} ${x} ${i % 2 ? 80 : 78}`).join("")}Q176 88 180 72C174 60 164 52 154 44Z`;
-  const top = "M34 46C30 26 58 10 94 10S158 26 154 46C140 56 48 56 34 46Z";
-  const rays = [-3, -2, -1, 0, 1, 2, 3], check = rays.map(i => `M${94 + i * 17} 48Q${94 + i * 22} 62 ${94 + i * 27} 92`).join(""), arcs = "M28 56Q94 72 160 56M12 72Q94 90 178 70", over = rays.map(i => `M${94 + i * 17} 50Q${94 + i * 19} 28 ${94 + i * 8} 8`).join(""), hoops = "M34 38Q94 52 154 38M44 24Q94 36 144 24";
-  return solid(skirt, t, line(check, c.base, 11, ' opacity=".55"') + line(arcs, c.base, 8, ' opacity=".55"') + line(folds.map(x => `M${n(94 + (x - 94) * 0.66)} 50Q${n(94 + (x - 94) * 0.85)} 62 ${x} 80`).join(""), t.dark, 2.6, ' opacity=".5"') + fill("M120 40H190V96H140Z", t.dark, ' opacity=".3"'))
-    + solid(top, t, line(over, c.base, 11, ' opacity=".55"') + line(hoops, c.base, 8, ' opacity=".55"') + fill("M112 6C136 22 140 40 128 58H170V6Z", t.dark, ' opacity=".28"') + line("M46 34C52 24 64 18 78 16", "#ffffff", 4))
-    + line("M34 47C52 57 136 57 154 47", "#6b4426", 7) + line("M34 46C52 56 136 56 154 46", "#d8ad6c", 4)
-    + line("M112 53C124 62 122 76 116 82M112 53C104 64 106 74 100 80", "#6b4426", 5) + line("M112 53C124 62 122 76 116 82M112 53C104 64 106 74 100 80", "#d8ad6c", 2.6);
+  const t = tones("#fbf6ea", "#7a5a50", "#ffffff"), c = tones(color, "#2a0814", "#ffd8c8"), folds = [14, 34, 56, 80, 106, 130, 152, 174];
+  const skirt = `M22 44C14 54 6 62 2 76${folds.map((x, i) => `Q${x - 10} ${i % 2 ? 74 : 92} ${x} ${i % 2 ? 82 : 80}`).join("")}Q184 90 186 76C182 62 174 54 166 44Z`;
+  const top = "M22 46C18 22 52 10 94 10S170 22 166 46C150 57 38 57 22 46Z";
+  const rays = [-3, -2, -1, 0, 1, 2, 3], check = rays.map(i => `M${94 + i * 20} 48Q${94 + i * 25} 62 ${94 + i * 29} 94`).join(""), arcs = "M16 57Q94 74 172 57M4 74Q94 92 184 74", over = rays.map(i => `M${94 + i * 20} 50Q${94 + i * 22} 28 ${94 + i * 10} 8`).join(""), hoops = "M22 38Q94 53 166 38M34 24Q94 37 154 24";
+  const knot = "M114 54C126 63 124 77 118 83M114 54C106 65 108 75 102 81";
+  return solid(skirt, t, line(check, c.base, 12, ' opacity=".55"') + line(arcs, c.base, 8, ' opacity=".55"') + line(folds.map(x => `M${n(94 + (x - 94) * 0.8)} 52Q${n(94 + (x - 94) * 0.9)} 64 ${x} 82`).join(""), t.dark, 2.6, ' opacity=".5"') + fill("M126 40H196V98H148Z", t.dark, ' opacity=".3"'))
+    + solid(top, t, line(over, c.base, 12, ' opacity=".55"') + line(hoops, c.base, 8, ' opacity=".55"') + fill("M118 6C146 22 152 40 140 58H186V6Z", t.dark, ' opacity=".28"') + line("M36 33C44 23 58 18 74 16", "#ffffff", 4))
+    + line("M22 47C40 58 148 58 166 47", "#6b4426", 7) + line("M22 46C40 57 148 57 166 46", "#d8ad6c", 4) + line(knot, "#6b4426", 5) + line(knot, "#d8ad6c", 2.6);
 };
 /** Pot de confiture : verre bombé, fruits pris dans la gelée, coiffe de tissu et fruit frais devant. */
 const jam = ({ color, deep, glow, bits, cap, front }) => {
   const t = tones(color, deep, glow);
-  return solid(JAR, t, fill("M136 50C146 100 140 160 104 196H196V50Z", t.shade) + fill("M154 60C160 104 154 160 126 196H196V60Z", t.dark) + bits(t) + line("M34 98C32 122 34 146 42 166", t.shine, 7, ' opacity=".75"') + line("M46 178Q94 188 140 178", t.light, 4, ' opacity=".6"')) + cloth(cap) + front;
+  return solid(JAR, t, fill("M136 50C146 100 140 160 104 196H196V50Z", t.shade) + fill("M154 60C160 104 154 160 126 196H196V60Z", t.dark) + bits(t) + line("M41 98V160", t.shine, 7, ' opacity=".75"') + line("M50 180Q94 186 138 180", t.light, 4, ' opacity=".6"')) + cloth(cap) + front;
 };
 const lumps = (list, t) => list.map(([x, y, r], i) => { const d = blob(x, y, r, r * 0.8, rng(i + 3), 0.24, 7); return fill(d, t.dark, ' opacity=".75"') + fill(d, t.light, ` transform="translate(${n(x * 0.3 - 2)} ${n(y * 0.3 - 2)}) scale(.7)" opacity=".55"`); }).join("");
 const pips = (seed, count, color, size = 1.7) => chips(rng(seed), count, [28, 88, 160, 184], size, color);
