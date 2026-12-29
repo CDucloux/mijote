@@ -15,7 +15,6 @@ import { setSharedWritesLocked } from "@/lib/firebase/writeLock.js";
 import { loadAppConfig, loadAppConfigFast } from "@/lib/firebase/appConfig.js";
 import { bootReadBudget } from "@/lib/sync/preferWithin.js";
 import { evaluateAppGuard } from "@/lib/appGuard.js";
-import { normalizePreferences } from "@/constants/preferences.js";
 import { soloWorkspace, householdWorkspace, type Workspace } from "@/lib/household/workspace.js";
 import { readCachedHid, writeCachedHid } from "@/lib/household/activeHousehold.js";
 import { isMassLoss } from "@/lib/sync/massLoss.js";
@@ -25,6 +24,7 @@ import { sameData } from "@/lib/household/importMerge.js";
 import { keepSubscribed } from "@/lib/sync/keepSubscribed.js";
 import { reuseUnchanged } from "@/lib/recipes/recipeSync.js";
 import { useMasterSync } from "./useMasterSync.js";
+import { usePersonalSync } from "./usePersonalSync.js";
 import type { SyncStatus } from "../context/AppShellContext.jsx";
 import type { Dispatch, SetStateAction } from "react";
 import type { Notebook, MealPlan, Recipe, SavedRecipe } from "@/lib/types.js";
@@ -148,11 +148,7 @@ export function useFirestoreSync({
   // Snapshot live des slices partagés (pour capturer l'état local au moment d'une fusion).
   const sharedRef = useRef<SharedSlices>({});
   sharedRef.current = { recipes, collections, mealPlan, shoppingLists, stock, lowStock };
-  // Miroir des préférences locales (perso) : permet au bootstrap de ne pas perdre
-  // un displayName saisi localement mais pas encore synchronisé (sinon un
-  // rechargement l'écrasait par le displayName vide du cloud).
-  const prefsRef = useRef<{ displayName?: string } | null | undefined>(preferences as { displayName?: string } | null | undefined);
-  prefsRef.current = preferences as { displayName?: string } | null | undefined;
+  const { applyLoaded } = usePersonalSync({ user, cloudLoaded, bootstrapped, preferences, setPreferences, userDB, setUserDB, setSyncStatus });
 
   const desiredHid = householdPointer?.id || null;
   // Pointeur pas encore connu : ni « prêt » (l'espace perso passerait pour celui du
@@ -292,22 +288,7 @@ export function useFirestoreSync({
           if (shared.stock) setStock(shared.stock);
           if (shared.lowStock) setLowStock(shared.lowStock);
         }
-        // Préférences (perso, toujours solo). On préserve un displayName saisi
-        // localement mais non encore synchronisé : si le cloud ne l'a pas (vide),
-        // on garde le local ET on le repousse pour qu'il se propage aux autres
-        // appareils. Évite la perte du pseudo au rechargement / sur un 2e appareil.
-        {
-          const localName = (prefsRef.current?.displayName || "").trim();
-          let prefs = data.preferences ? normalizePreferences(data.preferences) : (localName ? normalizePreferences(prefsRef.current) : null);
-          if (prefs) {
-            if (!prefs.displayName && localName) {
-              prefs = { ...prefs, displayName: localName };
-              setDoc(metaDoc(ws, "preferences"), prefs).catch(() => { }); // resynchronise le pseudo
-            }
-            setPreferences(prefs);
-          }
-        }
-        setUserDB(data.userDB || { ingredients: [], utensils: [] });               // perso : toujours solo
+        applyLoaded(u.uid, data); // perso : toujours solo
         recipeSyncMap.current = mapOf(shared.recipes);
         recipesSigRef.current = JSON.stringify(shared.recipes || []);
 
@@ -590,8 +571,6 @@ export function useFirestoreSync({
   useEffect(() => { const v = sharedRef.current.mealPlan || {}; pushSharedMeta("mealPlan", v, { data: v }, { debounce: 700 }); }, [mealPlan]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const v = sharedRef.current.shoppingLists || []; pushSharedMeta("shoppingLists", v, { items: v }); }, [shoppingLists]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const v = { items: sharedRef.current.stock || [], low: sharedRef.current.lowStock || [] }; pushSharedMeta("stock", v, v); }, [stock, lowStock]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (user) saveMeta("preferences", preferences, soloWorkspace(user.uid)); }, [preferences]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (user) saveMeta("userDB", userDB, soloWorkspace(user.uid)); }, [userDB]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Temps réel : modifications des autres membres du foyer, ou de mes autres appareils ──
   // En solo aussi : sans écoute, un appareil resté ouvert réécrirait ses vieux carnets

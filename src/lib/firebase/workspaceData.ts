@@ -24,6 +24,7 @@ import type { Notebook, MealPlan, Recipe, SavedRecipe } from "@/lib/types.js";
 import { isSavedRecipe } from "@/lib/recipes/savedRecipes.js";
 import type { ShoppingList } from "@/lib/food/shoppingAggregate.js";
 import type { PersonalDB } from "@/lib/firebase/masterDb.js";
+import { personalDbOf } from "@/lib/firebase/personalData.js";
 import { planRecipeUpserts } from "@/lib/recipes/recipeSync.js";
 import { preferWithin, type PreferResult } from "@/lib/sync/preferWithin.js";
 
@@ -38,12 +39,6 @@ export interface UserData {
   userDB: PersonalDB | null;
   preferences: DocumentData | null;
 }
-
-/** Ajouts personnels d'un doc `meta/userDB` (listes absentes ou malformées = vides). */
-const personalDbOf = (d: DocumentData): PersonalDB => ({
-  ingredients: Array.isArray(d.ingredients) ? d.ingredients : [],
-  utensils: Array.isArray(d.utensils) ? d.utensils : [],
-});
 
 /** Ne garde que les slices partageables d'un workspace (absents = vides). */
 function toShared(d: UserData): Required<SharedData> {
