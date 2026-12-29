@@ -1,9 +1,9 @@
-# Base d'ingrédients Cardamome (394) – généré, réimportable. Valeurs pour 100 g.
+# Base d'ingrédients Cardamome (399) – généré, réimportable. Valeurs pour 100 g.
 # Valeurs nutritionnelles de référence : table Ciqual (data/ciqual/).
 
 schema_version: 1
 exported_at: 2026-12-28T11:34:11.863Z
-count: 394
+count: 399
 ingredients:
 
 - id: db_i1781044604989
@@ -2552,6 +2552,34 @@ ingredients:
     fiber: 8.1
     salt: 0.006
 
+- id: db_i1798543200001
+  name: Fruits rouges surgelés
+  aliases:
+    - fruits rouges
+    - mélange de fruits rouges
+    - cocktail de fruits rouges
+    - fruits rouges surgelés en mélange
+  category: fruit
+  tips:
+    - type: prep
+      text: "Pour un gâteau, incorporez-les encore congelés et farinés : ils colorent moins la pâte et ne tombent pas au fond."
+    - type: usage
+      text: Quelques minutes à la casserole avec un peu de sucre ou de confiture, et le coulis est prêt.
+    - type: conservation
+      text: "Ne les recongelez pas : une fois décongelés, gardez-les au frais et finissez-les sous 24 heures."
+  ciqual:
+    code: 13997
+    name: "Fruits rouges, crus (framboises, fraises, groseilles, cassis)"
+  nutrition:
+    calories: 45.5
+    protein: 1
+    carbs: 7
+    sugar: 6.99
+    fat: 0.5
+    saturatedFat: 0
+    fiber: 4.5
+    salt: 0.01
+
 - id: db_i1781961105602
   name: Beurre de baratte
   category: dairy
@@ -3461,6 +3489,37 @@ ingredients:
     omega3: 0.033
     fiber: 0.78
     salt: 0.075
+
+- id: db_i1798543200002
+  name: Glace à la vanille
+  aliases:
+    - glace vanille
+    - crème glacée à la vanille
+    - crème glacée vanille
+    - boule de glace à la vanille
+    - boule de glace vanille
+  category: dairy
+  gramsPerPiece: 55
+  tips:
+    - type: prep
+      text: Sortez-la une dizaine de minutes avant de servir, et trempez la cuillère dans l'eau chaude pour de belles boules.
+    - type: usage
+      text: Mixée avec du lait froid et des fruits, elle donne un milkshake épais.
+    - type: conservation
+      text: "Refermez le bac avec un film au contact : il évite les cristaux et le goût de congélateur."
+  ciqual:
+    code: 39515
+    name: "Glace ou crème glacée, en bac"
+  nutrition:
+    calories: 191
+    protein: 2.55
+    carbs: 26.1
+    sugar: 21.9
+    fat: 8.4
+    saturatedFat: 5.44
+    omega3: 0.03
+    fiber: 0
+    salt: 0.12
 
 - id: db_i1792000000002
   name: Blanc d'oeuf
@@ -8886,6 +8945,76 @@ ingredients:
     omega3: 0
     fiber: 0
     salt: 0.093
+
+- id: db_i1798543200003
+  name: Confiture de framboise
+  category: sugar
+  tips:
+    - type: usage
+      text: Une couche fine entre biscuit et crème apporte l'acidité qui manque aux gâteaux riches.
+    - type: prep
+      text: Passez-la tiède au tamis pour retirer les pépins et napper une tarte.
+    - type: conservation
+      text: Au réfrigérateur après ouverture, prélevée avec une cuillère propre.
+  ciqual:
+    code: 31062
+    name: "Confiture de framboise (extra ou classique)"
+  nutrition:
+    calories: 232
+    protein: 0.56
+    carbs: 55.2
+    sugar: 55.2
+    fat: 0.17
+    saturatedFat: 0.071
+    fiber: 2.69
+    salt: 0.013
+
+- id: db_i1798543200004
+  name: Confiture de fraise
+  category: sugar
+  tips:
+    - type: usage
+      text: Délayée avec un peu de jus de citron, elle fait un coulis minute pour yaourt ou fromage blanc.
+    - type: conservation
+      text: Au réfrigérateur après ouverture, prélevée avec une cuillère propre.
+    - type: antigaspi
+      text: Un fond de pot ? Versez-y du lait chaud ou du yaourt, fermez et secouez.
+  ciqual:
+    code: 31024
+    name: "Confiture de fraise (extra ou classique)"
+  nutrition:
+    calories: 248
+    protein: 0.25
+    carbs: 60.5
+    sugar: 60.1
+    fat: 0.5
+    saturatedFat: 0.11
+    omega3: 0.05
+    fiber: 0.7
+    salt: 0.018
+
+- id: db_i1798543200005
+  name: Confiture de figue
+  category: sugar
+  tips:
+    - type: usage
+      text: Avec un fromage de chèvre, un bleu ou un foie gras, elle joue le sucré-salé.
+    - type: usage
+      text: Une cuillère dans le jus d'un rôti de porc ou de canard donne une sauce brillante.
+    - type: conservation
+      text: Au réfrigérateur après ouverture, prélevée avec une cuillère propre.
+  ciqual:
+    code: 30994
+    name: "Confiture de figue (extra ou classique)"
+  nutrition:
+    calories: 243
+    protein: 0.63
+    carbs: 59.1
+    sugar: 56.8
+    fat: 0.17
+    saturatedFat: 0.033
+    fiber: 1.31
+    salt: 0.012
 
 - id: db_i1798390800022
   name: Beurre de cacao

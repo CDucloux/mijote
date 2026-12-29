@@ -28,6 +28,9 @@ describe("base d'ingrédients : noms de recettes réels", () => {
     ["poivre blanc", "Poivre blanc"], ["graisse d'oie", "Graisse d'oie"], ["sirop de datte", "Sirop de datte"], ["graine de carvi", "Graines de carvi"], ["mirin", "Mirin"],
     ["crème de coco", "Crème de coco"], ["châtaigne", "Châtaigne"], ["marrons cuits", "Châtaigne"], ["vin de Shaoxing", "Vin de Shaoxing"], ["labneh", "Labneh"],
     ["matcha", "Matcha"], ["thé matcha", "Matcha"], ["Poudre de matcha", "Matcha"], ["thé vert matcha", "Matcha"],
+    ["fruits rouges", "Fruits rouges surgelés"], ["Fruits rouges surgelés", "Fruits rouges surgelés"], ["mélange de fruits rouges", "Fruits rouges surgelés"],
+    ["boule de glace à la vanille", "Glace à la vanille"], ["Glace vanille", "Glace à la vanille"], ["crème glacée à la vanille", "Glace à la vanille"],
+    ["confiture de framboises", "Confiture de framboise"], ["confiture de fraise", "Confiture de fraise"], ["Confiture de figues", "Confiture de figue"],
     ["oignon vert", "Cébette"], ["raisin rouge", "Raisin"], ["mezze maniche", "Rigatoni"],
   ])("« %s » trouve la fiche « %s »", (name, entry) => {
     expect(resolve(name)?.name).toBe(entry);
@@ -49,6 +52,12 @@ describe("base d'ingrédients : noms de recettes réels", () => {
     expect(resolve("vin blanc")?.name).toBe("Vin Blanc");
     expect(resolve("vin jaune")?.name).toBe("Vin jaune");
     expect(resolve("datte")?.name).toBe("Datte");
+    expect(resolve("framboise surgelée")?.name).toBe("Framboise");
+    expect(resolve("fraise")?.name).toBe("Fraise");
+    expect(resolve("figue")?.name).toBe("Figue");
+    expect(resolve("vanille")?.name).toBe("Vanille");
+    expect(resolve("sucre glace")?.name).toBe("Sucre glace");
+    expect(resolve("confiture d'abricot")).toBeNull();
     expect(resolve("graines de cumin")?.name).toBe("Graines de cumin");
   });
 
