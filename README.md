@@ -9,7 +9,7 @@ toujours avec vous.
 
 <br />
 
-![Version](https://img.shields.io/badge/version-4.95.15-6e9a3f?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-4.95.16-6e9a3f?style=for-the-badge)
 ![License](https://img.shields.io/badge/licence-propri%C3%A9taire-8fba7a?style=for-the-badge)
 ![PWA](https://img.shields.io/badge/PWA-installable-5b9cf6?style=for-the-badge)
 ![CI](https://img.shields.io/badge/CI-GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
@@ -142,7 +142,7 @@ toujours avec vous.
   importée d'une source externe reste privée, par respect de sa créatrice). Le partage
   d'une recette publique génère un lien à l'**aperçu riche** (vignette 1200×630 légère + titre, rendus
   côté serveur pour WhatsApp / iMessage…), lisible même sans compte.
-- 👨‍🍳 **Mode cuisine** : guidage pas-à-pas plein écran, mise en place cochable
+- 👨‍🍳 **Mode cuisine** : guidage pas-à-pas plein écran, une page annonce chaque partie de la recette, mise en place cochable
   (regroupable par catégorie via un interrupteur, quantités affichables en
   cuillères à soupe ou à café au choix), avec un **poste « Découpe »** qui
   regroupe tous les gestes de taille (émincer, ciseler, tailler en dés,
