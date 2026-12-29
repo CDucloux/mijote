@@ -2,6 +2,7 @@ import { Icon } from "../ui/Icon.jsx";
 import { BaseIcon } from "../ui/BaseIcon.jsx";
 import { fmtElapsed } from "@/lib/format.js";
 import { companionText, type CookParticipant } from "@/lib/cookSession/together.js";
+import { segmentFills } from "@/lib/cookSession/cookPages.js";
 import { ParticipantAvatar } from "./ParticipantAvatar.jsx";
 import type { VoiceStatus } from "../../hooks/useVoiceControl.js";
 
@@ -24,6 +25,8 @@ interface CookModeHeaderProps {
   /** Secondes écoulées depuis le lancement (chrono masqué en imbriqué, ou absent hors pas à pas). */
   elapsed?: number;
   progress: number;
+  /** Nombre d'étapes de chaque partie : la barre se découpe en autant de morceaux. */
+  segments?: readonly number[];
   /** Cuisiner à deux : l'autre membre, posé sur la barre de progression. */
   companions?: CookCompanion[];
   /** Cuisiner à deux, hors ligne : l'autre membre ne voit plus notre position. */
@@ -37,7 +40,7 @@ interface CookModeHeaderProps {
 }
 
 /** En-tête du pas à pas : fermeture, titre, page courante, chrono global et progression. */
-export function CookModeHeader({ recipeName, isNested, pageLabel, elapsed, progress, companions = [], offline = false, onClose, voice, onVoiceHelp }: CookModeHeaderProps) {
+export function CookModeHeader({ recipeName, isNested, pageLabel, elapsed, progress, segments = [1], companions = [], offline = false, onClose, voice, onVoiceHelp }: CookModeHeaderProps) {
   return (
     <>
       <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "calc(16px + max(env(safe-area-inset-top) - 8px, 0px)) 20px 16px", background: "var(--surface)", borderBottom: "1px solid var(--border)", flexShrink: 0 }}>
@@ -77,8 +80,12 @@ export function CookModeHeader({ recipeName, isNested, pageLabel, elapsed, progr
         )}
       </div>
 
-      <div style={{ position: "relative", height: 3, background: "var(--surface2)", flexShrink: 0, zIndex: 1 }}>
-        <div style={{ height: "100%", background: "var(--accent)", width: `${progress}%`, transition: "width 0.4s ease" }} />
+      <div style={{ position: "relative", height: segments.length > 1 ? 5 : 3, display: "flex", gap: 3, flexShrink: 0, zIndex: 1 }}>
+        {segmentFills(segments, progress).map((fill, i) => (
+          <div key={i} style={{ flex: `${segments[i]} 1 0`, background: "var(--surface2)" }}>
+            <div style={{ height: "100%", background: "var(--accent)", width: `${fill}%`, transition: "width 0.4s ease" }} />
+          </div>
+        ))}
         {/* L'autre membre glisse sur la barre au fil de ses étapes. */}
         {companions.map(c => (
           <span key={c.participant.uid} style={{ position: "absolute", top: "50%", left: `${c.progress}%`, transform: "translate(-100%, -50%)", transition: "left 0.5s cubic-bezier(0.34, 1.3, 0.5, 1)", display: "inline-flex" }}>

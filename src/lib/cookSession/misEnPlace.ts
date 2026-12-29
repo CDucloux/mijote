@@ -77,3 +77,28 @@ export function buildPendingComponents(
   }
   return out;
 }
+
+/** Un ingrédient tel que le mode cuisine le montre. */
+export interface IngredientView {
+  /** Préparation de base plutôt qu'ingrédient de la base. */
+  isBase: boolean;
+  name: string | undefined;
+  image: string;
+}
+
+/**
+ * Nom et image d'une ligne : une préparation de base prend ceux de sa recette.
+ *
+ * @param ing - Ligne d'ingrédient.
+ * @param recipesById - Recettes connues, par identifiant.
+ * @param imageOf - Image d'un ingrédient de la base.
+ */
+export function ingredientView(
+  ing: IngredientLine,
+  recipesById: ReadonlyMap<string | undefined, Recipe> | undefined,
+  imageOf: (dbId: string | undefined, name: string | undefined) => string,
+): IngredientView {
+  if (!ing.recipeId || ing.dbId) return { isBase: false, name: ing.name, image: imageOf(ing.dbId, ing.name) };
+  const base = recipesById?.get(ing.recipeId);
+  return { isBase: true, name: base?.name || ing.name || "Préparation introuvable", image: base?.image || "" };
+}

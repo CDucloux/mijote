@@ -35,6 +35,7 @@ import { CookIterationSheet } from "../components/cookMode/CookIterationSheet.js
 import { VoiceCommandsSheet } from "../components/cookMode/VoiceCommandsSheet.jsx";
 import { buildCookSnapshot, pickPilotTimerId } from "@/lib/cookSession/snapshot.js";
 import { companionText, cookPageLabel, pageKeyOf, partnerPositions } from "@/lib/cookSession/together.js";
+import { buildCookPages, buildCookSections, cookPagePosition, cookProgressAt, sectionPosition, type CookPage } from "@/lib/cookSession/cookPages.js";
 import { readCookProgress } from "@/lib/cookSession/cookProgressStore.js";
 import { useCookTogether } from "../hooks/useCookTogether.js";
 import { useCookVoice } from "../hooks/useCookVoice.js";
@@ -43,7 +44,6 @@ import { DEFAULT_CATEGORIES } from "../constants/categories.js";
 import type { IngredientLine, Recipe, Utensil, UtensilDbItem } from "@/lib/types.js";
 import type { DbEntry } from "@/lib/food/nameMatcher.js";
 import type { IngredientCategories } from "@/lib/data/referenceData.js";
-import type { CookPage } from "../components/cookMode/CookSidebar.js";
 import type { PrecautionSheetTarget } from "../components/recipeDetail/recipeView.js";
 
 interface CookModeSharedProps {
@@ -140,7 +140,7 @@ function CookModeInner({ recipe, mult, ingredientDB, utensilDB, categories = DEF
   //   • « aperçu » (mise en place) : TOUS les ingrédients + ustensiles, pour ne
   //     jamais avoir à revenir à la fiche ;
   //   • « bases » : préparations de base épuisées à réaliser d'abord (si besoin) ;
-  //   • une page par étape réelle.
+  //   • une page par étape réelle, précédée d'une annonce à chaque changement de partie.
   const overviewIngs = recipe.ingredients || [];
   const overviewUts = recipe.utensils || [];
   const hasOverview = overviewIngs.length > 0 || overviewUts.length > 0;
@@ -166,13 +166,11 @@ function CookModeInner({ recipe, mult, ingredientDB, utensilDB, categories = DEF
   }, [recipe.ingredients, recipe.steps, mult, techIndex]);
 
   const realStepCount = (recipe.steps || []).length;
-  const pages = useMemo(() => {
-    const arr: CookPage[] = [];
-    if (hasOverview) arr.push({ kind: "overview" });
-    if (pendingComponents.length > 0) arr.push({ kind: "bases" });
-    (recipe.steps || []).forEach((s, i) => arr.push({ kind: "step", step: s, realIdx: i }));
-    return arr;
-  }, [hasOverview, pendingComponents.length, recipe.steps]);
+  const sections = useMemo(() => buildCookSections(recipe), [recipe]);
+  const pages = useMemo(
+    () => buildCookPages(recipe.steps, sections, { overview: hasOverview, bases: pendingComponents.length > 0 }),
+    [hasOverview, pendingComponents.length, recipe.steps, sections],
+  );
   const totalSteps = pages.length || 1;
   // Repris par la clé de page : la page « Bases » a pu apparaître ou disparaître.
   const [stepIdx, setStepIdx] = useState(() => Math.max(0, pages.findIndex(p => pageKeyOf(p) === resumed?.page)));
@@ -217,9 +215,10 @@ function CookModeInner({ recipe, mult, ingredientDB, utensilDB, categories = DEF
     if (done && !isNested && !cookedByOther && !cookedLoggedRef.current && recipe.id) { cookedLoggedRef.current = true; onCooked?.(recipe.id); }
   }, [done, isNested, cookedByOther, onCooked, recipe.id]);
   const companions = partnerPositions(pageKeys, together.others)
-    .map(({ participant, index }) => ({ participant, progress: ((index + 1) / totalSteps) * 100, label: cookPageLabel(pages[index]) }));
+    .map(({ participant, index }) => ({ participant, progress: cookProgressAt(pages, index, sections), label: cookPageLabel(pages[index]) }));
   const isOverview = cur.kind === "overview";
   const isBases = cur.kind === "bases";
+  const section = cur.kind === "section" ? cur.section : null;
   const step = cur.kind === "step" ? cur.step : null;
   const realIdx = cur.kind === "step" ? cur.realIdx : -1;
 
@@ -276,7 +275,6 @@ function CookModeInner({ recipe, mult, ingredientDB, utensilDB, categories = DEF
     }
     return fmtQtyUnit(amount, ing.unit);
   };
-  const progress = ((stepIdx + 1) / totalSteps) * 100;
 
   // Barre de notification native (Android) : reflète le pas à pas quand l'app
   // passe en arrière-plan. Active pour la recette principale en cours seulement ;
@@ -284,9 +282,9 @@ function CookModeInner({ recipe, mult, ingredientDB, utensilDB, categories = DEF
   const cookSnapshot = buildCookSnapshot({
     recipeTitle: recipe.name || "",
     imageUrl: recipe.image || "",
-    pageKind: cur.kind,
-    stepIdx, totalSteps, realIdx,
-    stepText: step?.text || "",
+    position: cookPagePosition(cur, realStepCount),
+    stepIdx, totalSteps,
+    stepText: step?.text || section?.name || "",
     timers,
     companion: companions.map(co => companionText(co.participant, co.label)).join(" · "),
   });
@@ -329,14 +327,15 @@ function CookModeInner({ recipe, mult, ingredientDB, utensilDB, categories = DEF
   const voiceRecipeIngredients = overviewIngs.map(toSpokenIngredient);
   const voicePageItems = isOverview
     ? { ingredients: voiceRecipeIngredients, utensils: overviewUts.map(u => ({ name: u.name ?? "" })), scope: "recipe" as const }
-    : { ingredients: linkedIngs.map(toSpokenIngredient), utensils: linkedUts.map(u => ({ name: u.name ?? "" })), scope: "step" as const };
+    : { ingredients: (section?.ingredients ?? linkedIngs).map(toSpokenIngredient), utensils: linkedUts.map(u => ({ name: u.name ?? "" })), scope: "step" as const };
   const currentTechniques = useMemo(() => stepTechniques(step?.text, techIndex), [step, techIndex]);
-  const timerLabel = realIdx >= 0 ? `Étape ${realIdx + 1}` : isOverview ? "Mise en place" : "Bases";
+  const timerLabel = realIdx >= 0 ? `Étape ${realIdx + 1}` : cookPageLabel(cur);
 
   // Mains libres : la page est lue en arrivant dessus, la voix pilote la navigation
   // et lance le minuteur (durée dite, sinon la première de l'étape).
   const pageSpeech = cookPageSpeech(isOverview ? { kind: "overview", title: recipe.name, ingredients: overviewIngs.length, utensils: overviewUts.length, cuts: postesDecoupe.map(posteLabel) }
     : isBases ? { kind: "bases", count: pendingComponents.length }
+    : section ? { kind: "section", position: sectionPosition(section), name: section.name, ingredients: section.ingredients.map(i => i.name ?? "") }
     : { kind: "step", number: realIdx + 1, total: realStepCount, text: step?.text ?? "" });
   const voice = useCookVoice({
     speech: pageSpeech,
@@ -406,8 +405,8 @@ function CookModeInner({ recipe, mult, ingredientDB, utensilDB, categories = DEF
       {iterOpen && <CookIterationSheet zIndex={isNested ? 720 : 620} onClose={() => setIterOpen(false)} onSave={saveIteration} />}
 
       <div style={{ position: "fixed", inset: 0, zIndex: isNested ? 600 : 500, background: "var(--bg)", display: "flex", flexDirection: "column", animation: closing ? "cookModeOut 0.28s cubic-bezier(0.4,0,0.9,0.4) forwards" : "cookModeIn 0.45s cubic-bezier(0.25,0.46,0.45,0.94)" }}>
-        <CookModeHeader recipeName={recipe.name} isNested={isNested} elapsed={elapsed} progress={progress} companions={companions} offline={together.offline} onClose={requestClose}
-          pageLabel={isOverview ? "Mise en place" : isBases ? "Bases" : `Étape ${realIdx + 1} / ${realStepCount}`} voice={voice} onVoiceHelp={() => setVoiceHelpOpen(true)} />
+        <CookModeHeader recipeName={recipe.name} isNested={isNested} elapsed={elapsed} progress={cookProgressAt(pages, stepIdx, sections)} segments={sections.length ? sections.map(s => s.stepCount) : undefined} companions={companions} offline={together.offline} onClose={requestClose}
+          pageLabel={cookPagePosition(cur, realStepCount)} voice={voice} onVoiceHelp={() => setVoiceHelpOpen(true)} />
 
         {/* Main content */}
         <div style={{ flex: 1, overflow: "hidden", display: "flex" }}>
@@ -416,10 +415,10 @@ function CookModeInner({ recipe, mult, ingredientDB, utensilDB, categories = DEF
 
           {/* Step content : une page de livre par étape, qui se tourne à chaque changement */}
           <PageStage pageKey={stepIdx} transition="step" directionOf={stepTurnDirection} stageClass="step-stage" restClass="step-page">
-            <div ref={stepScrollRef} style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "24px 20px" }}>
+            <div ref={stepScrollRef} className={section ? "cook-section-scroll" : undefined} style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "24px 20px" }}>
               <div ref={stepElasticRef} style={{ maxWidth: 640, margin: "0 auto" }}>
                 <CookContent
-                  isOverview={isOverview} isBases={isBases} step={step} realIdx={realIdx} stepIdx={stepIdx}
+                  isOverview={isOverview} isBases={isBases} section={section} step={step} realIdx={realIdx} stepIdx={stepIdx}
                   overviewIngs={overviewIngs} overviewUts={overviewUts} overviewIngGroups={overviewIngGroups} postesDecoupe={postesDecoupe}
                   groupByCategory={groupByCategory} setGroupByCategory={setGroupByCategory}
                   checkedIngIds={checkedIngIds} checkedUtIds={checkedUtIds} checkedCutKeys={checkedCutKeys}
@@ -439,7 +438,8 @@ function CookModeInner({ recipe, mult, ingredientDB, utensilDB, categories = DEF
         <CookTimersStack timers={timers} starters={timerStarters} timersOpen={timersOpen} setTimersOpen={setTimersOpen} now={now}
           onGoToStep={goTo} onToggle={toggleTimer} onRestart={restartTimer} onRemove={removeTimer} />
 
-        <CookBottomNav position={isOverview ? "Aperçu" : isBases ? "Bases" : `${realIdx + 1} / ${realStepCount}`}
+        <CookBottomNav position={isOverview ? "Aperçu" : isBases ? "Bases" : section ? "" : `${realIdx + 1} / ${realStepCount}`}
+          nextLabel={section ? (section.resumed ? "Reprendre" : "Commencer") : undefined}
           first={stepIdx === 0} last={stepIdx >= totalSteps - 1} blocked={isBases && !allComponentsDone} onPrev={goPrev} onNext={goNext} onFinish={finishCooking} />
       </div>
 

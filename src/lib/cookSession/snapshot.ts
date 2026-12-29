@@ -51,24 +51,19 @@ export interface CookSessionSnapshot {
   companion: string;
 }
 
-/** Page courante du cook mode (miroir minimal de la logique de `pages`). */
-export type CookPageKind = "overview" | "bases" | "step";
-
 /** Entrées nécessaires à la construction du snapshot. */
 export interface BuildSnapshotArgs {
   /** Nom de la recette. */
   recipeTitle: string;
   /** URL (ou data URI) de la photo de la recette, pour la pochette média. */
   imageUrl?: string;
-  /** Nature de la page courante. */
-  pageKind: CookPageKind;
+  /** Position de la page courante (« Étape 3 / 8 »), cf. `cookPagePosition`. */
+  position: string;
   /** Index de la page courante (0-based). */
   stepIdx: number;
   /** Nombre total de pages. */
   totalSteps: number;
-  /** Index réel de l'étape dans `recipe.steps` (>= 0 seulement si `pageKind === "step"`). */
-  realIdx: number;
-  /** Texte brut de l'étape courante (vide hors étape). */
+  /** Consigne de l'étape ou nom de la partie annoncée, vide sinon. */
   stepText: string;
   /** Minuteurs de la session (source : `cookTimers`). */
   timers: CookTimer[];
@@ -87,17 +82,6 @@ function truncateStepText(text: string): string {
   const lastSpace = slice.lastIndexOf(" ");
   const cut = lastSpace > STEP_TEXT_MAX * 0.6 ? slice.slice(0, lastSpace) : slice;
   return `${cut.trimEnd()}…`;
-}
-
-/**
- * Libellé de position affiché dans la barre selon la page courante.
- * Les étapes réelles sont numérotées sur le total d'étapes (hors pages meta).
- */
-function stepLabelOf(args: BuildSnapshotArgs, realStepCount: number): string {
-  if (args.pageKind === "overview") return "Mise en place";
-  if (args.pageKind === "bases") return "Bases à réaliser";
-  const n = args.realIdx + 1;
-  return realStepCount > 0 ? `Étape ${n} / ${realStepCount}` : `Étape ${n}`;
 }
 
 /**
@@ -142,12 +126,11 @@ function findPilot(timers: CookTimer[]): CookTimer | null {
  * @returns Le snapshot prêt à envoyer au plugin natif.
  */
 export function buildCookSnapshot(args: BuildSnapshotArgs): CookSessionSnapshot {
-  const realStepCount = countRealSteps(args);
   return {
     recipeTitle: args.recipeTitle.trim() || "Recette",
     imageUrl: (args.imageUrl ?? "").trim(),
-    stepLabel: stepLabelOf(args, realStepCount),
-    stepText: args.pageKind === "step" ? truncateStepText(args.stepText) : "",
+    stepLabel: args.position,
+    stepText: truncateStepText(args.stepText),
     pageIndex: args.stepIdx,
     pageCount: args.totalSteps,
     canPrev: args.stepIdx > 0,
@@ -155,17 +138,4 @@ export function buildCookSnapshot(args: BuildSnapshotArgs): CookSessionSnapshot 
     timer: pickPilotTimer(args.timers),
     companion: (args.companion ?? "").trim(),
   };
-}
-
-/**
- * Déduit le nombre d'étapes réelles depuis l'index courant et le total de pages :
- * `realIdx` positionne l'étape parmi les pages meta (overview/bases) qui la
- * précèdent, donc `realStepCount = totalSteps - (stepIdx - realIdx)` sur une étape.
- * Hors étape, on retombe sur le total de pages (approximation sans effet, le
- * libellé n'utilise pas ce nombre hors `"step"`).
- */
-function countRealSteps(args: BuildSnapshotArgs): number {
-  if (args.pageKind !== "step" || args.realIdx < 0) return args.totalSteps;
-  const metaBefore = args.stepIdx - args.realIdx;
-  return Math.max(0, args.totalSteps - metaBefore);
 }

@@ -408,6 +408,7 @@ export function timerDoneSpeech(timer: Pick<CookTimer, "label" | "stepLabel">): 
 export type SpokenPage =
   | { kind: "overview"; title?: string; ingredients: number; utensils: number; cuts: readonly string[] }
   | { kind: "bases"; count: number }
+  | { kind: "section"; position: string; name: string; ingredients: readonly string[] }
   | { kind: "step"; number: number; total: number; text: string };
 
 const plural = (n: number, word: string): string => `${n} ${word}${n > 1 ? "s" : ""}`;
@@ -501,6 +502,10 @@ export function cookPageSpeech(page: SpokenPage): string {
     return cuts.length ? `${summary} À découper : ${listFr(cuts.map(cut => lowerFirst(cut.replace(" : ", " "))))}.` : summary;
   }
   if (page.kind === "bases") return `D'abord, ${plural(page.count, "préparation")} de base à réaliser.`;
+  if (page.kind === "section") {
+    const names = page.ingredients.map(name => name.trim()).filter(Boolean);
+    return `${page.position} : ${page.name}.${names.length ? ` À sortir : ${listFr(names)}.` : ""}`;
+  }
   const text = page.text.trim();
   const last = page.number === page.total ? ", la dernière" : "";
   return text ? `Étape ${page.number}${last}. ${text}` : `Étape ${page.number}${last}.`;
