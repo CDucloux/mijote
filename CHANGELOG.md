@@ -1,5 +1,11 @@
 # Changelog – Cardamome
 
+## v4.95.13 – Cardamome · Confitures et boules de glace
+
+### Ingrédients
+- **Cinq nouvelles fiches dessinées** : fruits rouges surgelés, glace à la vanille, confitures de framboise, de fraise et de figue. La base passe à 399 ingrédients.
+- **Noms reconnus** : « boule de glace à la vanille », « crème glacée à la vanille » ou « mélange de fruits rouges » trouvent leur fiche.
+
 ## v4.95.12 – Cardamome · La boucle est bouclée
 
 ### Interface
