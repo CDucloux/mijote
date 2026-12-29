@@ -1,0 +1,133 @@
+/* Aide des commandes vocales (VoiceCommandsSheet) : en-tête collant, une carte
+   par usage. Chaque carte est une grille à deux colonnes : la phrase à dire en
+   touche claire (colonne à la largeur de la plus longue, les descriptions restent
+   alignées), puis ce qu'elle fait et ses variantes en sourdine. */
+.voice-help__head { display: flex; align-items: center; gap: 14px; }
+.voice-help__badge {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+}
+.voice-help__title {
+  font-family: var(--ff-display);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0;
+  color: var(--text);
+}
+.voice-help__lede { font-size: 13px; color: var(--text3); margin: 2px 0 0; }
+.voice-help__group { margin-top: 18px; }
+.voice-help__group:last-child { padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+.voice-help__group-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 8px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text3);
+}
+.voice-help__table {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  align-items: center;
+  gap: 12px 16px;
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--surface2);
+}
+.voice-help__say {
+  justify-self: start;
+  padding: 6px 13px;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--text) 8%, transparent);
+}
+.voice-help__does { margin: 0; font-size: 13.5px; line-height: 1.4; color: var(--text); }
+.voice-help__also { display: block; margin-top: 2px; font-size: 12px; color: var(--text3); }
+
+/* Micro du mode mains libres (en-tête du pas à pas). Allumé : pastille accent, et
+   une onde qui s'étend pour dire que le micro écoute. L'onde est une ombre portée
+   animée (et non un pseudo-élément agrandi) : le bouton porte `.ripple`, dont
+   l'`overflow: hidden` rognerait tout ce qui déborde, mais jamais sa propre ombre. */
+.cook-voice-btn {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: var(--surface2);
+  color: var(--text2);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.cook-voice-btn.on {
+  background: var(--accent);
+  color: #fff;
+  animation: cookVoiceListen 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+/* Voix détectée : l'onde s'accélère et s'élargit, le micro dit « je t'entends ». */
+.cook-voice-btn.on.hearing { animation-name: cookVoiceHear; animation-duration: 0.9s; }
+@keyframes cookVoiceListen {
+  from { box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0.55); }
+  to { box-shadow: 0 0 0 11px rgba(var(--accent-rgb), 0); }
+}
+@keyframes cookVoiceHear {
+  from { box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0.75); }
+  to { box-shadow: 0 0 0 15px rgba(var(--accent-rgb), 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cook-voice-btn.on { animation: none; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  /* Bouton fermer du mode cuisine : retour de survol (desktop). */
+  .cook-close-btn {
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .cook-close-btn:hover, .cook-voice-btn:not(.on):hover { color: var(--text); }
+
+  /* Onglets de l'éditeur de recette : au survol desktop, un onglet non sélectionné
+     s'éclaircit (voile neutre + texte), comme le bouton fermer à gauche. */
+  .editor-tab:not(.active):hover { color: var(--text2); }
+
+  /* Ligne de choix (compléter le repas, ajouter au planning, assigner une base) :
+     voile neutre seul (sans liseré, comme les lignes de courses) ; le « + » s'allume en accent. */
+  .complete-row:hover .complete-add {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .import-back:hover svg {
+    transform: translateX(-3px);
+  }
+
+  .import-back:active svg {
+    transform: translateX(-5px);
+  }
+
+  /* Fiche ingrédient : éléments interactifs (retour, détail, source). */
+  .ing-hover:hover { color: var(--accent); }
+}
+
+.ing-hover {
+  transition: border-color 0.15s ease, color 0.15s ease, box-shadow 0.2s ease;
+}

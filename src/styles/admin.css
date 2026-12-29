@@ -1,0 +1,80 @@
+/* Dashboard de la console admin : cartes actionnables. Survol neutre (voile
+   d'un cran porté par une ombre interne, l'inline gardant fond et bordure),
+   chevron qui s'affirme et glisse de 2px vers la destination. Légende : soulignée. */
+/* Tableau de bord admin : surfaces flottantes sans bordure ; une colonne en mobile,
+   deux au large (avancement + bases | à compléter). */
+.dash-grid { display: grid; gap: 26px; align-items: start; }
+.dash-col { display: flex; flex-direction: column; gap: 26px; min-width: 0; }
+.dash-surface { background: var(--float-surface); box-shadow: var(--float-shadow); border-radius: 20px; }
+/* Modération : une colonne en mobile (action destructive pleine largeur), grille
+   de cartes au large (action alignée à droite). */
+.mod-grid { display: grid; gap: 14px; align-items: start; }
+.mod-head { display: flex; align-items: center; gap: 12px; }
+.mod-remove { align-self: stretch; }
+@media (min-width: 900px) {
+  .mod-grid { grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr)); gap: 18px; }
+  .mod-remove { align-self: flex-end; }
+}
+@media (min-width: 900px) {
+  .dash-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; }
+}
+.dash-chevron { display: inline-flex; color: var(--text3); transition: color 0.15s ease, transform 0.15s ease; }
+@media (hover: hover) and (pointer: fine) {
+  .dash-card:hover .dash-chevron { color: var(--text2); transform: translateX(2px); }
+  .dash-legend:hover > span:last-child { text-decoration: underline; text-underline-offset: 3px; }
+}
+
+/* Console > Ingrédients, Ustensiles, Techniques (AdminTwoPane) : une colonne en
+   mobile (recherche, pastilles de catégorie défilantes, fiches) ; au large, deux volets,
+   navigation à gauche et fiches en grille à droite. Sans bordure : les
+   fiches et la navigation flottent sur la surface `--float-surface`. */
+.admin-pane { display: flex; flex-direction: column; gap: 22px; }
+.admin-pane-aside { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.admin-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 4px; }
+/* Définition d'un geste : deux lignes au plus dans la liste. */
+.admin-clamp-2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.admin-cats { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 2px 20px 4px; }
+.admin-cats::-webkit-scrollbar { display: none; }
+.admin-cat {
+  flex-shrink: 0; display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 14px 8px 11px; border: none; border-radius: 999px; cursor: pointer;
+  background: var(--float-surface); box-shadow: var(--float-shadow);
+  color: var(--text2); font-size: 13px; font-weight: 600; white-space: nowrap; text-align: left;
+  transition: background-color 0.18s ease, color 0.18s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+}
+.admin-cat-icon { display: inline-flex; align-items: center; justify-content: center; width: 18px; flex-shrink: 0; }
+.admin-cat-count { font-size: 12px; font-weight: 500; color: var(--text3); font-variant-numeric: tabular-nums; }
+.admin-cat-grip { display: none; }
+.admin-cat[data-active] { background: var(--accent); color: #fff; }
+.admin-cat[data-active] .admin-cat-count { color: rgba(255, 255, 255, 0.75); }
+.admin-cat[data-empty]:not([data-active]) { opacity: 0.55; }
+@media (min-width: 640px) {
+  .admin-grid { grid-template-columns: repeat(auto-fill, minmax(min(var(--admin-col-min, 260px), 100%), 1fr)); }
+}
+@media (min-width: 900px) {
+  .admin-pane {
+    display: grid; grid-template-columns: 272px minmax(0, 1fr); column-gap: 32px; align-items: start;
+    transition: grid-template-columns 0.32s cubic-bezier(0.33, 1, 0.68, 1), column-gap 0.32s cubic-bezier(0.33, 1, 0.68, 1);
+  }
+  .admin-pane-aside { gap: 18px; transition: opacity 0.2s ease, visibility 0.32s; }
+  /* Volet replié : la colonne se referme, le contenu s'efface puis sort du flux d'accessibilité (inert). */
+  .admin-pane[data-folded] { grid-template-columns: 0px minmax(0, 1fr); column-gap: 0px; }
+  .admin-pane[data-folded] .admin-pane-aside { opacity: 0; visibility: hidden; overflow: hidden; }
+  .admin-fold { width: 38px; height: 38px; margin-top: -2px; border-radius: 50%; display: grid; place-items: center; border: none; background: transparent; cursor: pointer; flex-shrink: 0; }
+  .admin-cats {
+    flex-direction: column; gap: 1px; overflow: visible; margin: 0; padding: 4px;
+    background: var(--float-surface); box-shadow: var(--float-shadow); border-radius: 20px;
+  }
+  .admin-cat { display: flex; width: 100%; gap: 10px; padding: 9px 12px; border-radius: 14px; background: transparent; box-shadow: none; font-size: 14px; font-weight: 500; color: var(--text); }
+  .admin-cat-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  /* Sélection : aplat d'un cran + trait d'accent, plus discret qu'un fond plein dans une liste. */
+  .admin-cat[data-active] { background: var(--surface2); color: var(--text); font-weight: 650; }
+  .admin-cat[data-active] .admin-cat-count { color: var(--accent); font-weight: 650; }
+  .admin-cat[draggable="true"] { cursor: pointer; }
+  .admin-cat-grip { display: inline-flex; width: 0; overflow: hidden; color: var(--text3); cursor: grab; transition: width 0.15s ease; }
+  .admin-cat[data-drop] { box-shadow: inset 0 0 0 2px var(--accent); }
+  .admin-cat[data-dragging] { opacity: 0.4; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .admin-cat[draggable="true"]:hover .admin-cat-grip { width: 14px; }
+}

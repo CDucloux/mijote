@@ -12,6 +12,8 @@ vi.mock("firebase/firestore", () => ({
   doc: vi.fn(() => ({})),
   setDoc: vi.fn(() => Promise.resolve()),
   onSnapshot: vi.fn(() => () => {}),
+  arrayUnion: vi.fn(),
+  arrayRemove: vi.fn(),
 }));
 // Session non restaurée localement : le démarrage passe par `authCb` (pilotage des tests).
 vi.mock("@/lib/firebase/firebase.js", () => ({ auth: { currentUser: null, authStateReady: () => Promise.resolve() }, db: {} }));

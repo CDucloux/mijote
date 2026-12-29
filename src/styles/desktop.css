@@ -1,0 +1,332 @@
+/* ── DESKTOP LAYOUT ── */
+.app-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+/* Repos posé ici et non en inline : l'inline battrait les survols ci-dessous. */
+.notebook-add-plus { background: var(--surface2); color: var(--text2); }
+.fab-toggle { box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.45); }
+.icon-btn-soft, .icon-btn-danger { color: var(--text3); }
+
+@media(min-width:768px) {
+  .app-brand {
+    display: none !important;
+  }
+
+  ::-webkit-scrollbar {
+    display: block;
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--surface3);
+    border-radius: 3px;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--surface3) transparent;
+  }
+
+  html,
+  body {
+    overflow: auto;
+  }
+
+  /* Mise à l'échelle de toute l'UI sur grands écrans : on agrandit l'espace de
+     travail "logique" (largeur/hauteur ÷ zoom) puis on le scale pour remplir le
+     viewport. transform (et non zoom) garantit une sémantique de layout
+     déterministe ; les enfants doivent donc dimensionner en % du #root, pas en
+     dvh/vh. */
+  #root {
+    margin: 0;
+    max-width: none;
+    width: calc(100vw / var(--page-zoom, 1));
+    height: calc(100dvh / var(--page-zoom, 1));
+    transform-origin: top left;
+    transform: scale(var(--page-zoom, 1));
+    flex-direction: row;
+    overflow: hidden;
+  }
+
+  /* Sidebar */
+  .desktop-sidebar {
+    width: 220px;
+    min-width: 220px;
+    height: 100%;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 28px 0 12px;
+    flex-shrink: 0;
+  }
+
+  .desktop-sidebar-logo {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--ff-display);
+    font-size: 22px;
+    font-weight: 700;
+    padding: 0 22px 28px;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .desktop-sidebar-logo .sidebar-pod {
+    flex-shrink: 0;
+    margin-top: -1px;
+  }
+
+  .desktop-sidebar-logo .dot,
+  .desktop-sidebar-logo .oh {
+    color: var(--accent);
+  }
+
+  .desktop-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 22px;
+    margin: 1px 10px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text2);
+    transition: all 0.15s;
+    cursor: pointer;
+    border: none;
+    background: none;
+    font-family: var(--ff-body);
+    width: calc(100% - 20px);
+    text-align: left;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .desktop-nav-item:hover { color: var(--text); }
+  }
+
+  .desktop-nav-item.active {
+    background: rgba(var(--accent-rgb), 0.15);
+    color: var(--accent);
+  }
+
+  .desktop-nav-item.active svg {
+    stroke: var(--accent);
+  }
+
+  /* Content area */
+  .desktop-content {
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Wider panels */
+  .desktop-content .recipe-grid {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)) !important;
+  }
+
+  /* Carnets : une SEULE ligne, scroll horizontal quand ça déborde (comme sur
+     mobile), plus de passage à la ligne / grille multi-lignes sur desktop. */
+  .desktop-content .collections-row {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+  }
+
+  /* Detail panel, two-column on large screens */
+  .detail-layout {
+    display: flex;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .detail-hero-col {
+    width: 340px;
+    min-width: 340px;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .detail-hero-col .hero-img {
+    height: 100% !important;
+    position: absolute;
+    inset: 0;
+  }
+
+  .detail-content-col {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Modal on desktop: centered dialog instead of bottom sheet */
+  .modal-backdrop {
+    justify-content: center;
+    align-items: center;
+  }
+
+  .modal-sheet {
+    border-radius: 20px !important;
+    max-width: 480px;
+    width: 100%;
+    margin: 0 auto;
+    max-height: 80%;
+  }
+
+  .modal-handle {
+    display: none;
+  }
+
+  /* Sans poignée, l'en-tête collant reprend l'espace qu'elle occupait. */
+  .sheet-sticky-head {
+    padding-top: 24px;
+    padding-bottom: 18px;
+  }
+
+  /* Editor wider : le cadre et sa colonne interne (.editor-col, 760px) coïncident,
+     pour que l'entête et TOUS les champs aillent jusqu'au bord du cadre (pas de
+     bande morte interne), le tout centré dans la zone de contenu. */
+  .editor-layout {
+    max-width: 760px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  /* Recipe card hover zoom, desktop only */
+  .recipe-card-thumb {
+    overflow: hidden;
+  }
+
+  /* Couche GPU permanente (translateZ) : le zoom au survol est alors composité et
+     fluide, sans re-rastérisation de l'image à chaque frame (rendu « qui bave »).
+     L'état au repos garde une transform → pas de bascule none↔transform (qui
+     provoquait un micro-décalage sur les cartes « découvrir »). */
+  .recipe-card-thumb img {
+    transform: translateZ(0);
+    will-change: transform;
+    backface-visibility: hidden;
+    transition: transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .recipe-card:hover .recipe-card-thumb img {
+      transform: scale(1.06);
+    }
+  }
+
+  .recipe-card {
+    transition: border-color 0.15s, box-shadow 0.25s;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .recipe-card:hover { box-shadow: var(--card-shadow-hover); }
+  }
+
+  /* Button hover / press feedback, desktop only (no motion) */
+  .btn {
+    transition: background-color .18s ease, border-color .18s ease, box-shadow .2s ease, filter .18s ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn-ghost:hover { color: var(--text); }
+  }
+
+  .btn:active {
+    filter: brightness(0.95);
+  }
+
+  /* Notebook cards, subtle lift + icon pop on hover (desktop only) */
+  .notebook-card {
+    /* RETOUR (fin du survol) : ease-out franc, sans dépassement → le carnet se
+       repose net, sans « gigoter » ni revenir en arrière avant de se recaler. */
+    transition: transform .3s cubic-bezier(0.22, 1, 0.36, 1);
+    /* La carte (titre inclus) est tournée au survol. Sans précaution, le texte
+       rotationné est re-rastérisé sur une couche GPU puis re-rendu net quand la
+       couche disparaît : scintillement, puis bascule d'anti-aliasing en fin
+       d'animation (le « repositionné bizarrement »). En gardant un contexte de
+       rendu GPU STABLE au repos ET au survol (perspective(1px) + backface-
+       visibility), le lissage du texte reste identique tout du long : plus de
+       saut. perspective(1px) est le hack recommandé car il marche aussi sous
+       Firefox (contrairement à translateZ(0)). */
+    transform: perspective(1px);
+    backface-visibility: hidden;
+  }
+
+  .notebook-card .notebook-card-icon {
+    display: inline-block;
+    transition: transform .25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .notebook-card:hover {
+      /* ALLER (survol) : ressort vif avec léger dépassement, l'animation qu'on aime,
+         rotation comprise. Le préfixe perspective(1px) (déjà posé au repos) garde le
+         texte sur la même couche GPU, donc net et sans tremblement. */
+      transform: perspective(1px) translateY(-4px) rotate(-0.6deg);
+      transition: transform .22s cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .notebook-card:hover .notebook-card-icon {
+      transform: scale(1.16) rotate(-5deg);
+    }
+  }
+
+  .notebook-card:active {
+    transform: translateY(-1px);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .notebook-card-add:hover {
+      transform: translateY(-3px);
+    }
+  }
+
+  /* Discover cards, subtle lift on hover (desktop only), no image zoom */
+  .discover-card {
+    transition: transform .16s ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .discover-card:hover {
+      transform: translateY(-3px);
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .discover-card .recipe-card:hover .recipe-card-thumb img {
+      /* Pas de zoom sur les cartes « découvrir » (elles se soulèvent), on reste sur
+         l'identité GPU (translateZ), jamais `none`, pour éviter tout saut de rendu. */
+      transform: translateZ(0);
+    }
+  }
+
+  /* Tuile de la mosaïque « Par cuisine » : même soulèvement que les cartes. */
+  .cuisine-tile {
+    transition: transform .16s ease, box-shadow .16s ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .cuisine-tile:hover { transform: translateY(-3px); box-shadow: var(--card-shadow-hover); }
+  }
+
+  .notebook-add-plus {
+    transition: background-color .18s ease, color .18s ease, transform .2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .notebook-card-add:hover .notebook-add-plus { background: var(--accent); color: #fff; transform: scale(1.08); }
+  }
+}

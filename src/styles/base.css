@@ -1,0 +1,198 @@
+/* Pills ustensiles (desktop) : fond blanc en thème clair */
+html.light .ut-pill-desktop {
+  background: #ffffff !important;
+}
+
+/* Pills ustensiles cliquables (une précaution est attachée) : retour visuel neutre
+   au survol desktop pour signaler qu'un clic ouvre l'info-bulle des précautions. */
+.ut-pill-clickable {
+  transition: border-color .16s ease, background-color .16s ease;
+}
+
+/* Bande foyer de l'accueil : pas de surbrillance de bordure. Le seul retour au
+   survol desktop est le disque accent qui apparaît derrière l'icône d'action
+   (état de repos : icône nue, sans cercle). Le reste du survol générique vit dans
+   interactions.css. */
+@media (hover: hover) and (pointer: fine) {
+  .foyer-card:hover .foyer-affordance { box-shadow: inset 0 0 0 999px rgba(var(--accent-rgb), 0.14); }
+}
+.foyer-affordance { transition: box-shadow .16s ease; }
+
+/* Sélecteur « À suivre / Découvrir » de l'accueil. En clair, rail surface2 et
+   pastille active blanche. En sombre, le rail a la couleur du fond de page : seule
+   exception au sans-bordure, un liseré (ombre interne, sans décaler la mise en
+   page) dessine le contour du sélecteur. */
+.subview-pill { background: var(--bg); box-shadow: inset 0 0 0 1px var(--border); }
+.subview-thumb { background: var(--surface2); }
+html.light .subview-pill { background: var(--surface2); box-shadow: none; }
+html.light .subview-thumb { background: #fff; }
+
+/* Empty state d'accueil (« Ta cuisine démarre ici ») : mobile en colonne, le rail
+   « parcours » en pied ; desktop en deux colonnes, le contenu occupe toute la
+   largeur et le rail passe à la verticale à droite, séparé par un simple filet. */
+.onboard-grid { display: grid; gap: 20px; }
+.onboard-rail { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+.onboard-step { display: flex; align-items: center; gap: 10px; min-width: 0; }
+@media (min-width: 700px) {
+  .onboard-grid { grid-template-columns: minmax(0, 1fr) 210px; align-items: center; gap: 28px; }
+  .onboard-rail { flex-direction: column; align-items: stretch; margin-top: 0; padding-top: 0; padding-left: 24px; border-top: none; border-left: 1px solid var(--border); }
+}
+
+/* `background-color` et non le raccourci `background` : plus spécifique que
+   `select.field-input`, le raccourci y remettait `background-repeat: repeat`
+   (chevron des listes déroulantes répété sur toute la largeur). */
+html.light .field-input {
+  color: #23281d;
+  background-color: #e9ebdf;
+}
+
+/* Barre de recherche : surface flottante (bat le fond de `html.light .field-input`). */
+html.light .recipe-search {
+  background: var(--float-surface);
+}
+
+html.light select option {
+  background: #e9ebdf;
+  color: #23281d;
+}
+
+*,
+*::before,
+*::after {
+  transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, fill 0.22s ease, stroke 0.22s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Bascule de thème via l'API View Transitions : cross-fade uniforme du viewport
+   entier, non écrasé par les transitions inline des composants. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.26s;
+  animation-timing-function: ease;
+  mix-blend-mode: normal;
+}
+
+/* Pendant le view-transition, on neutralise le fondu par élément (règle `*`
+   ci-dessus) : le cross-fade de l'instantané fait déjà le fondu, et éviter des
+   milliers de transitions simultanées garde la bascule fluide sur les pages
+   denses. N'affecte pas l'animation du view-transition (qui utilise `animation`). */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+}
+
+/* Pas de contour bleu au tap/focus tactile (PWA) ; le focus clavier reste visible via :focus-visible */
+button,
+a,
+[role="button"],
+input,
+textarea,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Surlignage de sélection : vert gousse de cardamome, l'accent de la marque */
+::selection {
+  background: rgba(167, 201, 124, 0.34);
+}
+
+::-moz-selection {
+  background: rgba(167, 201, 124, 0.34);
+}
+
+html,
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--ff-body);
+  font-size: 15px;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* Feel « app native » : coquille Capacitor OU PWA installée (standalone). Le flag
+   `.native-feel` est posé sur <html> au démarrage (cf. shouldUseNativeFeel), ce qui
+   couvre d'un seul jeu de règles les deux coquilles (le WebView Capacitor ne rapporte
+   pas `display-mode: standalone`, d'où la sélection qui restait active). Pas de
+   sélection de texte ni de menu callout iOS au long-press… sauf dans les champs de
+   saisie, où l'édition et la sélection restent nécessaires. Dans le navigateur
+   classique (onglet), la sélection reste disponible (accessibilité). */
+html.native-feel body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+html.native-feel input,
+html.native-feel textarea,
+html.native-feel select,
+html.native-feel [contenteditable="true"],
+html.native-feel [contenteditable="true"] * {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+#root {
+  /* Hauteur du shell mobile. DANS LE NAVIGATEUR : `svh` (SMALL viewport height,
+     mesuré barres du navigateur AFFICHÉES) → un élément de 100svh tient toujours
+     dans la zone visible, donc la barre d'onglets ne « disparaît » pas quand on
+     tire/overscrolle (sinon, avec `dvh` dynamique, la hauteur dépasse la zone
+     visible et pousse la barre hors écran). `vh` en repli pour les vieux navigateurs.
+     EN PWA INSTALLÉE : override en `dvh` plus bas, cf. la règle standalone. */
+  height: 100vh;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  max-width: 480px;
+  margin: 0 auto;
+  position: relative;
+  overflow: hidden;
+  /* Edge-to-edge (Android 15+, coquille Capacitor) : la WebView peint sous la
+     barre de statut ; on réserve l'inset haut pour que les en-têtes ne remontent
+     pas dedans (le bas est déjà géré : tab bar + body::after). Les en-têtes de page
+     portent DÉJÀ ~18-20px de padding haut : on ne réserve donc que le RESTE de
+     l'inset (moins 14px), sinon les deux s'empilent et le gap paraît trop grand.
+     `max(…, 0)` : nul en clair/desktop (inset 0) ; box-sizing:border-box → absorbé
+     dans les 100svh, sans débordement. La barre reste toujours dégagée (padding
+     page + ce reste >= inset). Exposé en variable pour que la fiche recette puisse
+     le récupérer (hero à fond perdu jusqu'en haut). */
+  --safe-hero-top: max(env(safe-area-inset-top) - 14px, 0px);
+  padding-top: var(--safe-hero-top);
+}
+
+/* Fiche recette mobile : le hero peint son image à fond perdu jusqu'en haut de la
+   barre système. On annule ici la réserve d'inset du shell, et le hero la réabsorbe
+   en interne (hauteur + décalage des boutons) pour que boutons, titre et contenu ne
+   bougent pas d'un pixel. Une fois replié, c'est la barre compacte (fond plein) qui
+   recouvre la zone système, donc l'image ne déborde jamais quand elle est repliée. */
+#root.root--edge-hero {
+  padding-top: 0;
+}
+
+/* Zone système du bas (barre de navigation Android / home indicator) peinte à la
+   couleur de PAGE de l'appli (`--bg`), pour qu'elle suive le thème et ne retombe
+   pas sur la couleur système. #root est en `svh` + `overflow:hidden` : le shell
+   s'arrête à la ligne `100svh` et la zone en dessous (jusqu'au bas PHYSIQUE) n'est
+   plus peinte par le contenu. On la comble avec un calque borné exactement au trou
+   (top:100svh → bottom:0), en `--bg`. La barre de nav Android étant échantillonnée
+   par Chrome sur le fond de page, tout converge vers `--bg` (fond body + meta
+   theme-color + ce calque). `position:fixed` → non clippé par #root, immobile à
+   l'overscroll. Hauteur nulle si svh == écran (aucun effet hors PWA). */
+body::after {
+  content: "";
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 100svh;
+  bottom: 0;
+  background: var(--bg);
+  z-index: 0;
+  pointer-events: none;
+}

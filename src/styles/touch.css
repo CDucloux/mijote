@@ -1,0 +1,246 @@
+/* ─── Retour tactile « pressé » (appareils tactiles uniquement) ──────────────
+   Feel d'app mobile native FIDÈLE (iOS / React Native Pressable) : tout élément
+   tappable s'assombrit sous le doigt ; les cartes et boutons principaux se
+   rétractent en plus (scale). La clé du rendu natif est l'ASYMÉTRIE des timings :
+
+     • APPUI (press-in)  → réponse quasi immédiate mais adoucie (~0.1 s, ease-out).
+     • RELÂCHER (press-out) → retour LENT en ressort avec un léger dépassement
+       (« pop »), jamais un snap sec.
+
+   On obtient ces deux durées distinctes avec une seule paire de règles CSS : la
+   règle `:active` (plus spécifique) porte la transition RAPIDE d'appui ; la règle
+   de base porte la transition LENTE de retour (celle qui joue quand `:active`
+   disparaît). Ciblé via @media (hover:none) pour épargner la souris ; scale
+   réservé aux classes dont la racine n'utilise pas déjà `transform` pour se
+   positionner. */
+@media (hover: none) {
+
+  /* ── État pressé ──────────────────────────────────────────────────────────
+     `!important` : indispensable pour les éléments animés à l'entrée (.slide-up,
+     fill-mode both), sinon la valeur finale de l'animation (transform/opacity)
+     l'emporte sur ces règles et le retour tactile ne se voit pas. */
+  button:active,
+  a:active,
+  [role="button"]:active,
+  label:active,
+  .pressable:active {
+    opacity: 0.7 !important;
+  }
+
+  .btn:active,
+  .recipe-card:active,
+  .notebook-card:active,
+  .discover-card:active,
+  .pressable:active {
+    transform: scale(0.96) !important;
+  }
+
+  /* ── PRESS-IN : rapide et posé (ease-out court). Restreint au jeu « curated »
+     (qui inclut `.pressable`) pour ne pas écraser les transitions inline des
+     autres boutons, un `<button>` nu garde son comportement d'origine. ─────── */
+  .btn:active,
+  .recipe-card:active,
+  .notebook-card:active,
+  .discover-card:active,
+  .pressable:active {
+    transition: transform 0.1s cubic-bezier(0.33, 0, 0.2, 1),
+                opacity 0.06s linear !important;
+  }
+
+  /* ── PRESS-OUT (retour) : ressort lent avec léger dépassement → « pop » natif.
+     `!important` : certains éléments ont une transition inline (border-color/
+     box-shadow) qui, sinon, l'écrase et fait snapper le retour. L'opacité revient
+     sans dépassement (une opacité > 1 n'aurait aucun effet). */
+  .btn,
+  .recipe-card,
+  .notebook-card,
+  .discover-card,
+  .pressable {
+    transition: transform 0.5s cubic-bezier(0.34, 1.3, 0.5, 1),
+                opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+
+  /* Note : pas de `content-visibility: auto` sur les cartes de la grille. Il
+     appliquait une containment de paint (`contain: paint`) qui clippait l'ombre
+     des cartes à leur border-box CARRÉE (coins d'ombre carrés). La pagination
+     (12 cartes par lot) a de toute façon supprimé le besoin de cette optimisation
+     (on ne monte plus des dizaines de cartes d'un coup). */
+}
+
+/* Appui maintenu : le fond s'éclaircit progressivement tant que le doigt reste
+   posé (feedback tactile « long press »), et se résorbe au relâchement. */
+.press-hold {
+  transition: background-color 0.35s ease;
+}
+
+@media (hover: none) {
+  .press-hold:active {
+    background-color: var(--surface3);
+    transition: background-color 0.45s ease;
+  }
+}
+/* ── Appui sans saut ──────────────────────────────────────────────────────────
+   Tout ce qui rétrécit sous le doigt garde son calque GPU EN PERMANENCE. Créé au
+   seul moment de l'appui, ce calque recale le texte sur la grille de pixels, puis le
+   rend à sa position d'origine en disparaissant : d'où un saut en fin d'animation.
+   `will-change` (et non `translateZ(0)`) évite aussi que le texte soit redessiné à
+   l'échelle réduite pendant un appui long.
+   Un nouveau `:active { transform: scale(…) }` s'inscrit ici.
+   Garde-fou : src/lib/ui/__tests__/hoverSheets.test.js. */
+:where(
+  .btn, .btn-pill, .pressable, .tap, .tap-soft, .tap-stepper,
+  .recipe-card, .notebook-card, .discover-card,
+  .timer-btn, .cook-timers-toggle, .cook-timer-chip, .editor-add, .onb-cta,
+  .action-dock-btn, .mp-add-btn, .mp-remove-btn, .fav-heart, .time-stepper__btn,
+  .imp-cta, .lp-cta, .load-more, .svc-g__bar
+) { will-change: transform; }
+
+/* ── Feedback tactile : attaque rapide, retour élastique ──────────────────
+   Opt-in via .tap / .tap-row. Surcharge volontairement la règle :active
+   globale (opacity 0.62) là où elle est appliquée : une chute d'opacité
+   délave les surfaces colorées (pills accent) et se lit comme un bug. */
+.tap {
+  /* Calque GPU permanent : voir « Appui sans saut » ci-dessus. */
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  transition:
+    transform 0.38s cubic-bezier(0.33, 1, 0.68, 1),
+    background-color 0.38s cubic-bezier(0.33, 1, 0.68, 1),
+    box-shadow 0.38s cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+.tap:active {
+  opacity: 1 !important;                 /* neutralise le fondu global */
+  transform: scale(0.93) translateZ(0) !important;
+  transition-duration: 0.09s;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+}
+
+/* Variante pour les grandes surfaces : un scale à 0.93 y paraîtrait excessif. */
+.tap-soft:active {
+  transform: scale(0.975) translateZ(0) !important;
+  background-color: var(--surface2);
+}
+
+/* Steppers : un scale plus marqué se lit mieux sur un petit rond. */
+.tap-stepper:active {
+  transform: scale(0.86) translateZ(0) !important;
+}
+
+/* Ligne d'ingrédient : le fond s'allume immédiatement et le chevron avance.
+   C'est le déplacement du chevron qui donne la sensation de « réponse ». */
+.tap-row {
+  /* Position/overflow : accueille l'onde tactile (.ripple-ink) et la borne à la ligne. */
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.38s cubic-bezier(0.33, 1, 0.68, 1),
+    background-color 0.5s cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+.tap-row:active {
+  opacity: 1 !important;
+  /* Léger fond de maintien ; la vraie « couleur qui se répand depuis le doigt »
+     vient de l'onde .ripple-ink posée en JS au point de contact. */
+  background-color: var(--surface2);
+  transition-duration: 0.06s;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+}
+
+/* Onde tactile façon « ripple » Material : un disque qui naît au point de contact,
+   s'étend sur toute la ligne et s'estompe. Posée en 1er enfant → sous le contenu. */
+.ripple-ink {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background: rgba(120, 110, 100, 0.18);
+  transform: scale(0);
+  opacity: 0.85;
+  /* Onde posée : expansion lente et fondu doux (l'onde « trop rapide » paraissait
+     sèche). ~1.1 s pour une propagation ample, bien lisible, à la Material moderne. */
+  animation: rippleInk 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes rippleInk {
+  to { transform: scale(1); opacity: 0; }
+}
+@keyframes rippleFade {
+  to { opacity: 0; }
+}
+/* Animations réduites (réglage du téléphone) : l'onde devient une teinte qui
+   s'efface sur place, jamais rien du tout, sinon seul le rétrécissement resterait.
+   L'animation est aussi ce qui retire l'encre du DOM (`animationend`, ripple.ts). */
+@media (prefers-reduced-motion: reduce) {
+  .ripple-ink { border-radius: 0; transform: none; animation: rippleFade 0.5s ease-out forwards; }
+  .btn:active,
+  .recipe-card:active,
+  .notebook-card:active,
+  .discover-card:active,
+  .pressable:active,
+  .tap:active { transform: none !important; }
+}
+
+/* Opt-in générique de l'onde tactile (délégation globale, cf. installGlobalRipple) :
+   il suffit d'ajouter la classe `.ripple` sur une surface tappable pour qu'elle
+   reçoive l'onde au toucher (mobile). `position/overflow` bornent l'onde à la surface.
+   On neutralise en même temps le flash blanchâtre `:active` (opacité) hérité du jeu
+   « pressable » : sur ces surfaces, c'est l'onde qui fait le retour tactile. */
+.ripple {
+  position: relative;
+  overflow: hidden;
+}
+@media (hover: none) {
+  .ripple:active { opacity: 1 !important; }
+}
+/* Pastilles rondes de la feuille de partage : sur souris uniquement, un léger
+   soulèvement + éclaircissement fait office de hover (le tactile, lui, a l'onde). */
+.share-circle { transition: filter 0.16s ease; }
+@media (hover: hover) and (pointer: fine) {
+  button:hover > .share-circle { filter: brightness(1.08); }
+}
+/* Variante claire : sur une surface sombre (boutons ronds translucides sur photo),
+   l'onde grise ne se voit pas → encre blanche. L'ink est inséré comme enfant direct. */
+.ripple-light > .ripple-ink { background: rgba(255, 255, 255, 0.4); }
+/* Variante accent : onde teintée terracotta, pour les surfaces où le retour tactile
+   doit se lire dans la couleur d'accent (ex. pastille d'onglet actif de la tab bar). */
+.ripple-accent > .ripple-ink { background: rgba(var(--accent-rgb), 0.32); }
+/* Ondes teintées par SENS de l'action : une onde grise sur une ligne colorée (console
+   admin violette, déconnexion rouge) n'a aucun sens. On accorde l'encre à la couleur
+   de la ligne. */
+.account-group.is-special .menu-row > .ripple-ink { background: rgba(var(--admin-rgb), 0.2); }
+.menu-row-danger > .ripple-ink { background: rgba(var(--red-rgb), 0.2); }
+
+/* Généralisation aux boutons et pilules : tout `.btn` et tout `.pressable` reçoit
+   l'onde au même titre que l'opt-in `.ripple` (cf. RIPPLE_SELECTOR côté JS). Réservé
+   au tactile : on borne l'onde au rayon du bouton et on neutralise le flash
+   d'opacité `:active` hérité de `pressable`, c'est l'onde qui fait le retour tactile
+   (le léger scale d'appui, lui, reste). Desktop intact (hover/active classiques). */
+@media (hover: none) {
+  .btn,
+  .pressable,
+  .editor-add {
+    position: relative;
+    overflow: hidden;
+  }
+  .btn:active,
+  .pressable:active,
+  .editor-add:active { opacity: 1 !important; }
+}
+
+.tap-row .tap-chevron {
+  transition: transform 0.38s cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+.tap-row:active .tap-chevron {
+  transform: translateX(3px);
+  transition-duration: 0.09s;
+}
+
+/* Lignes « ne pas confondre avec » (fiche technique) : liste tappable sobre,
+   surlignage discret au survol / à l'appui. Pas de carte, pas d'emoji : la
+   hierarchie typographique et les filets suffisent. */
+.tech-confuse { transition: background-color 0.15s ease; }
+.tech-confuse:active { background: var(--surface2); }
+
+/* Bouton croix d'une feuille (fiche technique...) : fond piloté en CSS pour un
+   survol desktop qui l'appuie d'un cran. */
+.sheet-close-btn { background: var(--surface2); transition: background-color 0.15s ease; }

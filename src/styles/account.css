@@ -1,0 +1,127 @@
+/* Sortie du menu avatar (réciproque d'expandDown) : sans ça le menu disparaissait
+   d'un coup. Joué via useModalExit quand `closing` passe à vrai. */
+@keyframes collapseUp {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+/* ─── Panneau compte plein écran (app mobile : Capacitor / PWA) ──────────────
+   Sur le web (onglet), l'avatar ouvre le dropdown (expandDown ci-dessus). En
+   app installée, il ouvre plutôt ce drawer ancré à droite qui glisse de droite
+   à gauche, le standard des applis natives. */
+.account-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 1300;
+  display: flex;
+  justify-content: flex-end;
+  animation: fadeIn 0.22s ease backwards;
+}
+
+.account-drawer-backdrop.is-closing {
+  animation: fadeOut 0.26s ease forwards;
+}
+
+.account-drawer {
+  width: min(100%, 480px);
+  height: 100%;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  box-shadow: -14px 0 44px rgba(0, 0, 0, 0.34);
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-right: env(safe-area-inset-right);
+  will-change: transform;
+  backface-visibility: hidden;
+  /* Entrée / sortie / swipe pilotés par `transform` en inline (cf. AccountSheet).
+     `pan-y` : le scroll vertical de la liste reste au navigateur, l'horizontal
+     (swipe pour fermer) est capté en JS. */
+  touch-action: pan-y;
+}
+
+/* Gouttière d'icône fixe pour aligner tous les libellés du drawer sur un bord. */
+.account-drawer .account-row-icon {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  flex-shrink: 0;
+}
+
+/* Actions regroupées en cartes arrondies (standard des menus de compte natifs) :
+   les rangées d'un même groupe partagent une surface, séparées par un filet. */
+.account-group {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.account-group .menu-row {
+  border-radius: 0;
+  padding: 15px 16px;
+  font-size: 15px;
+}
+
+.account-group .menu-row + .menu-row {
+  border-top: 1px solid var(--border);
+}
+
+/* Carte « spéciale » (console admin) : teinte violet « admin » assumée, en
+   cohérence avec le badge / le bandeau / l'en-tête de la console. */
+.account-group.is-special {
+  background: rgba(var(--admin-rgb), 0.1);
+  border-color: rgba(var(--admin-rgb), 0.28);
+}
+
+.account-group.is-special .menu-row {
+  color: var(--admin);
+  font-weight: 700;
+}
+
+/* Carte de déconnexion : teinte rouge discrète, action détachée du reste. */
+.account-group.is-danger {
+  background: rgba(224, 82, 82, 0.08);
+  border-color: rgba(224, 82, 82, 0.22);
+}
+
+/* Cartes autonomes (console admin, déconnexion) : une seule action indépendante
+   → forme pilule assumée. Le maintien/hover gris générique écraserait leur teinte,
+   on le remplace par une teinte accordée à la carte. Et la persistance du hover
+   n'est réservée qu'aux vrais pointeurs : sur tactile, l'onde (.ripple-ink) suffit
+   comme feedback et se résorbe seule (pas d'état gris « collé » après l'appui). */
+.account-group.is-special,
+.account-group.is-danger {
+  border-radius: 999px;
+}
+
+.account-group.is-special .menu-row,
+.account-group.is-danger .menu-row {
+  border-radius: 999px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .account-group.is-special .menu-row:active {
+    background-color: rgba(var(--admin-rgb), 0.16);
+  }
+  .account-group.is-danger .menu-row:active {
+    background-color: rgba(var(--red-rgb), 0.14);
+  }
+}
+
+/* Tactile : pas de teinte de maintien « collée » sur ces cartes, seule l'onde
+   parle (le gris générique de .menu-row:active resterait figé après l'appui). */
+@media (hover: none) {
+  .account-group.is-special .menu-row:active,
+  .account-group.is-danger .menu-row:active {
+    background-color: transparent;
+  }
+}

@@ -1,0 +1,37 @@
+/* Feuilles communes de l'app, dans l'ordre de la cascade : une règle plus bas l'emporte
+   à spécificité égale. Ne pas réordonner ces imports sans vérifier les surcharges. */
+@import "./tokens.css"; /* variables de couleur, thème clair */
+@import "./base.css"; /* reset, sélection, défilement, zones système */
+@import "./empty-art.css"; /* croquis d'états vides */
+@import "./fields.css"; /* champs, étiquettes, recherche, barre d'outils, steppers */
+@import "./buttons.css"; /* boutons et pastilles d'action */
+@import "./feedback.css"; /* notifications éphémères, menu du hero, garde-rotation */
+@import "./modals.css"; /* feuilles, dialogues, menus contextuels */
+@import "./loaders.css"; /* tirer pour actualiser, attente d'import */
+@import "./account.css"; /* panneau compte */
+@import "./page-motion.css"; /* transitions entre pages et onglets */
+@import "./tooltips.css"; /* bulles de définition, info-bulles */
+@import "./timers.css"; /* minuteurs du mode cuisine */
+@import "./household-welcome.css"; /* accueil au foyer */
+@import "./stock-shelves.css"; /* étagères et bocaux du stock */
+@import "./stock-vessels.css"; /* menu d'un bocal, bouteilles, pots à épices */
+@import "./entrances.css"; /* squelettes, entrées de page */
+@import "./legal.css"; /* documents légaux */
+@import "./guide.css"; /* prose du guide */
+@import "./cook-voice.css"; /* commandes vocales, micro */
+@import "./editor.css"; /* éditeur de recette */
+@import "./onboarding.css"; /* carrousel de bienvenue */
+@import "./desktop.css"; /* mise en page desktop : cadre et cartes */
+@import "./desktop-actions.css"; /* mise en page desktop : boutons et dock */
+@import "./loading-screen.css"; /* écran de chargement */
+@import "./login.css"; /* écran de connexion */
+@import "./meal-plan.css"; /* cases du planning */
+@import "./touch.css"; /* retour d'appui, onde tactile */
+@import "./pills.css"; /* pastilles de l'éditeur d'étape et des filtres */
+@import "./cook-details.css"; /* mode cuisine : chips, encarts, conversions */
+@import "./reduced-motion.css"; /* animations réduites */
+@import "./notifications.css"; /* journal du foyer */
+@import "./accents.css"; /* favori, dépôt de fichier, précautions, bilan d'import */
+@import "./admin.css"; /* console admin */
+@import "./home-desktop.css"; /* accueil desktop, source, images d'ingrédient */
+@import "./serve.css"; /* feuille « Servir à… » */

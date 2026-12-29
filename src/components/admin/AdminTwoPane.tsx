@@ -33,7 +33,7 @@ interface AdminTwoPaneProps {
 export function AdminTwoPane({ search, onSearch, searchPlaceholder, nav, icon, title, shown, actions, tabs, filtered, children }: AdminTwoPaneProps) {
   // Volet gauche repliable au large seulement (en mobile, les catégories sont une rangée de pastilles).
   const [asideOpen, setAsideOpen] = useLS("rf_adminAsideOpen", true);
-  const canFold = useMediaQuery("(min-width: 900px)"); // même seuil que `.admin-pane` (global.css)
+  const canFold = useMediaQuery("(min-width: 900px)"); // même seuil que `.admin-pane` (admin.css)
   const query = search.trim();
   const empty = emptyState(shown, query, filtered);
   return (

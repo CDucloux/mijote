@@ -1,0 +1,132 @@
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 18px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.18s;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-ghost {
+  border: none;
+  color: var(--text2);
+  background: var(--surface2);
+}
+
+/* Boutons DANS les modals (bottom sheets `.modal-sheet` + dialogues centrés
+   `.alert-dialog`) en pilules : plus net / moderne. `!important` sur le seul rayon
+   pour primer d'éventuels `borderRadius` inline, les couleurs et surtout les
+   états :hover (desktop) restent inchangés. Liseré retiré (rendu plus moderne) :
+   le fond teinté suffit à détacher chaque bouton, y compris le liseré rouge du
+   bouton destructif qui, sur fond clair, alourdissait la note « rouge ». */
+.modal-sheet .btn,
+.alert-dialog .btn {
+  border-radius: 999px !important;
+  border: none;
+}
+
+/* Bouton d'action principal en pilule pleine (« Nouvelle », « Générer »,
+   « Nouvelle liste »…). Pas de halo accent : un glow vert « fluo » est un tell
+   d'IA banni. Le vert plein contraste déjà sur les surfaces sombres ; une ombre
+   neutre très discrète suffit à poser la pilule. */
+.btn-pill {
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+  transition: transform 0.12s ease, box-shadow 0.18s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-pill:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+  }
+}
+.btn-pill:active {
+  transform: scale(0.96);
+}
+
+/* Pastille « fantôme » (ex. Précédent en mode cuisine) : pas d'ombre accent,
+   celle-ci est réservée aux pastilles pleines (primaires). */
+.btn-ghost.btn-pill {
+  box-shadow: none;
+}
+
+/* Variante flottante d'une pastille fantôme, pour les CTA secondaires des états
+   vides : même langage que les pastilles flottantes (sans bordure, ombre légère qui
+   s'affirme au survol). */
+.btn-ghost.btn-ghost-plain {
+  background: var(--float-surface);
+  box-shadow: var(--float-shadow);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-ghost.btn-ghost-plain:hover { box-shadow: var(--float-shadow-hover); }
+}
+
+/* Variante pleine SANS halo accent : pour les contextes où l'ombre colorée fait
+   « tache » (ex. CTA plein écran du mode cuisine sur fond sombre). */
+.btn-pill.btn-flat {
+  box-shadow: none;
+}
+
+.btn-danger {
+  background: rgba(var(--red-rgb), 0.15);
+  color: var(--red);
+  border: none;
+}
+
+/* Action destructive PRINCIPALE d'un écran (envoyer un signalement) : rouge plein,
+   l'élément le plus contrasté ; `.btn-danger` (teinté) reste pour le secondaire. */
+.btn-danger-solid {
+  background: var(--red);
+  color: #fff;
+  border: none;
+}
+
+/* Bouton « Supprimer la liste » de l'état vide « Tout est acheté » : pilule rouge
+   douce SANS liseré (le fond teinté détache déjà l'action). Desktop → le rouge
+   s'affirme au survol (fond plus dense, texte plus vif) ; mobile → l'onde `.ripple`
+   (délégation globale) fait le retour tactile. */
+.list-del-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 999px;
+  cursor: pointer;
+  border: none;
+  background: rgba(224, 82, 82, 0.1);
+  color: var(--red);
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .list-del-btn:hover { color: color-mix(in srgb, var(--red) 82%, #fff); }
+}
+
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+
+/* `.btn-sm` est déclaré après `.btn-pill` à spécificité égale : sans ce combo,
+   son rayon de 8px écrasait la pilule. */
+.btn-pill.btn-sm {
+  padding: 6px 14px;
+  border-radius: 999px;
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
+}

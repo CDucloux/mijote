@@ -1,0 +1,370 @@
+button {
+  font-family: var(--ff-body);
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+input,
+textarea,
+select {
+  font-family: var(--ff-body);
+}
+
+::-webkit-scrollbar {
+  display: none;
+}
+
+* {
+  scrollbar-width: none;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--surface2);
+  color: var(--text2);
+  border: none;
+}
+
+/* Pastilles du hero de fiche recette (Vegan, De saison, Base, difficulté, catégorie,
+   cuisine, carnets) : une hauteur fixe commune. Leurs polices, icônes et bordures
+   diffèrent, et la hauteur suivait chacune : Vegan et De saison sortaient plus petits. */
+.hero-chip,
+.tag.hero-chip {
+  height: 24px;
+  box-sizing: border-box;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.tag.accent {
+  background: rgba(var(--accent-rgb), 0.15);
+  color: var(--accent);
+  border-color: rgba(var(--accent-rgb), 0.3);
+}
+
+.tag.green {
+  background: rgba(var(--green-rgb), 0.15);
+  color: var(--green);
+  border-color: rgba(var(--green-rgb), 0.3);
+}
+
+.field-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+}
+
+.field-input {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.field-input:focus {
+  border-color: var(--accent);
+}
+
+/* Variante « remplie » sans bordure (look plus moderne) : le fond suffit à poser
+   le champ ; au focus, un fin anneau accent inséré remplace la bordure comme
+   affordance (pas de halo décoratif, il traduit l'état de saisie). */
+.field-input.field-bare,
+.field-input.field-bare:focus {
+  border-color: transparent;
+}
+.field-input.field-bare:focus {
+  box-shadow: inset 0 0 0 1.5px rgba(var(--accent-rgb), 0.4);
+}
+
+/* Lettres Nutri-Score (filtres) : au survol desktop, une lettre inactive prend
+   la teinte de SA couleur (voile hover-tint via --tint, libellé coloré). */
+.nutri-opt { color: var(--text3); transition: color 0.15s ease; }
+@media (hover: hover) and (pointer: fine) {
+  .nutri-opt:not(.on):hover { color: var(--tint); }
+}
+
+/* Pastille d'ingrédient retenu (filtres) : la croix vit dans un rond qui se
+   dessine au survol desktop de la pastille, l'affordance de retrait. */
+.ing-chip-x { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: var(--accent); transition: background-color 0.15s ease; }
+/* Même rond quand la croix est elle-même le bouton (pastilles d'ustensiles) ;
+   sur une pastille pleine d'accent, le rond est blanc translucide. */
+.chip-x-btn { background: transparent; }
+@media (hover: hover) and (pointer: fine) {
+  .ing-chip:hover .ing-chip-x, .chip-x-btn:hover { background: rgba(var(--accent-rgb), 0.2); }
+  .chip-x-btn[data-on-accent]:hover { background: rgba(255, 255, 255, 0.25); }
+}
+
+/* Éditeur de carnet : pastilles de couleur et icônes. La pastille choisie porte
+   un anneau plein de sa couleur ; au survol desktop, une pastille inactive en
+   esquisse un à mi-teinte (l'icône, elle, prend le voile neutre). */
+.nb-swatch { transition: box-shadow 0.15s ease, transform 0.15s ease; }
+.nb-swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--swatch); }
+@media (hover: hover) and (pointer: fine) {
+  .nb-swatch[aria-pressed="false"]:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px color-mix(in srgb, var(--swatch) 45%, transparent); }
+}
+
+/* Actions de purge (zone de danger du profil) : au survol desktop, toutes virent au
+   rouge (voile + libellé) ; « Tout effacer », plus grave, rougit plus franchement. */
+.purge-btn { color: var(--text2); transition: color 0.15s ease; }
+@media (hover: hover) and (pointer: fine) {
+  .purge-btn:hover { color: var(--red); }
+}
+
+/* Option d'un contrôle segmenté à pastille glissante : couleur de repos ici, la
+   couleur active reste inline (propre à chaque option). Au survol desktop, le texte
+   d'une option inactive se réchauffe légèrement (cf. `.imp-seg`). */
+.seg-opt { color: var(--text3); transition: color 0.3s ease; }
+@media (hover: hover) and (pointer: fine) {
+  .seg-opt:not(.on):hover { color: var(--text2); transition-duration: 0.15s; }
+}
+
+/* Listes déroulantes : on remplace le chevron natif (collé au bord, variable selon
+   l'OS) par un chevron maison nettement détaché du bord et réservé par un padding
+   droit. Couleur = --text3 par thème (le chevron ne peut pas hériter de currentColor
+   dans une image de fond, d'où l'override explicite en clair). */
+select.field-input {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 42px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7061' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 15px center;
+  background-size: 16px;
+}
+html.light select.field-input {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23838872' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+}
+
+/* Variante « douce » : surface pleine sans bordure visible, dans l'esprit épuré
+   de la zone d'instructions d'étape. Le fond suffit à délimiter le champ, y
+   compris au focus (pas de liseré accent). Le fond reste celui du champ. */
+.field-soft,
+.field-soft:focus {
+  border-color: transparent;
+}
+
+/* Barre de recherche : pilule flottante sans bordure (surface + ombre légère),
+   halo accent au focus, seul contour qui traduit l'état de saisie. */
+.recipe-search {
+  background: var(--float-surface);
+  border-color: transparent;
+  border-radius: 999px;
+  padding-top: 13px;
+  padding-bottom: 13px;
+  font-size: 15px;
+  box-shadow: var(--float-shadow);
+  transition: box-shadow 0.18s ease;
+}
+.recipe-search:focus {
+  border-color: transparent;
+  box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.16), var(--float-shadow);
+}
+/* Variante remplie, pour les feuilles (fond déjà en surface) : un champ blanc sans
+   bordure s'y dissoudrait, c'est le cran de surface qui le pose. Doublée en thème
+   clair : `html.light .recipe-search` (fond blanc des barres de page) est plus
+   spécifique et effaçait sinon la pilule sur la feuille blanche. */
+.recipe-search.recipe-search--filled,
+html.light .recipe-search.recipe-search--filled {
+  background: var(--surface2);
+  box-shadow: none;
+}
+/* Pas d'anneau accent au focus dans une feuille : le curseur et le clavier
+   suffisent à signaler la saisie, le halo vert alourdissait la pilule. */
+.recipe-search.recipe-search--filled:focus {
+  box-shadow: none;
+}
+/* `type="search"` : on masque la croix native (WebKit), on a notre propre
+   bouton d'effacement. */
+.recipe-search::-webkit-search-cancel-button,
+.recipe-search::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* Éléments flottants sans bordure, posés sur le fond de page : surface + ombre à
+   peine posée, qui s'affirme au survol pendant que le voile grise le fond. L'état
+   actif se lit à la teinte (fond inline). `.float-pill` (pastilles) et `.float-card`
+   (cartes actionnables) pour le JSX, partagés avec la barre d'outils (Filtres / Tri)
+   et « Charger plus ». `--float-inset` ajoute un liseré interne (bande du foyer). */
+.float-pill, .float-card, .toolbar-pill, .sort-control, .load-more {
+  background: var(--float-surface);
+  border: none;
+}
+/* Ombre flottante, y compris pour les pastilles de classe posées sur le fond de page
+   (éditeur, connexion). */
+.float-pill, .float-card, .toolbar-pill, .sort-control, .load-more,
+.classement-pill, .editor-add, .auth__theme {
+  box-shadow: var(--float-inset, 0 0 transparent), var(--float-shadow);
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.18s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(.float-pill, .float-card, .toolbar-pill, .sort-control, .load-more,
+      .classement-pill, .editor-add, .auth__theme):hover {
+    box-shadow: var(--float-inset, 0 0 transparent), var(--float-shadow-hover);
+  }
+  /* Le libellé fonce (sans effet sur une couleur posée en inline : états actifs/teintés). */
+  .float-pill:hover { color: var(--text); }
+  .sort-control .toolbar-pill:hover { box-shadow: none; }
+}
+
+/* Pilules de la barre d'outils (Filtres / Tri). */
+.toolbar-pill {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--text2);
+  /* Accueille l'onde tactile (.ripple-ink) et la borne à la pilule. */
+  position: relative;
+  overflow: hidden;
+}
+@media (hover: hover) and (pointer: fine) {
+  .toolbar-pill:not([data-active="1"]):hover { color: var(--text); }
+}
+.toolbar-pill[data-active="1"] {
+  background: rgba(var(--accent-rgb), 0.14);
+  color: var(--accent);
+}
+
+/* « Charger plus de recettes » : pilule surface, même hover que les pills
+   d'outils (la bordure se renforce). Styles portés en CSS pour que le :hover
+   prenne (les styles inline précédents l'empêchaient). */
+/* En-tête de la fiche ingrédient : boutons blancs dont le bord s'assombrit au
+   survol (comme les pills de filtres), et flèche de retour qui glisse (comme les
+   écrans d'import). */
+.fiche-hdr-btn {
+  transition: background 0.15s ease, box-shadow 0.18s ease;
+}
+.fiche-hdr-back svg {
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .fiche-hdr-back:hover svg {
+    transform: translateX(-3px);
+  }
+}
+.fiche-hdr-back:active svg {
+  transform: translateX(-5px);
+}
+
+/* Contrôle de tri : critère (défilant) + flèche de sens, une seule pilule. Le fond
+   et l'ombre sont portés par le conteneur (deux ombres accolées dessineraient une
+   couture) ; chaque moitié garde son propre voile au survol. */
+.sort-control {
+  display: inline-flex;
+  align-items: stretch;
+  flex-shrink: 0;
+  border-radius: 999px;
+}
+.sort-control .toolbar-pill {
+  background: transparent;
+  box-shadow: none;
+}
+.sort-control .sort-cycle {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.sort-control .sort-dir {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  padding-left: 11px;
+  padding-right: 12px;
+  color: var(--accent);
+}
+/* Sur téléphone, le critère seul suffit : le nombre de recettes doit tenir sur la ligne. */
+.sort-prefix { color: var(--text3); font-weight: 500; }
+@media (max-width: 480px) { .sort-prefix { display: none; } }
+/* La flèche garde son accent au survol : c'est l'état du tri, pas le survol. */
+@media (hover: hover) and (pointer: fine) {
+  .sort-control .sort-dir:hover { color: var(--accent); }
+}
+
+.field-input::placeholder {
+  color: var(--text3);
+}
+
+/* Masque les flèches natives des inputs number (on fournit nos propres boutons +/-) */
+.no-spin::-webkit-outer-spin-button,
+.no-spin::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.no-spin {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* Stepper unifié (éditeur) : une seule pilule sans bordure, boutons internes sans
+   couture ; à la saisie, un fin anneau accent inséré (comme `.field-bare`). */
+.stepper {
+  display: flex;
+  align-items: center;
+  height: 42px;
+  background: var(--surface2);
+  border: none;
+  border-radius: 999px;
+  overflow: hidden;
+  transition: box-shadow 0.2s;
+}
+
+.stepper:focus-within {
+  box-shadow: inset 0 0 0 1.5px rgba(var(--accent-rgb), 0.4);
+}
+
+.stepper-btn {
+  flex-shrink: 0;
+  width: 42px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: var(--text2);
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .stepper-btn:hover { color: var(--accent); }
+}
+
+.stepper-btn:active {
+  background: rgba(var(--accent-rgb), 0.18);
+}
+
+.stepper-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  text-align: center;
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  font-family: var(--ff-body);
+}

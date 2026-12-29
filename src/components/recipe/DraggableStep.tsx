@@ -16,7 +16,7 @@ import { useDragReorder, LIFTED_ROW_STYLE } from "../../hooks/useDragReorder.js"
 import type { Step, IngredientLine, Utensil, Recipe, UtensilDbItem } from "@/lib/types.js";
 
 // Pill « Retirer » (photo / astuce d'une étape) : pastille fantôme avec survol
-// desktop, cf. `.step-remove-pill` dans global.css.
+// desktop, cf. `.step-remove-pill` dans pills.css.
 function RemovePill({ onClick }: { onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} className="step-remove-pill">

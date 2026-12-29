@@ -122,10 +122,14 @@ function escapeAttr(s) {
     .replace(/>/g, "&gt;");
 }
 
-/** Remplace le `content` d'une balise `<meta {attr}="{key}" content="...">` si présente. */
+/**
+ * Remplace le `content` d'une balise `<meta {attr}="{key}" content="...">` si présente.
+ * Remplacement par FONCTION : dans une chaîne, les `$1`, `$2`, `$'` du nom d'une recette
+ * seraient interprétés et sortiraient de l'attribut malgré l'échappement.
+ */
 function setMeta(html, attr, key, value) {
   const re = new RegExp(`(<meta\\s+${attr}="${key}"\\s+content=")[^"]*(")`);
-  return html.replace(re, `$1${escapeAttr(value)}$2`);
+  return html.replace(re, (_, open, close) => `${open}${escapeAttr(value)}${close}`);
 }
 
 /**
@@ -142,7 +146,7 @@ function setMeta(html, attr, key, value) {
  */
 export function injectMetaTags(html, meta) {
   let out = html;
-  out = out.replace(/<title>[^<]*<\/title>/, `<title>${escapeAttr(meta.title)}</title>`);
+  out = out.replace(/<title>[^<]*<\/title>/, () => `<title>${escapeAttr(meta.title)}</title>`);
   out = setMeta(out, "name", "description", meta.description);
   out = setMeta(out, "property", "og:title", meta.title);
   out = setMeta(out, "property", "og:description", meta.description);

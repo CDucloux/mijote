@@ -1,6 +1,6 @@
 // Spinner de chargement centré, réutilisé pour l'état d'hydratation des vues
 // dépendantes des données partagées (planning, courses, stock). Anneau accent
-// tournant via la keyframe `spin` (global.css), respecte prefers-reduced-motion
+// tournant via la keyframe `spin` (loaders.css), respecte prefers-reduced-motion
 // (l'anneau reste visible, simplement figé, si l'utilisateur réduit les animations).
 
 interface LoadingSpinnerProps {

@@ -31,7 +31,7 @@ function YamlImport({ onText, warn }: YamlImportProps) {
       {/* Sans `accept` : Android ne connaît pas le type YAML et grise ces fichiers. Le contenu est validé à l'import. */}
       <input ref={ref} type="file" style={{ display: "none" }}
         onChange={e => { read(e.target.files?.[0]); e.target.value = ""; }} />
-      {/* Styles dans `.yaml-drop` (global.css) : survol desktop et glisser-déposer
+      {/* Styles dans `.yaml-drop` (accents.css) : survol desktop et glisser-déposer
           (`data-over`) y partagent la même teinte, impossible en style inline. */}
       <div className="yaml-drop ripple" data-over={over || undefined} role="button" tabIndex={0}
         onDragOver={e => { e.preventDefault(); setOver(true); }}

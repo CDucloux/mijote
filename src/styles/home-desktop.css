@@ -1,0 +1,80 @@
+/* Accueil desktop (HomeDesktop, ≥ 900 px) : colonne principale (héros du prochain
+   repas, aperçu de la semaine) et rail (à faire, foyer, saison). */
+.home-desk { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr); gap: 32px; align-items: start; max-width: 1280px; }
+.home-hero { background: var(--float-surface); box-shadow: var(--float-shadow); border-radius: 22px; overflow: hidden; }
+.home-hero-media { position: relative; display: block; width: 100%; aspect-ratio: 16 / 8; max-height: 340px; padding: 0; border: none; background: var(--surface2); cursor: pointer; overflow: hidden; }
+.home-hero-zoom { position: absolute; inset: 0; display: block; transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
+.home-hero-slot {
+  position: absolute; top: 14px; left: 14px; display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 13px 7px 11px; border-radius: 999px; font-size: 13px; font-weight: 650;
+  background: var(--float-surface); color: var(--text);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.22);
+}
+.home-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; padding: 5px; }
+.home-week-day {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px 12px;
+  border: none; border-radius: 15px; background: transparent; cursor: pointer; color: var(--text2);
+}
+.home-week-name { font-size: 12px; font-weight: 600; text-transform: capitalize; color: var(--text3); }
+.home-week-num { font-family: var(--ff-display); font-size: 20px; font-weight: 700; line-height: 1.1; color: var(--text); font-variant-numeric: tabular-nums; margin-bottom: 4px; }
+.home-week-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--surface3); }
+.home-week-dot[data-filled] { background: var(--accent); }
+.home-week-day[data-today] { background: rgba(var(--accent-rgb), 0.1); }
+.home-week-day[data-today] .home-week-name { color: var(--accent); }
+.home-week-day[data-past] { opacity: 0.45; }
+@media (hover: hover) and (pointer: fine) {
+  .home-hero-media:hover .home-hero-zoom { transform: scale(1.04); }
+}
+
+/* Lien vers la source (hero de la fiche) : au survol desktop, un trait fin se
+   dessine sous le domaine, de gauche à droite (dégradé plein dont la largeur
+   s'anime, plutôt que text-decoration qui ne se transitionne pas). */
+.source-link-label {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  padding-bottom: 1px;
+  transition: background-size 0.25s cubic-bezier(0.33, 1, 0.68, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .source-link:hover .source-link-label { background-size: 100% 1px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .source-link-label { transition: none; }
+}
+
+/* Image d'ingrédient (IngImage) : arrivée en fondu léger plutôt qu'en « pop ». */
+.ing-img-reveal {
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+.ing-img-reveal[data-loaded] { opacity: 1; }
+/* Anneau de chargement, centré par-dessus l'image encore invisible. Il n'apparaît
+   qu'après un court délai : un chargement rapide passe sans clignotement. */
+.ing-img-spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: 0;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  opacity: 0;
+  animation: spin 0.8s linear infinite, ing-spinner-in 0.2s ease 0.15s forwards;
+}
+@keyframes ing-spinner-in { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .ing-img-reveal { transition: opacity 0.15s linear; }
+}
+
+/* Pill « Réinitialiser » des filtres : se replie vers la gauche quand plus aucun
+   filtre n'est actif, le CTA voisin s'élargit dans le même mouvement. */
+.reset-pill {
+  max-width: 0; padding: 0; margin-right: 0; opacity: 0; pointer-events: none;
+  transition: max-width 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), padding 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), margin-right 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.18s ease;
+}
+.reset-pill.on { max-width: 180px; padding: 0 18px 0 15px; margin-right: 8px; opacity: 1; pointer-events: auto; transition-delay: 0s, 0s, 0s, 0.08s; }
+.reset-pill svg { transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.reset-pill:not(.on) svg { transform: rotate(-200deg); }
+@media (prefers-reduced-motion: reduce) {
+  .reset-pill, .reset-pill svg { transition: none; }
+}

@@ -1,0 +1,132 @@
+/* Flèche de retour des écrans d'import : glisse vers la GAUCHE au survol
+   (même ressort que le détail recette / les chevrons du sélecteur). */
+.import-back svg {
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* « Découvrir des recettes » de l'ingrédient du moment : au survol souris
+   (desktop), le fond ambré s'appuie et le chevron glisse vers la droite. */
+.spotlight-explore {
+  transition: background-color 0.18s ease;
+}
+.spotlight-explore .sx-chev {
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .spotlight-explore:hover .sx-chev {
+    transform: translateX(3px);
+  }
+}
+
+/* Bouton « Ajouter » de l'éditeur : pastille pointillée, teinte accent. */
+/* Colonne unique de l'éditeur de recette : la barre d'action, les onglets et les
+   quatre panneaux la partagent, pour que titres, en-têtes de section et champs
+   restent alignés sur la même verticale, y compris sur grand écran (les fonds et
+   filets, eux, restent pleine largeur). */
+.editor-col {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.editor-add {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 12px;
+  border-radius: 999px;
+  border: none;
+  background: var(--surface);
+  color: var(--text2);
+  font-weight: 600;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: box-shadow 0.18s ease, background-color 0.15s ease, color 0.15s ease;
+}
+/* Le « + » garde l'accent (c'est une action de création) ; le reste est neutre. */
+.editor-add > svg { color: var(--accent); }
+/* Survol : même langage que les pilules Filtres / Tri (voile, liseré et texte qui
+   s'affirment, aucune teinte). */
+@media (hover: hover) and (pointer: fine) {
+  .editor-add:hover { color: var(--text); }
+}
+.editor-add:active {
+  transform: scale(0.99);
+}
+
+/* « Nouvelle section » : filet de coupe titré au repos (deux traits fins et un
+   libellé neutre au centre), pas une carte. Survol desktop : traits et libellé
+   foncent, rien ne se teinte. La saisie du nom remplace le filet. */
+.section-cut {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 4px 2px;
+  color: var(--text3);
+}
+.section-cut::before,
+.section-cut::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+  transition: background-color 0.15s ease;
+}
+/* Le libellé est le bouton : une pastille (voile au survol desktop, onde au tap)
+   posée sur le filet. Au survol, seul le libellé se réchauffe d'un cran. */
+.section-cut-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transition: color 0.15s ease;
+}
+.section-cut-label:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .section-cut-label:hover { color: var(--text2); }
+}
+.section-cut-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+}
+.section-cut-cancel {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--text3);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .section-cut-cancel:hover { color: var(--text); }
+}
+
+.complete-row {
+  transition: border-color 0.15s ease, box-shadow 0.2s ease;
+}
+
+.complete-add {
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.onb-cta:active {
+  transform: scale(0.97);
+}

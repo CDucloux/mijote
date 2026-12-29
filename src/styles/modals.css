@@ -1,0 +1,211 @@
+.modal-sheet {
+  background: var(--surface);
+  border-radius: 24px 24px 0 0;
+  padding: 20px;
+  max-height: 92dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  animation: sheetUp 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) backwards;
+  will-change: transform;
+}
+
+@keyframes sheetUp {
+  from {
+    transform: translateY(100%);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* Sorties de modales (voir useModalExit) : la classe .is-closing bascule sur la
+   keyframe de sortie, jouée avant le démontage. */
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes sheetDown {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes alertPopOut {
+  to {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.modal-backdrop.is-closing {
+  animation: fadeOut 0.24s ease forwards;
+}
+.modal-sheet.is-closing {
+  animation: sheetDown 0.26s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+.alert-backdrop.is-closing {
+  animation: fadeOut 0.17s ease forwards;
+}
+.alert-dialog.is-closing {
+  animation: alertPopOut 0.17s ease-in forwards;
+}
+
+/* En-tête collant d'une feuille (StickySheetHeader) : déborde des 20px de
+   padding latéral pour couvrir toute la largeur au défilement. Il porte lui-même
+   l'espace du haut et la poignée, la feuille étant sans padding haut (cf.
+   composant ; espacement desktop dans la media query). Une fois collé, un filet
+   et un très léger dégradé dessous détachent le contenu qui passe. */
+.sheet-sticky-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 0 -20px 6px;
+  padding: 10px 20px 12px;
+  background: var(--surface);
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s ease;
+}
+.sheet-sticky-head::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 10px;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.18), transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+html.light .sheet-sticky-head::after {
+  background: linear-gradient(to bottom, rgba(40, 45, 30, 0.06), transparent);
+}
+.sheet-sticky-head .modal-handle {
+  margin-bottom: 14px;
+}
+.sheet-sticky-head.is-stuck {
+  border-bottom-color: var(--border);
+}
+.sheet-sticky-head.is-stuck::after {
+  opacity: 1;
+}
+
+.modal-handle {
+  width: 40px;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin: 0 auto 20px;
+}
+
+/* Dialogue d'alerte centré (confirmations destructives), jamais un tiroir
+   swipeable : on veut une décision, pas un balayage. Centré sur tous les écrans. */
+.alert-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeIn 0.24s backwards;
+}
+
+.alert-dialog {
+  background: var(--surface);
+  border-radius: 22px;
+  padding: 24px 22px 20px;
+  width: 100%;
+  max-width: 380px;
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--border);
+  /* Entrée en FONDU PUR (aucun transform) : le scale rasterisait le texte (aspect
+     distordu) et tout translate le faisait « sauter » au recalage. Un fondu ne touche
+     pas à la position, donc le texte est net et immobile dès l'ouverture. */
+  animation: alertPop 0.2s ease-out backwards;
+}
+
+@keyframes alertPop {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Menus contextuels (appui long recette / carnet) : lignes de liste. */
+.menu-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 13px 6px;
+  background: none;
+  border: none;
+  text-align: left;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  /* Fondu du retour d'appui (release) : la teinte de maintien se résorbe en douceur. */
+  transition: background-color 0.32s cubic-bezier(0.33, 1, 0.68, 1);
+  /* Accueille l'onde tactile (.ripple-ink) posée en JS au point de contact,
+     bornée à la rangée. Léger arrondi pour que l'onde ne déborde pas des coins. */
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+}
+/* État MAINTENU (`:active`), tactile ET desktop : l'onde donne l'impulsion, cette
+   teinte donne la PERSISTANCE tant que le doigt/la souris reste pressé (comme les
+   apps natives). Le hover, lui, reste réservé aux pointeurs. */
+.menu-row:active {
+  /* MÊME teinte que l'onde (.ripple-ink : rgba(120,110,100,...)) pour que maintien
+     et onde se confondent, et arrivée EN DOUCEUR (l'apparition à 0.06s paraissait
+     sèche et d'un gris différent de l'onde). */
+  background-color: rgba(120, 110, 100, 0.16);
+  transition-duration: 0.22s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Rangée rouge (suppression) : la teinte de maintien/hover est ROUGE, jamais grise
+   (le gris générique n'a aucun sens sur une action destructrice). Plus spécifique
+   que `.menu-row:active`, donc l'emporte. */
+.menu-row-danger:active {
+  /* Teinte accordée à l'onde rouge de la rangée (.menu-row-danger > .ripple-ink),
+     même arrivée douce que ci-dessus. */
+  background-color: rgba(var(--red-rgb), 0.14);
+  transition-duration: 0.22s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.menu-row-danger {
+  color: var(--red);
+}
+
+/* Menu carnet : liste d'actions homogène (mêmes rangées que « Modifier »),
+   sans filet entre les rangées, seul « Supprimer » est détaché par un filet. */
+.carnet-menu-list {
+  display: flex;
+  flex-direction: column;
+}
+/* Même espacement que le menu recette : rangées à l'espacement standard, seul
+   « Supprimer » détaché par un filet + un peu d'air au-dessus. */
+.carnet-menu-list .menu-row-danger {
+  border-top: 1px solid var(--border);
+  margin-top: 6px;
+}
+
+/* « Enregistrer comme carnet » : action secondaire « ghost » teintée accent, sous
+   la CTA pleine. Fond accent PLAT très doux (pas de dégradé vert-ambre, tell
+   d'IA), le liseré s'affirme au survol. */
+.save-carnet-btn {
+  background: rgba(var(--accent-rgb), 0.08);
+  border: 1px solid rgba(var(--accent-rgb), 0.24);
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+.save-carnet-btn .save-carnet-icon {
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .save-carnet-btn:hover .save-carnet-icon {
+    transform: rotate(-6deg) scale(1.06);
+  }
+}

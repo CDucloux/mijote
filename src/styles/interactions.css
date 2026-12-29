@@ -27,7 +27,7 @@
   --hover-veil-tinted: 12%;
   --hover-veil-deepen: 14%;
   --hover-ring: var(--text3);
-  /* Ombres de carte : teinte chaude `--shadow-rgb` (tokens de global.css), commune
+  /* Ombres de carte : teinte chaude `--shadow-rgb` (tokens de tokens.css), commune
      aux cartes, bocaux et contrôles flottants. */
   --card-shadow-hover: 0 10px 26px -12px rgba(var(--shadow-rgb), .32);
 }

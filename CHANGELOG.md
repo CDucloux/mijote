@@ -1,5 +1,17 @@
 # Changelog – Cardamome
 
+## v4.95.14 – Cardamome · Chaque réglage à sa place
+
+### Synchronisation
+- **Réglages protégés** : pseudo, régime, allergènes et journal de cuisine ne sont plus écrasés par un appareil resté sur une vieille copie. Seul ce que tu modifies est envoyé.
+- **En direct** : un réglage changé sur un appareil arrive sur les autres sans recharger.
+
+### Sécurité
+- **Liens de partage** : le nom d'une recette reste toujours du simple texte dans l'aperçu.
+
+### Sous le capot
+- **Styles** : la grande feuille commune est découpée en 35 fichiers par thème, sans changement à l'écran. Composants inutilisés retirés.
+
 ## v4.95.13 – Cardamome · Confitures et boules de glace
 
 ### Ingrédients

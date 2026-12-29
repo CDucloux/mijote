@@ -1,0 +1,183 @@
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── Tirer pour actualiser ─────────────────────────────────────────────────
+   Disque net (aplat + filet, aucune ombre floue) dont l'arc se DESSINE au fil du
+   doigt, pointe de flèche au bout. Seuil atteint : le disque passe à l'accent
+   (« relâchez ») avec un petit rebond ; pendant l'actualisation, le même arc
+   tourne, sans changer d'objet. Géométrie : lib/ui/pullIndicator. */
+.ptr {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 5;
+  pointer-events: none;
+}
+.ptr-disc {
+  --ptr-scale: 1;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--accent);
+  transform: scale(var(--ptr-scale));
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+.ptr-disc[data-state="armed"],
+.ptr-disc[data-state="refreshing"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.ptr-disc[data-state="armed"] { animation: ptrArm 0.26s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.ptr-svg { width: 22px; height: 22px; overflow: visible; }
+.ptr-arc { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.ptr-spin { animation: spin 0.85s linear infinite; }
+@keyframes ptrArm {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ptr-disc[data-state="armed"] { animation: none; }
+  .ptr-spin { animation-duration: 1.6s; }
+}
+
+@keyframes potPulse {
+
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+/* Attente de l'import intelligent (LoadingOverlay) : les phases se cochent une à
+   une, la phase en cours pulse, une barre fine porte la progression. */
+.import-wait-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(20, 15, 12, 0.72);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  animation: fadeIn 0.2s backwards;
+}
+.import-wait {
+  width: 100%;
+  max-width: 340px;
+  padding: 28px 26px 24px;
+  border-radius: 26px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+}
+.import-wait__head { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
+.import-wait .import-wait__pod { width: 40px; flex-shrink: 0; }
+.import-wait__title {
+  font-family: var(--ff-display);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+.import-wait__steps {
+  list-style: none;
+  margin: 0 0 22px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.import-wait__steps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--text3);
+  transition: color 0.3s ease;
+}
+.import-wait__steps li.done { color: var(--text2); }
+.import-wait__steps li.current { color: var(--text); font-weight: 600; }
+.import-wait__dot {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface2);
+  transition: background-color 0.3s ease;
+}
+.import-wait__dot svg {
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.done > .import-wait__dot { background: var(--accent); }
+.done > .import-wait__dot svg { opacity: 1; transform: none; }
+.current > .import-wait__dot::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: importStepPulse 1.1s ease-in-out infinite;
+}
+.import-wait__bar {
+  height: 4px;
+  margin-bottom: 8px;
+  border-radius: 4px;
+  background: var(--surface2);
+  overflow: hidden;
+}
+.import-wait__bar i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--accent);
+  transition: width 0.22s linear;
+}
+.import-wait__foot {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text3);
+}
+.import-wait__pct { font-variant-numeric: tabular-nums; }
+@keyframes importStepPulse {
+  0%, 100% { transform: scale(0.6); opacity: 0.5; }
+  50% { transform: scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .current > .import-wait__dot::after { animation: none; }
+}
+
+@keyframes expandDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
