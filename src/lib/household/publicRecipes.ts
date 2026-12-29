@@ -8,7 +8,7 @@
  * @module household/publicRecipes
  */
 import { normalizeStr } from "@/lib/food/parseIngredient.js";
-import { ANIMAL_CATEGORIES } from "@/lib/food/dietary.js";
+import { ANIMAL_CATEGORIES, dietCategory } from "@/lib/food/dietary.js";
 import { isComponentLine } from "@/lib/recipes/nutriscore.js";
 import type { Recipe, IngredientLine, IngredientDbItem } from "@/lib/types.js";
 
@@ -26,7 +26,7 @@ export interface PubUser {
 }
 
 /** Ingrédient de la base (forme minimale). */
-export type PubDbItem = Pick<IngredientDbItem, "id" | "category">;
+export type PubDbItem = Pick<IngredientDbItem, "id" | "category"> & Partial<Pick<IngredientDbItem, "name">>;
 
 /** Document public complet (recette dénormalisée + refs). */
 export interface PublicDoc {
@@ -123,8 +123,8 @@ function collectCategories(recipe: PubRecipe | null | undefined, ingredientDB: P
   const addFrom = (lines: IngredientLine[] | undefined): void => {
     for (const line of lines || []) {
       if (isComponentLine(line)) continue;
-      const db = line.dbId ? byId.get(line.dbId) : undefined;
-      if (db?.category) cats.add(db.category);
+      const category = dietCategory((line.dbId && byId.get(line.dbId)) || {});
+      if (category) cats.add(category);
     }
   };
   addFrom(recipe?.ingredients);
@@ -138,7 +138,7 @@ function collectCategories(recipe: PubRecipe | null | undefined, ingredientDB: P
  * Régimes avec lesquels la recette est COMPATIBLE (heuristique sur les catégories).
  * Toujours omnivore/flexitarien ; pescatarien si pas de viande ; végétarien si ni
  * viande ni poisson ; végan si aucune catégorie animale (laitiers et œufs compris).
- * Approximation volontaire (ignore miel/gélatine), sert au filtre « selon mes préférences ».
+ * Approximation volontaire (ignore le miel), sert au filtre « selon mes préférences ».
  *
  * @param recipe - La recette à classer.
  * @param ingredientDB - Base d'ingrédients (résolution des catégories).

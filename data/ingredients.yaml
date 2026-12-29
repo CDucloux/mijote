@@ -1,9 +1,9 @@
-# Base d'ingrédients Cardamome (399) – généré, réimportable. Valeurs pour 100 g.
+# Base d'ingrédients Cardamome (403) – généré, réimportable. Valeurs pour 100 g.
 # Valeurs nutritionnelles de référence : table Ciqual (data/ciqual/).
 
 schema_version: 1
 exported_at: 2026-12-28T11:34:11.863Z
-count: 399
+count: 403
 ingredients:
 
 - id: db_i1781044604989
@@ -9730,3 +9730,101 @@ ingredients:
     omega3: 0.02
     fiber: 0.75
     salt: 0.068
+
+- id: db_i1798556400001
+  name: Sirop de glucose
+  aliases:
+    - glucose
+    - glucose liquide
+    - glucose cristal
+  category: sugar
+  tips:
+    - type: usage
+      text: "Il empêche le sucre de cristalliser : nougats, caramels, ganaches et glaces restent lisses et souples."
+    - type: prep
+      text: Mouillez la cuillère et vos doigts avant de le prélever, il ne collera pas.
+    - type: conservation
+      text: À température ambiante, pot bien fermé, il se garde des mois.
+  nutrition:
+    calories: 320
+    protein: 0
+    carbs: 80
+    sugar: 36
+    fat: 0
+    saturatedFat: 0
+    fiber: 0
+
+- id: db_i1798556400002
+  name: Coulis de framboise
+  category: sauce
+  tips:
+    - type: prep
+      text: "Mixez des framboises avec un peu de sucre glace et de citron, puis passez au tamis : c'est prêt."
+    - type: usage
+      text: Servez-le bien froid, avec un nougat glacé, une panna cotta ou un fondant au chocolat.
+    - type: antigaspi
+      text: Congelez le reste dans un bac à glaçons et sortez juste ce qu'il faut.
+  ciqual:
+    code: 13998
+    name: "Coulis de fruits rouges (framboises, fraises, groseilles, cassis)"
+  nutrition:
+    calories: 124
+    protein: 0.63
+    carbs: 27.7
+    sugar: 27.6
+    fat: 0.5
+    saturatedFat: 0.23
+    fiber: 1.8
+
+- id: db_i1798556400003
+  name: Pectine NH
+  aliases:
+    - pectine
+    - pectine NH nappage
+  category: baking
+  tips:
+    - type: prep
+      text: "Mélangez-la à une partie du sucre avant de la verser en pluie : seule, elle fait des grumeaux."
+    - type: usage
+      text: Portez à ébullition une à deux minutes pour l'activer. La NH peut être refondue, idéale pour un nappage ou un insert.
+    - type: conservation
+      text: Au sec, dans un sachet bien fermé.
+  ciqual:
+    code: 31047
+    name: Gélifiant pour confitures
+  nutrition:
+    calories: 278
+    protein: 0
+    carbs: 62
+    sugar: 62
+    fat: 0
+    fiber: 15
+
+- id: db_i1798556400004
+  name: Gélatine
+  aliases:
+    - gélatine alimentaire
+    - feuille de gélatine
+    - gélatine en feuille
+    - gélatine en poudre
+  category: baking
+  gramsPerPiece: 2
+  tips:
+    - type: prep
+      text: Faites ramollir les feuilles dix minutes dans de l'eau très froide, puis essorez-les bien.
+    - type: usage
+      text: Ajoutez-la hors du feu dans une préparation chaude, sans jamais la faire bouillir.
+    - type: usage
+      text: Kiwi, ananas et papaye crus l'empêchent de prendre, cuisez-les d'abord.
+  ciqual:
+    code: 11007
+    name: "Gélatine, sèche"
+  nutrition:
+    calories: 348
+    protein: 86.9
+    carbs: 0
+    sugar: 0
+    fat: 0.1
+    saturatedFat: 0.036
+    fiber: 0
+    salt: 0.75

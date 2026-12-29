@@ -14,6 +14,7 @@ const ingredientDB = [
   { id: "i_cod", name: "Cabillaud", category: "fish_seafood" },
   { id: "i_flour", name: "Farine", category: "grain" },
   { id: "i_egg", name: "Oeuf", category: "egg" },
+  { id: "i_gelatin", name: "Gélatine", category: "baking" },
 ];
 
 const sauce = {
@@ -66,6 +67,10 @@ describe("deriveDietTags", () => {
   it("keeps only omnivore/flexitarien for a meat dish", () => {
     const meat = { ingredients: [{ dbId: "i_beef" }] };
     expect(deriveDietTags(meat, ingredientDB, recipesById)).toEqual(["omnivore", "flexitarien"]);
+  });
+  it("ne garde ni végétarien ni vegan pour un dessert à la gélatine", () => {
+    const dessert = { ingredients: [{ dbId: "i_milk" }, { dbId: "i_gelatin" }] };
+    expect(deriveDietTags(dessert, ingredientDB, recipesById)).toEqual(["omnivore", "flexitarien"]);
   });
   it("allows pescatarien (not vegetarien) for a fish dish", () => {
     const fish = { ingredients: [{ dbId: "i_cod" }] };

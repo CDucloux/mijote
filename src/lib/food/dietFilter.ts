@@ -11,7 +11,7 @@
  *
  * @module food/dietFilter
  */
-import { isRecipeVegan } from "@/lib/food/dietary.js";
+import { dietCategory, isRecipeVegan } from "@/lib/food/dietary.js";
 import { normalizeName, type IngredientResolver } from "@/lib/food/nameMatcher.js";
 import type { Recipe } from "@/lib/types.js";
 
@@ -110,7 +110,7 @@ export function collectIngredientSignals(
       }
       if (ing.name) names.push(normalizeName(ing.name));
       const item = resolver ? resolver(ing.name) : null;
-      if (item) { resolved++; if (item.category) categories.add(item.category); }
+      if (item) { resolved++; const category = dietCategory(item); if (category) categories.add(category); }
     }
   };
   walk(recipe);
