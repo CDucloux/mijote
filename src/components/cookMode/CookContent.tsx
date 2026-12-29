@@ -6,10 +6,12 @@ import { UtImage } from "../recipe/StepPills.jsx";
 import { ConvertBadge } from "../ingredient/QuantityConvertSheet.jsx";
 import { ToggleSwitch } from "./ToggleSwitch.jsx";
 import { CookStepView } from "./CookStepView.jsx";
+import { CookSectionCover } from "./CookSectionCover.jsx";
 import { capitalize, fmtQtyUnit } from "@/lib/format.js";
 import { posteLabelParts } from "@/lib/recipes/decoupe.js";
 import type { IngredientLine, Recipe, Step, UsagePrecaution, Utensil, UtensilDbItem } from "@/lib/types.js";
-import type { IngredientGroup, PendingComponent } from "@/lib/cookSession/misEnPlace.js";
+import { ingredientView, type IngredientGroup, type PendingComponent } from "@/lib/cookSession/misEnPlace.js";
+import type { CookSection } from "@/lib/cookSession/cookPages.js";
 import type { PosteDecoupe } from "@/lib/recipes/decoupe.js";
 import type { TechniqueIndex } from "@/lib/recipes/techniques.js";
 import type { StepDuration } from "@/lib/planning/stepTimers.js";
@@ -20,7 +22,9 @@ import type { PrecautionSheetTarget } from "../recipeDetail/recipeView.js";
 interface CookContentProps {
   isOverview: boolean;
   isBases: boolean;
-  /** Étape réelle affichée ; `null` sur les pages « mise en place » et « bases ». */
+  /** Partie annoncée, `null` hors de sa page. */
+  section: CookSection | null;
+  /** Étape réelle affichée ; `null` sur les autres pages. */
   step: Step | null;
   /** Index de l'étape réelle (-1 hors étape). */
   realIdx: number;
@@ -74,7 +78,7 @@ interface CookContentProps {
  */
 export function CookContent(props: CookContentProps) {
   const {
-    isOverview, isBases, step, realIdx, stepIdx,
+    isOverview, isBases, section, step, realIdx, stepIdx,
     overviewIngs, overviewUts, overviewIngGroups, postesDecoupe,
     groupByCategory, setGroupByCategory,
     checkedIngIds, checkedUtIds, checkedCutKeys,
@@ -89,10 +93,7 @@ export function CookContent(props: CookContentProps) {
   // Rendu d'une ligne ingrédient COCHABLE (mise en place) : même contenu qu'une
   // ligne d'étape (cf. `CookStepView`), dans une rangée cliquable qui bascule son état « rassemblé ».
   const renderOverviewIngRow = (ing: IngredientLine) => {
-    const isComp = !!ing.recipeId && !ing.dbId;
-    const comp = isComp && recipesById ? recipesById.get(ing.recipeId) : null;
-    const displayName = isComp ? (comp?.name || ing.name || "Préparation introuvable") : ing.name;
-    const imgSrc = isComp ? (comp?.image || "") : getIngImage(ing.dbId, ing.name);
+    const { isBase: isComp, name: displayName, image: imgSrc } = ingredientView(ing, recipesById, getIngImage);
     const gathered = checkedIngIds.has(ing.id);
     const amount = Number(ing.amount) * (mult || 1);
     // Rangée = <div role="button"> (et non <button>) car elle contient le badge de
@@ -325,6 +326,8 @@ export function CookContent(props: CookContentProps) {
       </>
     );
   }
+
+  if (section) return <CookSectionCover section={section} mult={mult} displayQty={displayQty} getIngImage={getIngImage} recipesById={recipesById} />;
 
   /* ── Étape normale ── */
   if (!step) return null;

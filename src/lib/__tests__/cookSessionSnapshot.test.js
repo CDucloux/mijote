@@ -43,12 +43,11 @@ describe("buildCookSnapshot", () => {
   const base = {
     recipeTitle: "Tarte aux pommes",
     imageUrl: "https://img/tarte.jpg",
-    pageKind: "step", stepIdx: 2, totalSteps: 5, realIdx: 1,
+    position: "Étape 2 / 4", stepIdx: 2, totalSteps: 5,
     stepText: "Étaler la pâte.", timers: [],
   };
 
-  it("numérote l'étape sur le total d'étapes réelles (hors pages meta)", () => {
-    // 5 pages, l'étape réelle 1 est en page 2 => 1 page meta avant => 4 étapes.
+  it("reprend la position de la page", () => {
     const snap = buildCookSnapshot(base);
     expect(snap.stepLabel).toBe("Étape 2 / 4");
     expect(snap.canPrev).toBe(true);
@@ -68,16 +67,14 @@ describe("buildCookSnapshot", () => {
   });
 
   it("désactive Précédent en première page et Suivant en dernière", () => {
-    expect(buildCookSnapshot({ ...base, stepIdx: 0, realIdx: 0 }).canPrev).toBe(false);
-    expect(buildCookSnapshot({ ...base, stepIdx: 4, realIdx: 3 }).canNext).toBe(false);
+    expect(buildCookSnapshot({ ...base, stepIdx: 0 }).canPrev).toBe(false);
+    expect(buildCookSnapshot({ ...base, stepIdx: 4 }).canNext).toBe(false);
   });
 
-  it("libelle les pages meta et vide leur texte d'étape", () => {
-    const over = buildCookSnapshot({ ...base, pageKind: "overview", realIdx: -1, stepText: "" });
+  it("laisse vide le texte d'une page sans consigne", () => {
+    const over = buildCookSnapshot({ ...base, position: "Mise en place", stepText: "" });
     expect(over.stepLabel).toBe("Mise en place");
     expect(over.stepText).toBe("");
-    const bases = buildCookSnapshot({ ...base, pageKind: "bases", realIdx: -1, stepText: "" });
-    expect(bases.stepLabel).toBe("Bases à réaliser");
   });
 
   it("tronque un texte d'étape trop long en coupant sur un mot", () => {

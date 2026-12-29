@@ -8,6 +8,7 @@ import { PrecautionInfoBadge } from "../recipe/QualityHints.jsx";
 import { StepTimerButtons } from "./StepTimerButtons.jsx";
 import { capitalize } from "@/lib/format.js";
 import { formatParamSummary } from "@/lib/utensils/appliances.js";
+import { ingredientView } from "@/lib/cookSession/misEnPlace.js";
 import type { IngredientLine, Recipe, Step, UsagePrecaution, Utensil } from "@/lib/types.js";
 import type { TechniqueIndex } from "@/lib/recipes/techniques.js";
 import type { StepDuration } from "@/lib/planning/stepTimers.js";
@@ -43,10 +44,7 @@ const PANEL_LABEL = { fontSize: 11, fontWeight: 600, color: "var(--text3)", text
  */
 export function CookStepView({ step, number, techIndex, ingredients, utensils, mult, displayQty, getIngImage, getUtImage, applianceOf, getUtPrecaution, onPrecaution, recipesById, timers }: CookStepViewProps) {
   const renderIngLine = (ing: IngredientLine) => {
-    const isComp = !!ing.recipeId && !ing.dbId;
-    const comp = isComp && recipesById ? recipesById.get(ing.recipeId) : null;
-    const displayName = isComp ? (comp?.name || ing.name || "Préparation introuvable") : ing.name;
-    const imgSrc = isComp ? (comp?.image || "") : getIngImage(ing.dbId, ing.name);
+    const { isBase: isComp, name: displayName, image: imgSrc } = ingredientView(ing, recipesById, getIngImage);
     return (
       <div key={ing.id} style={{ display: "flex", alignItems: "center", gap: 10 }}>
         {isComp

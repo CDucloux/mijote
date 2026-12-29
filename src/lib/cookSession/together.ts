@@ -49,16 +49,19 @@ export interface CookTogetherSession {
 }
 
 /** Page du pas à pas, réduite à ce qui l'identifie. */
-export type CookPageRef = { kind: "overview" } | { kind: "bases" } | { kind: "step"; realIdx: number };
+export type CookPageRef = { kind: "overview" } | { kind: "bases" } | { kind: "step"; realIdx: number }
+  | { kind: "section"; section: { start: number; name: string } };
 
 /**
  * Clé stable d'une page, identique sur les deux appareils (les pages se déduisent
- * de la même recette) : `overview`, `bases` ou `step:<index réel>`.
+ * de la même recette) : `overview`, `bases`, `step:<index réel>`
+ * ou `section:<index réel de sa première étape>`.
  *
  * @param page - Page du pas à pas.
  * @returns La clé à publier comme position.
  */
 export function pageKeyOf(page: CookPageRef): string {
+  if (page.kind === "section") return `section:${page.section.start}`;
   return page.kind === "step" ? `step:${page.realIdx}` : page.kind;
 }
 
@@ -208,9 +211,10 @@ export function partnerPositions(pageKeys: readonly string[], others: ReadonlyMa
  * Libellé court d'une page du pas à pas (sommaire, position de l'autre membre).
  *
  * @param page - Page du pas à pas.
- * @returns « Mise en place », « Bases » ou « Étape N » (numérotée à partir de 1).
+ * @returns « Mise en place », « Bases », le nom de la partie ou « Étape N » (à partir de 1).
  */
 export function cookPageLabel(page: CookPageRef): string {
+  if (page.kind === "section") return page.section.name;
   return page.kind === "overview" ? "Mise en place" : page.kind === "bases" ? "Bases" : `Étape ${page.realIdx + 1}`;
 }
 

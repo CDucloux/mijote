@@ -42,6 +42,10 @@
   --accent-rgb: 117, 166, 63;
   --accent2: #a7c97c;        /* vert gousse clair : accents décoratifs, texte d'accent sur fond sombre */
   --accent-strong: #5c8235;  /* vert profond : CTA pressé */
+  /* Page d'annonce d'une partie de recette, la même dans les deux thèmes. */
+  --section-bg: #34501b;
+  --section-ink: #f6f8ef;
+  --section-ink2: #d2e2ba;
   --spice: #e0a23e;          /* ambre graine : emphase chaude, gourmandise (dosé) */
   --spice-rgb: 224, 162, 62;
   /* Créneaux repas : arc de la journée en tons chauds (miel -> ambre -> terracotta) */

@@ -1,5 +1,13 @@
 # Changelog – Cardamome
 
+## v4.95.16 – Cardamome · On change de partie
+
+### Mode cuisine
+- **Une page annonce chaque partie** : la gelée, puis la mousse, puis la pâte. Elle rappelle ce qui est terminé, le temps à prévoir et les ingrédients à sortir, aux quantités de tes portions.
+- **On reprend** : quand la recette revient à une partie déjà commencée, la page le dit.
+- **Barre de progression découpée** : un morceau par partie, les numéros d'étapes ne changent pas.
+- **Mains libres** : la partie et ses ingrédients sont lus à voix haute.
+
 ## v4.95.15 – Cardamome · De quoi faire un pot-au-feu
 
 ### Ingrédients
