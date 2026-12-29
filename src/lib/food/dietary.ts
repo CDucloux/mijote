@@ -27,6 +27,20 @@ export const ANIMAL_CATEGORIES: ReadonlySet<string> = new Set(["meat", "fish_sea
 /** Produits d'origine animale rangés dans une catégorie qui ne le dit pas (sauces, sucres, féculents…). */
 const HIDDEN_ANIMAL: ReadonlySet<string> = new Set(["miel", "mayonnaise", "pesto", "chocolat au lait", "chocolat blanc", "spaetzle", "biscuit a la cuillere", "pate a tartiner pistache"]);
 
+/** Produits tirés d'animaux abattus sans être rangés avec les viandes : ni vegan, ni végétariens, ni pescatariens. */
+const MEAT_DERIVED: ReadonlySet<string> = new Set(["gelatine"]);
+
+/**
+ * Catégorie d'une fiche du point de vue des régimes. Elle ne diffère de la catégorie
+ * de rangement que pour les produits issus de la viande (la gélatine est au rayon pâtisserie).
+ *
+ * @param item - Fiche de la base.
+ * @returns La catégorie à tester, `undefined` si la fiche n'en a pas.
+ */
+export function dietCategory(item: Partial<Pick<IngredientDbItem, "name" | "category">>): string | undefined {
+  return item.name && MEAT_DERIVED.has(normalizeStr(item.name)) ? "meat" : item.category;
+}
+
 interface ScanAcc { resolved: number; animal: boolean; unknown: boolean }
 
 function scan(recipe: VeganRecipe | null | undefined, resolver: VeganResolver, byId: Map<string, VeganRecipe>, seen: Set<string>, acc: ScanAcc): void {
@@ -40,7 +54,8 @@ function scan(recipe: VeganRecipe | null | undefined, resolver: VeganResolver, b
     const item = resolver ? resolver(ing.name) : null;
     if (!item) { acc.unknown = true; continue; }
     acc.resolved++;
-    if (item.category && ANIMAL_CATEGORIES.has(item.category)) acc.animal = true;
+    const category = dietCategory(item);
+    if (category && ANIMAL_CATEGORIES.has(category)) acc.animal = true;
     if (item.name && HIDDEN_ANIMAL.has(normalizeStr(item.name))) acc.animal = true;
   }
 }

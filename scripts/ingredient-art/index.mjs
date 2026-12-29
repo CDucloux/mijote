@@ -27,5 +27,7 @@ import { refinedBoard } from "./refined-board.mjs";
 import { refinedBakery } from "./refined-bakery.mjs";
 import { refinedShelf } from "./refined-shelf.mjs";
 import { refinedSweets } from "./refined-sweets.mjs";
+import { refinedPastry } from "./refined-pastry.mjs";
+import { refinedStockpot } from "./refined-stockpot.mjs";
 
-export const ART = { ...vegetables, ...plants, ...dairy, ...grainArt, ...pantry, ...extras, ...refinedSeafood, ...refinedLand, ...refinedGarden, ...refinedLarder, ...refinedGreens, ...refinedButcher, ...refinedCheese, ...refinedDough, ...refinedPasta, ...refinedFish, ...refinedMeat, ...refinedField, ...refinedOrchard, ...refinedBerries, ...refinedRoots, ...refinedHarvest, ...refinedNuts, ...refinedDairy, ...refinedBoard, ...refinedBakery, ...refinedShelf, ...refinedSweets };
+export const ART = { ...vegetables, ...plants, ...dairy, ...grainArt, ...pantry, ...extras, ...refinedSeafood, ...refinedLand, ...refinedGarden, ...refinedLarder, ...refinedGreens, ...refinedButcher, ...refinedCheese, ...refinedDough, ...refinedPasta, ...refinedFish, ...refinedMeat, ...refinedField, ...refinedOrchard, ...refinedBerries, ...refinedRoots, ...refinedHarvest, ...refinedNuts, ...refinedDairy, ...refinedBoard, ...refinedBakery, ...refinedShelf, ...refinedSweets, ...refinedPastry, ...refinedStockpot };
