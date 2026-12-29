@@ -45,11 +45,13 @@ const pectin = () => {
   const apple = place(66, 62, -8, 1, solid("M0-38C18-52 50-42 50-6C50 28 24 50 0 44C-24 50-50 28-50-6C-50-42-18-52 0-38Z", a) + solid("M0-31C16-43 42-35 42-6C42 22 20 41 0 36C-20 41-42 22-42-6C-42-35-16-43 0-31Z", f, fill("M16-44C28-10 18 24-10 46H50V-44Z", f.shade, ' opacity=".7"'), 1)
     + line("M0-28C-18-18-20 14 0 26C20 14 18-18 0-28Z", "#d8c386", 2.4) + [[-7, 0, 14], [7, 0, -14]].map(([x, y, r]) => place(x, y, r, 1, solid("M0-11C7-3 6 8 0 10C-6 8-7-3 0-11Z", tones("#6b3a20", "#1e0a08", "#e0a070"), fill("M-1-6C-4 0-3 4-1 6Z", "#c08a5c"), 1.2))).join("") + line("M0-36C-1-46 3-54 9-58", "#4a2a16", 7) + line("M0-36C-1-46 3-54 9-58", "#8a6238", 3.6));
   const rind = place(146, 62, 14, 1, citrusSlice(0, 0, 36, "#f0932a", "#ffc258"));
-  const powder = "M20 138C32 130 40 118 54 112C64 100 82 94 96 98C112 100 122 114 134 122C142 128 146 134 148 140C140 156 32 158 20 138Z";
-  const specks = (count, color, size) => chips(random, count, [24, 98, 146, 152], size, color);
-  const bowl = "M14 138C18 132 140 130 150 136C152 164 128 188 82 188C38 188 14 166 14 138Z", grip = "M138 142C156 140 172 134 186 126C196 122 200 134 192 140C176 150 158 160 142 164Z";
-  return apple + rind + solid(grip, wood, grainLines("M150 152L188 132") + fill("M140 168L200 134V172Z", wood.shade)) + oval(82, 138, 68, 13, wood.line) + solid(powder, p, fill("M92 92C98 112 108 124 122 134C126 142 120 150 108 158H156V92Z", p.shade) + fill("M112 104C118 120 132 128 140 142L128 158H156V104Z", p.dark, ' opacity=".55"') + fill("M62 108C50 116 42 128 32 136C46 132 56 126 66 122C72 114 78 108 80 102Z", p.light) + specks(46, p.dark, 1.1) + specks(40, "#fffdf4", 1.3))
-    + solid(bowl, wood, fill("M96 134C112 156 98 178 64 194H156V130Z", wood.shade) + fill("M128 132C132 158 118 176 92 194H156V130Z", wood.dark, ' opacity=".7"') + grainLines("M22 158C52 172 104 172 140 154M34 172C60 182 98 182 122 172M18 148C24 151 30 153 36 155") + line("M24 148C28 162 36 170 46 176", wood.light, 4)) + line("M15 138C34 149 130 149 149 137", wood.light, 4);
+  const mound = "M30 139C40 134 46 122 56 114C64 102 76 97 88 99C102 100 110 112 118 122C124 130 130 134 134 139C128 147 106 151 82 151S36 147 30 139Z";
+  const specks = (count, color, size) => chips(random, count, [28, 100, 136, 150], size, color);
+  const body = "M14 134A68 20 0 0 0 150 134C152 166 126 192 82 192S12 166 14 134Z", grip = "M140 140C158 138 172 132 186 124C196 120 200 132 192 138C176 148 160 158 142 162Z";
+  return apple + rind + solid(grip, wood, grainLines("M152 150L188 130") + fill("M140 166L200 132V170Z", wood.shade)) + solid(body, wood, fill("M98 140C114 160 98 182 64 198H156V130Z", wood.shade) + fill("M130 138C134 162 118 180 92 198H156V130Z", wood.dark, ' opacity=".7"') + grainLines("M24 164C54 176 106 176 138 160M36 177C62 185 98 185 122 176") + line("M22 156C28 170 36 178 48 183", wood.light, 4))
+    + oval(82, 134, 68, 20, wood.light, ` stroke="${wood.line}" stroke-width="4"`) + oval(82, 135, 60, 15.6, wood.line) + oval(82, 137, 58, 13.4, wood.dark)
+    + solid(mound, p, fill("M92 92C98 112 106 126 118 138C122 144 114 150 104 156H156V92Z", p.shade) + fill("M110 104C114 120 124 130 130 142L122 156H156V104Z", p.dark, ' opacity=".55"') + fill("M64 108C54 118 48 128 38 138C50 134 60 128 68 123C74 115 80 109 82 103Z", p.light) + specks(44, p.dark, 1.1) + specks(40, "#fffdf4", 1.3), 1.6)
+    + line("M20 143C36 156 128 156 144 143", wood.shine, 2.6);
 };
 
 /** Feuille de gélatine : lame fine comme du verre, gaufrée de longs losanges par la grille où elle a séché. */
