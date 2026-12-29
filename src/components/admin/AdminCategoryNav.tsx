@@ -23,7 +23,7 @@ export interface AdminCategoryNavProps {
 /**
  * Navigation par catégorie des sections de la console : liste verticale au large
  * (réordonnable par glisser-déposer si `onReorder`), rangée de pastilles
- * défilante en mobile. La bascule de forme vit dans `.admin-cats` (global.css).
+ * défilante en mobile. La bascule de forme vit dans `.admin-cats` (admin.css).
  */
 export function AdminCategoryNav({ items, total, value, onChange, onReorder }: AdminCategoryNavProps) {
   const [dragCat, setDragCat] = useState<string | null>(null);

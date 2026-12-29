@@ -1,0 +1,110 @@
+/* ─── MEAL PLAN : bouton d'ajout extensible (desktop) ──────────────────────── */
+.mp-add-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  min-width: 30px;
+  padding: 0 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  cursor: pointer;
+  background: var(--accent-soft, rgba(var(--accent-rgb), 0.13));
+  border: none;
+  color: var(--accent);
+  transition: background 0.24s ease, color 0.24s ease, box-shadow 0.24s ease, transform 0.14s ease;
+}
+
+.mp-add-btn:active {
+  transform: scale(0.9);
+}
+
+.mp-add-btn .mp-add-label {
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  margin-right: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-family: var(--ff-body);
+  transition: max-width 0.55s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.36s ease 0.14s, margin-right 0.55s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mp-add-btn:hover {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 6px 16px -7px rgba(0, 0, 0, 0.4);
+  }
+
+  .mp-add-btn:hover .mp-add-label {
+    max-width: 240px;
+    opacity: 1;
+    margin-right: 5px;
+  }
+}
+
+/* Bouton « retirer du planning », pastille discrète qui rougit au survol */
+.mp-remove-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  color: var(--text3);
+  opacity: 0.55;
+  transition: background 0.16s, color 0.16s, opacity 0.16s, transform 0.12s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mp-remove-btn:hover { color: var(--red); opacity: 1; }
+}
+
+.mp-remove-btn:active {
+  transform: scale(0.88);
+}
+
+/* ─── Créneau vide du planning ───────────────────────────────────────────────
+   Lavis teinté léger sans bordure, qui se densifie au survol. La couleur du
+   créneau, portée par `color`, est héritée par les icônes (currentColor) et le
+   libellé. Le corps du bouton n'est pas draggable : le drag & drop reste sur la
+   SlotZone parente. */
+.mp-empty-slot {
+  width: 100%;
+  min-height: 54px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-align: left;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: var(--ff-body);
+  transition: background 0.18s ease;
+}
+.mp-empty-slot[data-slot="midi"] { background: color-mix(in srgb, var(--slot-midi) 55%, transparent); color: var(--slot-midi-text); }
+.mp-empty-slot[data-slot="soir"] { background: color-mix(in srgb, var(--slot-soir) 55%, transparent); color: var(--slot-soir-text); }
+.mp-empty-slot[data-slot="matin"] { background: color-mix(in srgb, var(--slot-matin) 55%, transparent); color: var(--slot-matin-text); }
+.mp-empty-slot .mp-empty-txt { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 7px; }
+.mp-empty-slot .mp-empty-txt b { font-size: 13px; font-weight: 600; color: inherit; }
+.mp-empty-slot .mp-empty-txt em {
+  font-style: normal;
+  font-size: 12px;
+  color: var(--text3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (hover: hover) and (pointer: fine) {
+  .mp-empty-slot[data-slot="midi"]:hover { background: var(--slot-midi); }
+  .mp-empty-slot[data-slot="soir"]:hover { background: var(--slot-soir); }
+  .mp-empty-slot[data-slot="matin"]:hover { background: var(--slot-matin); }
+}

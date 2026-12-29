@@ -1,0 +1,137 @@
+/* Pills à bascule de l'éditeur d'étape (ingrédients liés, ustensiles liés) : fond,
+   liseré et couleur pilotés en CSS pour un survol desktop (le fond/liseré inline
+   bloquait tout :hover). État lié via [data-active] ; au survol, la pill s'appuie
+   d'un cran (l'inactive se réchauffe, l'active appuie son accent). */
+.step-link-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px 4px 4px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--surface2);
+  color: var(--text2);
+  border: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.step-link-pill[data-active] {
+  background: rgba(var(--accent-rgb), 0.14);
+  color: var(--accent);
+  border-color: rgba(var(--accent-rgb), 0.5);
+}
+@media (hover: hover) and (pointer: fine) {
+  .step-link-pill:hover { color: var(--text); }
+}
+
+/* Pill « Retirer » (éditeur d'étape : photo, astuce) : pastille fantôme sobre qui
+   s'appuie au survol desktop pour se signaler comme cliquable. */
+.step-remove-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: transparent;
+  border: none;
+  color: var(--text3);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .step-remove-pill:hover { color: var(--text2); }
+}
+
+/* Durée d'une étape (éditeur) : une ligne de saisie compacte, minutes au total et
+   « mains occupées », qui nourrit le rétro planning. Ambre tant qu'elle est estimée. */
+.step-timing { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin: -2px 0 14px; padding: 8px 12px; border-radius: 14px; background: var(--surface2); font-size: 12.5px; color: var(--text2); }
+.step-timing[data-estimated] { background: rgba(var(--spice-rgb), 0.12); }
+.step-timing__field { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+.step-timing__input { width: 54px; height: 30px; padding: 0 8px; border: none; border-radius: 9px; background: var(--float-surface); color: var(--text); font: 600 13.5px var(--ff-body); text-align: center; font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield; }
+.step-timing__input::-webkit-outer-spin-button, .step-timing__input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.step-timing__input::placeholder { color: var(--text3); font-weight: 500; }
+.step-timing__input:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.5); }
+.step-timing__input:disabled { opacity: 0.5; }
+.step-timing__sep { color: var(--text3); }
+.step-timing__hint { margin-left: auto; font-size: 11.5px; color: var(--text3); }
+.step-timing__flag { margin-left: auto; height: 26px; padding: 0 11px; border: none; border-radius: 999px; cursor: pointer; font: 600 11.5px var(--ff-body); color: var(--spice); background: rgba(var(--spice-rgb), 0.18); transition: background-color 0.15s ease; }
+@media (hover: hover) and (pointer: fine) {
+  .step-timing__flag:hover { background: rgba(var(--spice-rgb), 0.28); }
+}
+
+/* Boutons flottants sur une photo d'étape (le « x » et la pill « Changer ») : fond
+   sombre translucide piloté en CSS pour un survol desktop qui l'appuie. */
+.img-overlay-btn { background: rgba(0, 0, 0, 0.6); transition: background-color 0.15s ease; }
+
+/* Pills de classement (éditeur : type de recette, style de cuisine) : fond, liseré
+   et couleur pilotés en CSS pour un survol desktop (le fond/liseré inline bloquait
+   tout :hover). État actif via [data-active] ; au survol, chaque pill s'appuie d'un
+   cran (l'inactive se réchauffe vers une surface plus claire, l'active vers l'accent). */
+.classement-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  background: var(--surface);
+  color: var(--text2);
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, box-shadow 0.18s ease, color 0.15s ease;
+}
+.classement-pill[data-active] {
+  background: rgba(var(--accent-rgb), 0.14);
+  color: var(--accent);
+  border-color: rgba(var(--accent-rgb), 0.5);
+}
+@media (hover: hover) and (pointer: fine) {
+  .classement-pill:hover { color: var(--text); }
+}
+
+/* Pills (toggles) du panneau de filtres : même feel que `.classement-pill` de
+   l'éditeur, avec un hover desktop. La teinte de l'état actif est portée par
+   `--chip-color` (accent par défaut) posée en inline pour les variantes colorées
+   (Vegan, De saison, difficulté), ce qui garde le hover cohérent quelle que soit
+   la couleur. `color-mix` évite d'avoir besoin d'un triplet -rgb par teinte. */
+.filter-chip {
+  --chip-color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border-radius: 22px;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  background: var(--surface2);
+  color: var(--text2);
+  border: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.filter-chip[data-on] {
+  background: color-mix(in srgb, var(--chip-color) 14%, transparent);
+  color: var(--chip-color);
+  border-color: color-mix(in srgb, var(--chip-color) 53%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .filter-chip:not([data-on]):hover { color: var(--text); }
+}
+
+/* Lien discret « Effacer la recherche » (état vide des recettes) : au survol desktop,
+   il prend un fond en pilule pour se signaler comme cliquable. */
+.empty-clear-link {
+  background: transparent;
+  color: var(--text3);
+  padding: 7px 14px;
+  border-radius: 999px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .empty-clear-link:hover { color: var(--text2); }
+}

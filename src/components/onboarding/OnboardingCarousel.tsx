@@ -8,7 +8,7 @@ import { useAppShell } from "../../context/AppShellContext.jsx";
 // Affiché une seule fois à la première connexion (flag localStorage par uid).
 // Piste de cards pilotée par `active` : la variable CSS --onb-active positionne
 // la carte active au centre de la fenêtre (transform déterministe). Toute la
-// géométrie et le responsive vivent dans global.css (.onb-*). Portalisé <body>.
+// géométrie et le responsive vivent dans onboarding.css (.onb-*). Portalisé <body>.
 const seenKey = (uid: string) => `mijote_onboarded_${uid}`;
 
 // Une diapo du carrousel : illustration SVG, couleur de fond, titre et texte riche.

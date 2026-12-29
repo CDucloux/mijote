@@ -8,7 +8,7 @@ const MIN_BOOT_MS = 1500;
  *
  * Sur un réseau rapide, l'auth se résout en quelques dizaines de ms : l'écran de
  * chargement ne serait qu'un flash. Ce délai couvre le premier tracé complet de
- * la gousse (cf. `.loading-mark` dans global.css, ~1,4 s).
+ * la gousse (cf. `.loading-mark` dans loading-screen.css, ~1,4 s).
  * Ne s'applique pas à la coquille app (mobile installé / Capacitor), où le splash
  * d'ouverture couvre déjà le démarrage.
  *

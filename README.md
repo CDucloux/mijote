@@ -381,7 +381,7 @@ src/
 ├── content/         # Contenu Markdown (documents légaux)
 ├── components/      # Composants de présentation réutilisables
 ├── pages/           # Écrans (Home, MealPlan, Shopping, Recipes, Profile…)
-└── styles/          # global.css (tokens, éléments flottants sans bordure) + interactions.css (registre du survol)
+└── styles/          # index.css importe les feuilles communes dans l'ordre (tokens, base, boutons, modales, écrans…) ; interactions.css : registre du survol
 
 api/                 # Fonctions serverless Vercel (aperçu Open Graph des liens partagés)
 functions/           # Cloud Functions (import IA, paiement Stripe), extraction pure testée à part

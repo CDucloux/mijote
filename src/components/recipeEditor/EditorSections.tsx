@@ -133,7 +133,7 @@ export function SectionAddBar({ onAddIngredient, components, canBase = true }: S
 }
 
 // Pill de classement (type de recette / style de cuisine). Fond, liseré et survol
-// desktop vivent dans `.classement-pill` (cf. global.css) ; l'état retenu est porté
+// desktop vivent dans `.classement-pill` (cf. pills.css) ; l'état retenu est porté
 // par `data-active`.
 export function ClassementPill({ active, emoji, label, onClick }: { active: boolean; emoji: string; label: string; onClick: () => void }) {
   return (

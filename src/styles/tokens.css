@@ -1,0 +1,172 @@
+/* Polices Source Serif 4, Hanken Grotesk et Caveat : auto-hébergées, déclarées dans
+   fonts.css (importé avant ce fichier). Ne pas les recharger depuis Google Fonts. */
+
+/* Drapeaux : Windows/Chrome n'embarque aucune police d'emoji drapeaux, les paires
+   d'indicateurs régionaux (🇫🇷…) y tombent alors en deux lettres (« FR »). Cette
+   police Twemoji, restreinte par unicode-range aux indicateurs régionaux, n'est
+   téléchargée et appliquée QUE pour ces glyphes ; tout le reste retombe sur la
+   pile normale. Auto-hébergée pour rester dispo hors-ligne (PWA).
+   Police : Twemoji (Twitter/Discord), CC-BY 4.0. */
+@font-face {
+  font-family: 'Twemoji Country Flags';
+  src: url('/fonts/TwemojiCountryFlags.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+1F1E6-1F1FF;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  /* Schéma déclaré : sans lui, certains navigateurs (DuckDuckGo, qui dessine en
+     edge-to-edge via viewport-fit=cover même en onglet) peignent les zones de
+     safe-area / overscroll non couvertes avec le canvas par défaut = NOIR, d'où
+     des bandes noires en haut et en bas. Le thème de l'app est forcé (classe
+     `.light`), donc on cale color-scheme dessus, pas sur l'OS. */
+  color-scheme: dark;
+  --bg: #0f110d;
+  --bg-rgb: 15, 17, 13;
+  --surface: #191d15;
+  --surface2: #222720;
+  /* Pastille des aliments dessinés : claire aussi en sombre, sinon poivre, pruneau
+     ou cassis s'y perdent. */
+  --illustration-tile: #d5d9c7;
+  --surface3: #2c322a;
+  --border: rgba(255, 255, 255, 0.10);
+  --accent: #75a63f;         /* vert gousse vif : signature UI sombre, porte le texte blanc (contraste proche de l'ancien orange) */
+  --accent-rgb: 117, 166, 63;
+  --accent2: #a7c97c;        /* vert gousse clair : accents décoratifs, texte d'accent sur fond sombre */
+  --accent-strong: #5c8235;  /* vert profond : CTA pressé */
+  --spice: #e0a23e;          /* ambre graine : emphase chaude, gourmandise (dosé) */
+  --spice-rgb: 224, 162, 62;
+  /* Créneaux repas : arc de la journée en tons chauds (miel -> ambre -> terracotta) */
+  --slot-matin: rgba(217, 180, 92, 0.15);
+  --slot-midi: rgba(224, 162, 62, 0.16);
+  --slot-soir: rgba(197, 107, 70, 0.17);
+  --slot-matin-text: #e6c27e;
+  --slot-midi-text: #ecb057;
+  --slot-soir-text: #e59275;
+  --text: #eef1e7;
+  --text2: #a7ac9c;
+  --text3: #6b7061;
+  /* Éléments flottants sans bordure (recherche, pastilles, cartes) : en sombre, le
+     `--surface` d'origine, l'écart avec le fond suffit sans monter d'un cran. */
+  --shadow-rgb: 45, 32, 18;
+  --float-surface: var(--surface);
+  --float-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+  --float-shadow-hover: 0 2px 6px rgba(0, 0, 0, 0.3);
+  --green: #46ab5f;          /* vert sémantique : saisonnalité, difficulté, vegan, santé */
+  --green-rgb: 70, 171, 95;
+  --ok: #1f9e8f;             /* sarcelle : actions validées / cochées / terminé */
+  --ok-rgb: 31, 158, 143;
+  --stock: #a0724e;          /* brun garde-manger : statut « en stock » */
+  --red: #e05252;
+  --red-rgb: 224, 82, 82;
+  --yellow: #f0c060;
+  --blue: #5b9cf6;
+  --orange: #f0992a;
+  --admin: #8b6ff0;         /* violet « admin » (badge, bandeau, console) */
+  --admin-rgb: 139, 111, 240;
+  --radius: 16px;
+  --radius-sm: 10px;
+  /* Étagères du Stock : matériaux (sombre). Bois noyer, mur ardoise chaude, fer mat,
+     papier kraft sombre, lignes de verre remontées. */
+  --oak-hi: #8a6a45;
+  --oak-top: #6f5133;
+  --oak: #5c4228;
+  --oak-edge: #4a341f;
+  --oak-edge2: #382614;
+  --iron: #1c1b18;
+  --iron-hi: #3a382f;
+  --paper: #3a3529;
+  --paper-2: #2e2a20;
+  --paper-ink: #cabfa5;
+  --glass-line: rgba(255, 255, 255, 0.14);
+  /* Tooltip inversé : bulle claire sur l'UI sombre (contraste net, lecture immédiate). */
+  --tooltip-bg: #f1f0e7;
+  --tooltip-fg: #23221c;
+  --tooltip-border: rgba(0, 0, 0, 0.05);
+  --ff-display: 'Twemoji Country Flags', 'Source Serif 4', Georgia, serif;
+  --ff-body: 'Twemoji Country Flags', 'Hanken Grotesk', sans-serif;
+  --ff-hand: 'Caveat', 'Segoe Print', cursive;
+  --tab-h: 72px;
+  --page-pad-b: 24px;        /* respiration en bas des pages a onglet, au-dessus de la TabBar (source unique) */
+  /* Marge sous la rangee d'onglets = zone systeme du bas. En PWA / navigateur, la
+     barre de navigation de l'OS mange ces pixels : on l'egale a la safe-area pour
+     que le fond de la TabBar prenne la couleur de l'appli. Dans la coquille
+     Capacitor (voir html.is-capacitor), la marge est calee sur un plancher fixe
+     pour que les onglets restent au-dessus de la zone de gestes systeme. */
+  --tab-pad-b: env(safe-area-inset-bottom);
+}
+
+/* App native Android (Capacitor) uniquement : marge basse FIXE, sans la safe-area.
+   En edge-to-edge (Android 15+), env(safe-area-inset-bottom) renvoie l'inset des
+   gestes systeme (souvent 24-48px) ; un max(safe-area, plancher) retenait donc
+   toujours cet inset et remontait la barre trop haut (le plancher etait sans effet).
+   Une valeur fixe cale les onglets tout en bas, a un petit cran du bord. */
+html.is-capacitor {
+  --tab-pad-b: 12px;
+}
+
+/* ── LIGHT THEME ── */
+html.light,
+.light {
+  color-scheme: light;
+  --bg: #f3f4ec;
+  --bg-rgb: 243, 244, 236;
+  --surface: #ffffff;
+  --surface2: #e9ebdf;
+  --illustration-tile: #eef0e5;
+  --surface3: #dde0d0;
+  --border: rgba(0, 0, 0, 0.09);
+  --accent: #6e9a3f;         /* vert densifié : porte sur le fond crème */
+  --accent-rgb: 110, 154, 63;
+  --accent2: #8bb257;
+  --spice: #c67f1f;          /* ambre assombri pour le contraste sur clair */
+  --spice-rgb: 198, 127, 31;
+  --slot-matin: rgba(217, 180, 92, 0.22);
+  --slot-midi: rgba(224, 162, 62, 0.20);
+  --slot-soir: rgba(197, 107, 70, 0.16);
+  --slot-matin-text: #a9781a;
+  --slot-midi-text: #b06d12;
+  --slot-soir-text: #b0492b;
+  --green: #3f9a54;          /* vert sémantique densifié pour le fond crème */
+  --green-rgb: 63, 154, 84;
+  --ok: #178a7c;             /* sarcelle densifiée pour le fond crème */
+  --ok-rgb: 23, 138, 124;
+  --text: #23281d;
+  --text2: #565b4c;
+  --text3: #838872;
+  /* En clair, le blanc sur crème détache déjà : ombre chaude à peine posée. */
+  --float-surface: var(--surface);
+  --float-shadow: 0 1px 2px rgba(var(--shadow-rgb), 0.045), 0 1px 5px rgba(var(--shadow-rgb), 0.03);
+  /* Au survol, le contour se raffermit pendant que le voile grise le fond. */
+  --float-shadow-hover: 0 1px 3px rgba(var(--shadow-rgb), 0.09), 0 3px 10px rgba(var(--shadow-rgb), 0.07);
+  /* Étagères du Stock : matériaux (clair). Chêne clair, mur plâtre chaud, fer, papier. */
+  --oak-hi: #ecd3ac;
+  --oak-top: #dcbb8d;
+  --oak: #c8a06f;
+  --oak-edge: #b58f61;
+  --oak-edge2: #9a744c;
+  --iron: #34332e;
+  --iron-hi: #54524a;
+  --paper: #f4ecda;
+  --paper-2: #e8dcc3;
+  --paper-ink: #4a4638;
+  --glass-line: rgba(255, 255, 255, 0.6);
+  /* Tooltip inversé : bulle sombre chaude sur l'UI crème. */
+  --tooltip-bg: #26251f;
+  --tooltip-fg: #f4f3ec;
+  --tooltip-border: rgba(255, 255, 255, 0.07);
+}
+
+html.light,
+html.light body {
+  background-color: #f3f4ec;
+  color: #23281d;
+}

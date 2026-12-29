@@ -1,0 +1,335 @@
+/* ── ÉCRAN DE CONNEXION ────────────────────────────────────────────────────────
+   Deux panneaux (pitch marketing + zone d'auth) sur desktop, colonne compacte sur
+   mobile. Réutilise les tokens partagés (surfaces, accent, typo, rayons, --red) :
+   aucun design system dédié, aucun doublon de celui de la landing. */
+@keyframes authFadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.auth {
+  height: 100vh;
+  height: 100svh;
+  /* Trame de points discrète sur le fond. En desktop, le panneau d'auth (opaque,
+     surface) la recouvre : elle n'habille donc que la partie gauche (pitch). En
+     mobile, le panneau est transparent et la trame court sur toute la colonne. */
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--border) 1.1px, transparent 1.1px);
+  background-size: 22px 22px;
+  color: var(--text);
+  position: relative;
+  /* Rendu sous #app (sans hauteur) et body en overflow:hidden : .auth doit être son
+     PROPRE conteneur de défilement, sinon un contenu plus haut que l'écran (mobile)
+     serait coupé et le bouton deviendrait inatteignable. La grille intérieure porte
+     le contenu (étiré par l'overscroll élastique) ; la barre système (toggle) et le
+     retour vitrine restent hors grille pour ne pas être déformés. */
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.auth__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  min-height: 100%;
+}
+
+/* Bascule thème : pastille en surface, cible tactile >= 44px, dans la safe-area. */
+.auth__theme {
+  position: absolute;
+  top: calc(14px + env(safe-area-inset-top));
+  right: calc(14px + env(safe-area-inset-right));
+  z-index: 10;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--surface);
+  border: none;
+  color: var(--text2);
+  cursor: pointer;
+  transition: color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+/* Hover aligné sur celui de la landing (.lp-theme) : éclaircissement du fond, pas de
+   bordure d'accent. */
+@media (hover: hover) and (pointer: fine) {
+  .auth__theme:hover { color: var(--text); }
+}
+
+/* ── Panneau pitch (porte l'unique h1) ── */
+.auth__pitch {
+  display: flex;
+  align-items: center;
+  padding: calc(clamp(30px, 7vw, 56px) + env(safe-area-inset-top)) clamp(22px, 5vw, 56px) clamp(16px, 4vw, 36px);
+}
+.auth__pitch-inner {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  animation: authFadeUp 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+
+.auth__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+.auth__brand svg { display: block; flex-shrink: 0; }
+.auth__wordmark {
+  font-family: var(--ff-display);
+  font-size: clamp(18px, 2.4vw, 22px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  white-space: nowrap;
+}
+.auth__brand-dot { color: var(--accent); }
+
+.auth__eyebrow {
+  margin: clamp(12px, 2.4vw, 18px) 0 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.auth__title {
+  font-family: var(--ff-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  color: var(--text);
+  font-size: clamp(1.9rem, 4vw, 3rem);
+  margin: 0;
+}
+
+.auth__desc {
+  margin: clamp(14px, 2vw, 22px) 0 0;
+  font-size: clamp(1rem, 1.2vw, 1.15rem);
+  line-height: 1.6;
+  color: var(--text2);
+  max-width: 36ch;
+}
+
+.auth__art {
+  margin-top: clamp(26px, 4vw, 44px);
+  display: flex;
+  justify-content: flex-start;
+  opacity: 0.96;
+}
+
+/* ── Panneau d'authentification ── */
+.auth__panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: clamp(24px, 5vw, 48px) clamp(22px, 5vw, 48px) calc(clamp(22px, 4vw, 40px) + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+.auth__form {
+  width: 100%;
+  max-width: 440px;
+  animation: authFadeUp 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.05s both;
+}
+
+.auth__form-title {
+  font-family: var(--ff-display);
+  font-size: clamp(1.5rem, 2.2vw, 1.9rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin: 0 0 8px;
+  text-align: center;
+}
+.auth__form-sub {
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: var(--text2);
+  margin: 0 0 24px;
+  text-align: center;
+}
+
+.auth__google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 14px 22px;
+  border-radius: var(--radius, 16px);
+  /* Sans bordure visible, mais on garde 1px transparent pour figer la hauteur
+     (retirer la bordure décalerait le bouton de 2px). Le hover se joue au fond seul. */
+  border: 1px solid transparent;
+  /* Surface légèrement surélevée : contraste à la fois avec le fond mobile (uni) et
+     le panneau desktop (surface), donc le bouton reste toujours lisible. */
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 15px;
+  font-family: var(--ff-body);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.12s ease;
+}
+.auth__google:disabled { cursor: default; opacity: 0.85; }
+
+.auth__spinner {
+  width: 20px;
+  height: 20px;
+  border: 2.5px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+.auth__feedback {
+  margin: 14px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+  text-align: center;
+}
+.auth__feedback--error { color: var(--red, #d1544f); }
+.auth__feedback--info { color: var(--text2); }
+.auth__feedback--ok { color: var(--accent); }
+
+.auth__consent {
+  margin: 22px 0 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--text3);
+  text-align: center;
+}
+.auth__consent a {
+  color: var(--text2);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .auth__consent a:hover { color: var(--accent); }
+}
+
+/* Retour vitrine, ancré dans le coin haut-gauche (le pitch y est centré
+   verticalement, le coin est libre). Masqué sur mobile (le logo prend sa place) et
+   absent en PWA / Capacitor. */
+.auth__back {
+  position: absolute;
+  top: calc(16px + env(safe-area-inset-top));
+  left: calc(18px + env(safe-area-inset-left));
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text2);
+  text-decoration: none;
+  transition: color 0.18s ease, background 0.18s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .auth__back:hover { color: var(--text); }
+}
+.auth__back svg { flex-shrink: 0; }
+
+.auth__legalline {
+  margin: 0;
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  color: var(--text3);
+  opacity: 0.7;
+  text-align: center;
+}
+
+/* Un seul h1 dans le DOM : la copie desktop/mobile bascule par span, jamais par un
+   second titre masqué. Défaut = mobile ; le desktop prend le relais au breakpoint. */
+.auth__only-desktop { display: none; }
+.auth__only-mobile { display: inline; }
+
+/* ── Desktop : deux panneaux côte à côte (pitch ~57%, auth ~43%) ── */
+@media (min-width: 860px) {
+  .auth__grid { grid-template-columns: 57fr 43fr; }
+  .auth__pitch { padding: 56px clamp(48px, 5vw, 88px); }
+  .auth__panel {
+    border-top: none;
+    border-left: 1px solid var(--border);
+    justify-content: space-between;
+  }
+  .auth__form { margin: auto 0; }
+  /* En-tête aligné à gauche (structure), le reste du flux sous le bouton reste centré
+     comme la maquette de référence : lecture nette, pas d'alignements qui se battent. */
+  .auth__form-title,
+  .auth__form-sub { text-align: left; }
+  .auth__only-desktop { display: inline; }
+  .auth__only-mobile { display: none; }
+}
+
+/* ── Adaptations mobile : pitch resserré, illustration effacée si l'écran est court,
+   phrase secondaire réservée au desktop pour que le bouton reste prioritaire. ── */
+@media (max-width: 859px) {
+  .auth__eyebrow { display: none; }
+  /* Pas de retour vers la vitrine sur mobile : l'app est souvent installée en PWA,
+     on evite d'y renvoyer. Le logo (dans le pitch) prend la place en haut. */
+  .auth__back { display: none; }
+  /* Fond UNI sur petit écran : la bichromie pitch/auth n'a de sens que pour la mise
+     en page desktop deux panneaux ; en PWA / sur mobile elle fait tache. Le bloc de
+     connexion se cale en haut de la zone basse (remonté), le copyright + version
+     (repoussé par `margin-top:auto`) se pose tout en bas de l'écran. */
+  .auth__panel { background: transparent; border-top: none; justify-content: flex-start; }
+  .auth__legalline { margin-top: auto; }
+  /* Colonne répartie sur toute la hauteur : le pitch (logo, slogan, marmite) occupe
+     le haut, et le bloc d'auth prend l'espace bas restant (centré dedans) au lieu de
+     tout tasser en haut en laissant le bas vide. */
+  .auth__grid { grid-template-rows: auto 1fr; }
+  /* Le pitch démarre à la même hauteur que le toggle (14px), et la marque occupe
+     une rangée de 44px centrée : le logo s'aligne ainsi avec le bouton de thème. */
+  .auth__pitch { padding-top: calc(14px + env(safe-area-inset-top)); }
+  /* Tout centré en colonne unique (demande explicite), SAUF le logo qui reste
+     ancré en haut à gauche, là où était le retour vitrine. */
+  .auth__pitch-inner { text-align: center; }
+  .auth__brand { display: flex; justify-content: flex-start; align-items: center; min-height: 44px; }
+  /* Slogan mobile : l'unique titre de l'écran (h1 conservé), écrit à la main
+     (police manuscrite de la vitrine) pour donner de la chaleur et du caractère,
+     là où le reste de l'UI est net. La signature « faite main » de cet écran. */
+  .auth__title {
+    margin: clamp(24px, 7vw, 48px) 0 0;
+    font-family: var(--ff-hand);
+    font-size: clamp(2.2rem, 10vw, 3rem);
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--accent);
+    line-height: 1.02;
+  }
+  /* Sous-texte supprimé sur mobile : le slogan manuscrit porte seul le hero. */
+  .auth__desc { display: none; }
+  /* Marmite centrée et généreuse : c'est l'ancrage visuel du hero mobile. */
+  .auth__art { margin-top: clamp(28px, 7vw, 44px); justify-content: center; }
+  .auth__art svg { width: clamp(200px, 60vw, 290px); height: auto; }
+}
+/* La marmite n'est masquée qu'en paysage / écran vraiment court : en portrait, elle
+   reste le point chaud de l'écran. */
+@media (max-height: 560px) {
+  .auth__art { display: none; }
+}
+
+/* Focus visible homogène sur les cibles interactives de l'écran. */
+.auth a:focus-visible,
+.auth button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth__pitch-inner,
+  .auth__form { animation: none; }
+  .auth__spinner { animation-duration: 1.4s; }
+}

@@ -2,7 +2,7 @@
    Panneau plein écran : réglages et explications en colonne de lecture, frise au
    large. Vert : mains occupées ; gris : attente ; ambre : four ; rouge : retard.
    Les pastilles d'heure, d'onglet et de durée reprennent celles de « Servir à… »
-   (global.css, `.serve-*`). */
+   (serve.css, `.serve-*`). */
 .svc { position: fixed; inset: 0; z-index: 450; display: flex; flex-direction: column; background: var(--bg); color: var(--text); animation: cookModeIn 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
 .svc-top { display: flex; align-items: center; gap: 12px; padding: calc(12px + env(safe-area-inset-top)) 16px 12px; flex-shrink: 0; }
 .svc-top__back { width: 36px; height: 36px; border-radius: 50%; border: none; background: var(--surface2); display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }

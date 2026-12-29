@@ -10,7 +10,7 @@ interface TabBarProps {
 // derrière l'icône (fond teinté à l'accent), en plus de la couleur et du gras.
 export function TabBar({ tab, setTab }: TabBarProps) {
   // `paddingBottom` = zone système du bas (gestes Android / home indicator iOS),
-  // pilotée par `--tab-pad-b` (source unique, cf. global.css). La rangée garde sa
+  // pilotée par `--tab-pad-b` (source unique, cf. tokens.css). La rangée garde sa
   // hauteur `--tab-h`.
   return (
     <div style={{ background: "var(--surface)", borderTop: "1px solid var(--border)", flexShrink: 0, paddingBottom: "var(--tab-pad-b)" }}>

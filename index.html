@@ -45,7 +45,7 @@
          Chrome (PWA installée, standalone) sur le `theme_color` figé du manifest
          pour la barre de statut, au lieu de suivre la meta `theme-color` en direct,
          d'où une barre toujours sombre (noire en thème clair). Le schéma de couleur
-         reste déclaré côté CSS (`:root`/`html.light`, cf. global.css), calé par
+         reste déclaré côté CSS (`:root`/`html.light`, cf. tokens.css), calé par
          thème, ce qui couvre les zones de safe-area (bandes noires DuckDuckGo). -->
     <!-- DOMAINE DE PRODUCTION : source unique du domaine en dur de l'app. Tout le
          reste est dynamique (le code runtime utilise window.location.origin ;
@@ -84,7 +84,7 @@
 
     <!-- Splash d'ouverture (logo + onde) : peint au TOUT PREMIER rendu, avant le
          chargement du bundle React et donc avant la page de connexion / chargement.
-         Styles inline (le global.css n'est pas encore là), fonds calés sur le thème
+         Styles inline (les feuilles de src/styles ne sont pas encore là), fonds calés sur le thème
          déjà résolu par le script plus haut (classe .light sur <html>), retrait par
          main.tsx une fois l'app montée. C'est cette couche web qui porte l'onde :
          les splashs OS (PWA, natif Capacitor) ne sont pas animables.
@@ -118,7 +118,7 @@
          NE PAS retenter : aligner les unités dvh/svh/vh, ou tenir le splash jusqu'à
          l'auth. Ces pistes ne touchent PAS la cause (re-layout natif du WebView) et
          font perdre du temps. Le même duo A+B protège l'écran de chargement React
-         (.loading-root--boot dans global.css), même contexte natif.
+         (.loading-root--boot dans loading-screen.css), même contexte natif.
          └──────────────────────────────────────────────────────────────────────────┘ -->
     <style>
       #boot-splash { display: none; }

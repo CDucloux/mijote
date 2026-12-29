@@ -1,7 +1,7 @@
 /**
  * Transitions entre deux pages d'une même scène : glissement latéral entre onglets
  * principaux sur mobile (`tab`), page de livre qu'on tourne entre deux étapes du mode
- * cuisine (`step`). Le rendu est en CSS (`.tab-*` : global.css, `.step-*` : page-turn.css).
+ * cuisine (`step`). Le rendu est en CSS (`.tab-*` : page-motion.css, `.step-*` : page-turn.css).
  *
  * La page quittée n'est PAS gardée montée : elle réagirait à la nouvelle URL pendant
  * sa sortie (paramètres de recherche, redirections). On récupère son DOM au moment où

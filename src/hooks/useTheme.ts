@@ -10,7 +10,7 @@ type ViewTransitionDocument = Document & {
 };
 
 /** Applique le thème au DOM : classe `light` sur `<html>` ET sur `#root` (tous
- * deux portent les variables de couleur, cf. global.css) + `theme-color` de la
+ * deux portent les variables de couleur, cf. tokens.css) + `theme-color` de la
  * barre système. Poser la classe sur `#root` en plus de `<html>` est essentiel :
  * `#root.light` (piloté par React via `isDark`) redéclare sinon les couleurs du
  * thème clair sur son sous-arbre, et tant que React n'a pas re-rendu il annulerait

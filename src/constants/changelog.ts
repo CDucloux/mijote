@@ -16,8 +16,6 @@ export interface ChangelogEntry {
   items: string[];
   /** Vrai pour l'entrée la plus récente (mise en avant). */
   accent: boolean;
-  /** Deux premières lignes, pour le bandeau d'annonce. */
-  highlights: string[];
   codename: string | null;
 }
 
@@ -39,14 +37,12 @@ function parseChangelog(md: string): ChangelogEntry[] {
     const bullet = line.match(BULLET);
     if (bullet && current) current.items.push(bullet[1].trim());
   }
-  // L'entrée en tête (la plus récente) est mise en avant ; `highlights` reprend
-  // ses deux premières lignes pour le bandeau d'annonce de nouveautés.
+  // L'entrée en tête (la plus récente) est mise en avant.
   // `codename` = nom de code de la version, soit la partie du libellé avant un
   // « · » (convention « Safran · Industrialisation »), sinon aucun.
   return entries.map((entry, i) => ({
     ...entry,
     accent: i === 0,
-    highlights: entry.items.slice(0, 2),
     codename: entry.label.includes("·") ? entry.label.split("·")[0].trim() : null,
   }));
 }

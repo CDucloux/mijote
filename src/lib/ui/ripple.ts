@@ -5,7 +5,7 @@
  * `overflow: hidden` porté par la cible, et auto-nettoyé en fin d'animation.
  *
  * La cible doit être `position: relative; overflow: hidden` et l'animation CSS
- * `.ripple-ink` / `@keyframes rippleInk` doit exister (cf. global.css).
+ * `.ripple-ink` / `@keyframes rippleInk` doit exister (cf. touch.css).
  *
  * @module ui/ripple
  */

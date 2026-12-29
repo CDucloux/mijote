@@ -1,0 +1,133 @@
+.drag-over {
+  border-color: var(--accent) !important;
+  background: rgba(var(--accent-rgb), 0.08) !important;
+}
+
+.search-clear-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface3);
+  color: var(--text3);
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  line-height: 0;
+  transition: background .15s ease, color .15s ease;
+}
+
+.detail-scroll-fix {
+  min-height: 0;
+}
+
+/* Skeleton de chargement (cartes grises animées) */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface2);
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, var(--surface3) 50%, transparent);
+  animation: shimmer 1.25s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Onboarding : entrée de l'illustration (fondu + zoom léger, sans rebond) et du texte */
+@keyframes onbPop {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes onbRise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes onbFadeOut {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+/* « C'est parti ! » : pill blanche. Fond en CSS (pas en inline) pour que le survol
+   puisse le voiler d'un cran ; aucune translation ni ombre qui grossit. */
+.onb-cta {
+  background: #fff;
+  transition: background-color .18s ease, transform .12s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .onb-cta:hover { background: color-mix(in srgb, #fff 94%, #000); }
+}
+
+/* Boutons « Passer » et « Glisse pour continuer » de l'onboarding : fond transparent au repos (défini ici et non en
+   inline, sinon le style inline battrait la règle :hover), fond « pill » translucide au
+   survol (desktop / pointeur fin). Rien au tactile pour ne pas laisser d'état collé. */
+.onb-skip { background: transparent; }
+@media (hover: hover) and (pointer: fine) {
+  .onb-skip:hover { background: rgba(255, 255, 255, 0.18); color: #fff; }
+}
+
+/* Entrée de page glissée (gauche vers la droite) : rejouée à chaque navigation
+   dans le Guide / les Informations légales via un `key` qui remonte le contenu. */
+@keyframes page-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.page-slide-in {
+  animation: page-slide-in .3s cubic-bezier(.22, .61, .36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-slide-in {
+    animation: none;
+  }
+}

@@ -63,27 +63,6 @@ export function Col({ gap, align, justify, as: Tag = "div", style, ...rest }: Ro
   );
 }
 
-interface CardProps extends BoxProps {
-  pad?: number | string;
-  radius?: number | string;
-}
-
-/** Carte « surface » : fond, bordure, rayon et padding par défaut, tous surchargeables. */
-export function Card({ pad = 16, radius = 16, as: Tag = "div", style, ...rest }: CardProps) {
-  return (
-    <Tag
-      style={{
-        background: "var(--surface)",
-        border: "1px solid var(--border)",
-        borderRadius: radius,
-        padding: pad,
-        ...style,
-      }}
-      {...rest}
-    />
-  );
-}
-
 interface PillProps extends BoxProps {
   gap?: number | string;
 }
@@ -97,24 +76,6 @@ export function Pill({ gap = 6, as: Tag = "span", style, ...rest }: PillProps) {
         alignItems: "center",
         gap,
         borderRadius: 999,
-        ...style,
-      }}
-      {...rest}
-    />
-  );
-}
-
-/** Libellé de section en petites capitales espacées (au-dessus d'un champ / groupe). */
-export function SectionLabel({ style, ...rest }: BoxProps) {
-  return (
-    <span
-      style={{
-        display: "block",
-        fontSize: 11.5,
-        fontWeight: 600,
-        color: "var(--text2)",
-        textTransform: "uppercase",
-        letterSpacing: "0.04em",
         ...style,
       }}
       {...rest}

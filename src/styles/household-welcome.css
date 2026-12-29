@@ -1,0 +1,39 @@
+/* Tuiles d'action de la journée libre (accueil) : au survol desktop, le fond
+   s'allume, la pastille d'icône s'intensifie et la flèche glisse vers la droite ;
+   feedback tactile mobile via l'onde `.ripple`. */
+.hh-calm-tile { transition: background-color 0.15s ease; }
+@media (hover: hover) and (pointer: fine) {
+  .hh-calm-tile:hover .hh-calm-ico { background: rgba(var(--accent-rgb), 0.2); }
+  .hh-calm-tile:hover .hh-calm-arrow { transform: translateX(3px); color: var(--accent); }
+}
+
+/* Accueil au foyer : les deux visages du glyphe « arrivent » dans la maison (un
+   foyer qui se peuple), chaque cercle rebondissant autour de son propre centre. */
+@keyframes foyerFacePop {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+
+  60% {
+    transform: scale(1.25);
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Révélation en cascade du contenu de la modale d'accueil (montée douce + fondu). */
+@keyframes foyerRise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

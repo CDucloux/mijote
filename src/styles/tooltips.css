@@ -1,0 +1,98 @@
+/* Fondu doux de la grille de recettes à chaque nouveau jeu de résultats
+   (recherche / tri / carnet). Volontairement discret (démarre à 0.45, léger
+   glissé) pour rester agréable même si la clé change à chaque frappe. */
+/* Bulle de définition d'une technique (survol / tap). Portée dans <body> et
+   positionnée en `fixed` par TechniqueText ; ici uniquement l'apparence + le
+   fondu d'entrée. */
+.tech-pop {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 14px 40px -12px rgba(0, 0, 0, 0.38), 0 2px 8px rgba(0, 0, 0, 0.08);
+  padding: 14px 14px 12px;
+  text-align: left;
+  /* Entrée en OPACITÉ SEULE : animer un transform (translate/scale) re-rastérise
+     le texte à chaque frame à des sous-pixels différents, d'où le tremblement.
+     Un fondu ne bouge aucun pixel. La position (left/top) est posée en JS,
+     arrondie à l'entier, pour un rendu net. */
+  animation: techPop 0.14s ease;
+}
+
+@keyframes techPop {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tech-pop {
+    animation: none;
+  }
+}
+
+/* ── TOOLTIP GLOBAL ─────────────────────────────────────────────────────────
+   Bulle stylée qui remplace le tooltip natif brut du navigateur (calque unique,
+   voir TooltipLayer + tooltipPosition). Position `fixed` calculée en JS ; ici on
+   ne gère que l'apparence et la transition d'entrée. */
+.app-tooltip {
+  position: fixed;
+  z-index: 1200;
+  max-width: 260px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  background: var(--tooltip-bg);
+  color: var(--tooltip-fg);
+  border: 1px solid var(--tooltip-border);
+  font-family: var(--ff-body);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.005em;
+  text-align: center;
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.45), 0 2px 7px rgba(0, 0, 0, 0.12);
+  pointer-events: none;
+  opacity: 0;
+  /* Entrée en OPACITÉ SEULE, volontairement sans `transform`. Animer un transform
+     (translate/scale) force le navigateur à re-rastériser le texte à chaque frame,
+     à des sous-pixels légèrement différents : le texte « gigote » dans la bulle.
+     Un simple fondu ne bouge aucun pixel, donc aucun tremblement. La position
+     (left/top) est posée en JS, arrondie à l'entier, pour un rendu net. */
+  transition: opacity 0.13s ease;
+}
+.app-tooltip[data-show="1"] {
+  opacity: 1;
+}
+
+/* Pas de caret : une bulle flottante nette, sans flèche de rattachement (choix
+   d'UI moderne). */
+
+@media (prefers-reduced-motion: reduce) {
+  .app-tooltip {
+    transition: none;
+  }
+}
+
+@keyframes cookModeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cookModeOut {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(0.98) translateY(24px);
+  }
+}
