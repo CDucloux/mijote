@@ -1,5 +1,11 @@
 # Changelog – Cardamome
 
+## v4.95.17 – Cardamome · Le potager des soupes
+
+### Ingrédients
+- **Cinq nouveaux dessins** : topinambour, potimarron, estragon, cerfeuil et fond de veau.
+- **Fond de veau** : une fiche à part du bouillon de bœuf, avec ses propres valeurs nutritionnelles. La base compte 413 ingrédients.
+
 ## v4.95.16 – Cardamome · On change de partie
 
 ### Mode cuisine

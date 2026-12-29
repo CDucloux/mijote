@@ -1,9 +1,9 @@
-# Base d'ingrédients Cardamome (408) – généré, réimportable. Valeurs pour 100 g.
+# Base d'ingrédients Cardamome (413) – généré, réimportable. Valeurs pour 100 g.
 # Valeurs nutritionnelles de référence : table Ciqual (data/ciqual/).
 
 schema_version: 1
 exported_at: 2026-12-28T11:34:11.863Z
-count: 408
+count: 413
 ingredients:
 
 - id: db_i1781044604989
@@ -644,6 +644,42 @@ ingredients:
     fiber: 2
     salt: 0.01
 
+- id: db_i1798570800001
+  name: Potimarron
+  aliases:
+    - courge potimarron
+    - courge hokkaido
+    - courge kuri
+  category: vegetable
+  months:
+    - 1
+    - 9
+    - 10
+    - 11
+    - 12
+  tips:
+    - type: prep
+      text: "Pas besoin de l'éplucher : sa peau fine fond à la cuisson."
+    - type: conservation
+      text: "Entier, au frais et au sec, plusieurs mois. Une fois coupé, quelques jours au frigo."
+    - type: usage
+      text: "Goût de châtaigne : en velouté, rôti en quartiers ou en purée."
+    - type: antigaspi
+      text: "Rincez et torréfiez les graines pour l'apéritif."
+  ciqual:
+    code: 20132
+    name: "Potimarron, chair sans peau, cru"
+  nutrition:
+    calories: 22.1
+    protein: 0.95
+    carbs: 3.1
+    sugar: 1.69
+    fat: 0.28
+    saturatedFat: 0.027
+    omega3: 0.033
+    fiber: 1.7
+    salt: 0.074
+
 - id: db_i1781044668591
   name: Courgette
   category: vegetable
@@ -1156,6 +1192,39 @@ ingredients:
     omega3: 0.004
     fiber: 4.9
     salt: 0.025
+
+- id: db_i1798570800002
+  name: Topinambour
+  aliases:
+    - topinambours
+  category: vegetable
+  months:
+    - 1
+    - 2
+    - 3
+    - 10
+    - 11
+    - 12
+  tips:
+    - type: prep
+      text: "Plongez-les dans l'eau citronnée dès qu'ils sont pelés, ils noircissent vite."
+    - type: conservation
+      text: "Au frigo dans un linge humide, environ une semaine. Ne les pelez qu'au dernier moment."
+    - type: usage
+      text: "Goût proche de l'artichaut : en velouté, en purée ou rôti. Commencez par de petites portions, il peut ballonner."
+  ciqual:
+    code: 20196
+    name: "Topinambour, cru"
+  nutrition:
+    calories: 74.7
+    protein: 2
+    carbs: 15.8
+    sugar: 9.6
+    fat: 0.01
+    saturatedFat: 0
+    omega3: 0
+    fiber: 1.6
+    salt: 0.01
 
 - id: db_i1781047393364
   name: Patate Douce
@@ -3876,6 +3945,73 @@ ingredients:
     fiber: 14.1
     salt: 0.065
 
+- id: db_i1798570800003
+  name: Estragon
+  aliases:
+    - estragon frais
+  category: herbs
+  months:
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+  tips:
+    - type: prep
+      text: "Effeuillez-le et ciselez-le au dernier moment."
+    - type: usage
+      text: "Parfum anisé et puissant, dosez léger. Avec le poulet, les œufs et la béarnaise."
+    - type: conservation
+      text: "Au frigo dans un linge humide, environ une semaine."
+    - type: freezing
+      text: "Congelez les feuilles entières : elles perdent leur tenue, pas leur parfum."
+  ciqual:
+    code: 11092
+    name: "Estragon, frais"
+  nutrition:
+    protein: 3.8
+    carbs: 4.1
+    sugar: 1.2
+    saturatedFat: 0.6
+    fiber: 6.2
+    salt: 0.025
+
+- id: db_i1798570800004
+  name: Cerfeuil
+  aliases:
+    - cerfeuil frais
+  category: herbs
+  months:
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+  tips:
+    - type: prep
+      text: "Détachez les pluches à la main, sans les hacher : elles noircissent."
+    - type: usage
+      text: "À ajouter hors du feu, la cuisson efface son goût anisé et doux."
+    - type: conservation
+      text: "Très fragile : 2 à 3 jours au frigo dans un linge humide."
+  ciqual:
+    code: 11002
+    name: "Cerfeuil, frais"
+  nutrition:
+    calories: 48.3
+    protein: 3.31
+    carbs: 6.25
+    sugar: 0.6
+    fat: 0.55
+    saturatedFat: 0.25
+    omega3: 0.2
+    fiber: 2.55
+    salt: 0.025
+
 - id: db_i1781890601371
   name: Cèpe
   category: mushroom
@@ -4251,6 +4387,33 @@ ingredients:
     omega3: 0
     fiber: 0
     salt: 0.51
+
+- id: db_i1798570800005
+  name: Fond de veau
+  aliases:
+    - fond blanc de veau
+    - fond brun de veau
+    - fond de bœuf
+  category: meat
+  tips:
+    - type: usage
+      text: "Plus corsé que le bouillon : pour mouiller un ragoût, un velouté ou monter une sauce."
+    - type: prep
+      text: "En poudre, délayez-le comme indiqué sur la boîte et salez seulement à la fin."
+    - type: freezing
+      text: "Congelez-le en bac à glaçons pour déglacer à la demande."
+  ciqual:
+    code: 11304
+    name: "Fond de veau, préemballé"
+  nutrition:
+    calories: 40.9
+    protein: 3.15
+    carbs: 2.4
+    sugar: 0.7
+    fat: 2.05
+    saturatedFat: 1
+    fiber: 0.1
+    salt: 1.1
 
 - id: db_i1784941283091383
   name: Chorizo
